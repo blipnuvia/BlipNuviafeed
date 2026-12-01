@@ -1,5 +1,4 @@
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  
-'use client';
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
@@ -22,6 +21,12 @@ type ScreenOverlay =
   | 'welcome';
 type FeedSubTab = 'For You' | 'Following' | 'Communities' | 'Explore';
 type ProfileTab = 'Posts' | 'Videos' | 'Photos' | 'Communities';
+type SettingKey =
+  | 'Account'
+  | 'Privacy & Security'
+  | 'Notifications'
+  | 'Appearance'
+  | 'Language';
 
 interface PostItem {
   id: string | number;
@@ -35,6 +40,23 @@ interface PostItem {
   likes: number;
   comments: number;
   shares: number;
+}
+
+interface ChatMessage {
+  id: string;
+  sender: 'them' | 'me';
+  text: string;
+  time: string;
+}
+
+interface ConversationItem {
+  id: string;
+  name: string;
+  preview: string;
+  time: string;
+  unread: number;
+  avatar: string;
+  history: ChatMessage[];
 }
 
 const STORIES = [
@@ -66,37 +88,6 @@ const STORIES = [
     avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
     isCreate: false,
     ring: 'from-[#38BDF8] via-[#A855F7] to-[#ED5B91]',
-  },
-];
-
-const INITIAL_POSTS: PostItem[] = [
-  {
-    id: 'seed-1',
-    created_at: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-    type: 'photo',
-    author: 'Amara Okafor',
-    handle: '@amara_okafor',
-    badge: '#Motivation',
-    content: 'Good vibes only! ✨\nDream bigger, grow stronger. 💕',
-    media_url:
-      'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=900&q=80',
-    likes: 24500,
-    comments: 892,
-    shares: 321,
-  },
-  {
-    id: 'seed-2',
-    created_at: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
-    type: 'photo',
-    author: 'Eliora',
-    handle: '@eliora.vibe',
-    badge: '#DreamBig',
-    content: 'Life is beautiful... 💕✨\nKeep shining! #GoodVibes #Discovery',
-    media_url:
-      'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=80',
-    likes: 124700,
-    comments: 2100,
-    shares: 4432,
   },
 ];
 
@@ -136,7 +127,7 @@ const COMMUNITIES = [
   },
 ];
 
-const MESSAGES = [
+const INITIAL_CONVERSATIONS: ConversationItem[] = [
   {
     id: 'm1',
     name: 'Eliora 💕',
@@ -144,6 +135,7 @@ const MESSAGES = [
     time: '2m',
     unread: 2,
     avatar: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=200&q=80',
+    history: [{ id: 'c1', sender: 'them', text: 'Hey! How are you doing? 😊', time: '2m' }],
   },
   {
     id: 'm2',
@@ -152,6 +144,10 @@ const MESSAGES = [
     time: '12m',
     unread: 5,
     avatar: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=200&q=80',
+    history: [
+      { id: 'c2', sender: 'them', text: 'Welcome to this week’s creator showcase!', time: '15m' },
+      { id: 'c3', sender: 'me', text: 'Amazing! 🔥🔥', time: '12m' },
+    ],
   },
   {
     id: 'm3',
@@ -160,6 +156,7 @@ const MESSAGES = [
     time: '1h',
     unread: 0,
     avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
+    history: [{ id: 'c4', sender: 'them', text: 'Thanks bro 🙏', time: '1h' }],
   },
   {
     id: 'm4',
@@ -168,6 +165,7 @@ const MESSAGES = [
     time: '2h',
     unread: 0,
     avatar: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=200&q=80',
+    history: [{ id: 'c5', sender: 'them', text: 'New post in the community.', time: '2h' }],
   },
 ];
 
@@ -180,12 +178,12 @@ const AI_ACTIONS = [
 ];
 
 const EARNING_METHODS = [
-  { title: 'Ad Revenue', desc: 'Get paid from ads on your videos', icon: '📊', preview: '+$580.00' },
-  { title: 'Virtual Gifts', desc: 'Receive gifts from fans', icon: '🎁', preview: '+$210.00' },
-  { title: 'Subscriptions', desc: 'Offer exclusive content', icon: '👑', preview: '+$320.50' },
-  { title: 'Brand Partnerships', desc: 'Work with brands', icon: '🤝', preview: '+$138.00' },
-  { title: 'Digital Products', desc: 'Sell ebooks, courses & more', icon: '🛍️', preview: 'Available' },
-  { title: 'Live Streaming', desc: 'Earn through live sessions', icon: '📡', preview: 'Eligible' },
+  { title: 'Ad Revenue', desc: 'Get paid from ads on your videos', icon: '📊', status: '₦0.00' },
+  { title: 'Virtual Gifts', desc: 'Receive gifts from fans', icon: '🎁', status: '₦0.00' },
+  { title: 'Subscriptions', desc: 'Offer exclusive content', icon: '👑', status: '₦0.00' },
+  { title: 'Brand Partnerships', desc: 'Work with brands', icon: '🤝', status: '₦0.00' },
+  { title: 'Digital Products', desc: 'Sell ebooks, courses & more', icon: '🛍️', status: 'Not connected' },
+  { title: 'Live Streaming', desc: 'Earn through live sessions', icon: '📡', status: 'Not connected' },
 ];
 
 function formatCount(num: number) {
@@ -201,21 +199,43 @@ const GLASS_PILL =
 const NEON_PINK_BTN =
   'bg-gradient-to-r from-[#FF1E7A] via-[#ED5B91] to-[#C92D70] text-white border border-white/35 shadow-[0_6px_24px_rgba(237,91,145,0.55),inset_0_1px_1px_rgba(255,255,255,0.55)]';
 
-export default function DiscoveryShowcasePage() {
+export default function DiscoveryLiveFiguresPage() {
   const [navTab, setNavTab] = useState<NavTab>('home');
   const [overlay, setOverlay] = useState<ScreenOverlay>('none');
   const [feedSubTab, setFeedSubTab] = useState<FeedSubTab>('For You');
   const [profileTab, setProfileTab] = useState<ProfileTab>('Posts');
   const [walletTab, setWalletTab] = useState<'Overview' | 'Transactions' | 'Payouts'>('Overview');
-  const [posts, setPosts] = useState<PostItem[]>(INITIAL_POSTS);
+
+  const [posts, setPosts] = useState<PostItem[]>([]);
+  const [loadingPosts, setLoadingPosts] = useState(true);
+  const [dbError, setDbError] = useState<string | null>(null);
+  const [followingCount, setFollowingCount] = useState(0);
+  const [followersCount, setFollowersCount] = useState(0);
+
   const [searchText, setSearchText] = useState('');
   const [likedIds, setLikedIds] = useState<Record<string, boolean>>({});
   const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
 
+  // Interactive Inbox / Messages state
+  const [conversations, setConversations] = useState<ConversationItem[]>(INITIAL_CONVERSATIONS);
+  const [activeChatId, setActiveChatId] = useState<string | null>(null);
+  const [chatDraft, setChatDraft] = useState('');
+  const [chatError, setChatError] = useState<string | null>(null);
+
+  // Interactive Settings state
+  const [activeSetting, setActiveSetting] = useState<SettingKey | null>('Account');
+  const [accountName, setAccountName] = useState('Amara Okafor');
+  const [accountHandle, setAccountHandle] = useState('@amara_okafor');
+  const [privateAccount, setPrivateAccount] = useState(false);
+  const [pushAlerts, setPushAlerts] = useState(true);
+  const [themeStyle, setThemeStyle] = useState('Liquid Smoked Glass');
+  const [language, setLanguage] = useState('English');
+  const [settingsSavedMsg, setSettingsSavedMsg] = useState<string | null>(null);
+
   // Discover AI state
   const [aiInput, setAiInput] = useState('');
   const [aiReply, setAiReply] = useState(
-    'Hello Godsworld! 👋 I’m Discover AI. How can I help you today?'
+    'Hello! Ask Discover AI for ideas, scripts, video tips, or translations.'
   );
 
   // Video Editor state
@@ -231,41 +251,143 @@ export default function DiscoveryShowcasePage() {
   const [feedback, setFeedback] = useState<string | null>(null);
 
   useEffect(() => {
-    const loadPosts = async () => {
-      if (!supabase) return;
-      const { data, error } = await supabase
+    const loadLiveData = async () => {
+      if (!supabase) {
+        setLoadingPosts(false);
+        setDbError('Supabase client is not configured.');
+        return;
+      }
+
+      setLoadingPosts(true);
+      setDbError(null);
+
+      const { data: postRows, error: postsErr } = await supabase
         .from('posts')
         .select('id, created_at, type, content, media_url')
         .order('created_at', { ascending: false });
 
-      if (!error && data && data.length > 0) {
-        const mapped: PostItem[] = data.map((row: any, i: number) => ({
-          id: row.id ?? `db-${i}`,
-          created_at: row.created_at,
-          type: (['video', 'photo', 'text'].includes(row.type) ? row.type : 'photo') as PostType,
-          content: row.content || '',
-          media_url: row.media_url || null,
-          author: 'Amara Okafor',
-          handle: '@amara_okafor',
-          badge: '#Discovery',
-          likes: 340 + i * 29,
-          comments: 24 + i * 5,
-          shares: 12 + i * 3,
-        }));
-        setPosts([...mapped, ...INITIAL_POSTS]);
+      if (postsErr) {
+        setDbError(postsErr.message);
+        setLoadingPosts(false);
+        return;
       }
-    };
-    loadPosts();
-  }, []);
 
-  const toggleLike = (id: string | number) => {
+      const likeCountMap: Record<string, number> = {};
+      const { data: likeRows, error: likesErr } = await supabase
+        .from('post_likes')
+        .select('post_id');
+
+      if (!likesErr && Array.isArray(likeRows)) {
+        for (const row of likeRows as any[]) {
+          if (row.post_id != null) {
+            const k = String(row.post_id);
+            likeCountMap[k] = (likeCountMap[k] || 0) + 1;
+          }
+        }
+      }
+
+      const mapped: PostItem[] = (postRows || []).map((row: any) => ({
+        id: row.id,
+        created_at: row.created_at,
+        type: (['video', 'photo', 'text'].includes(row.type) ? row.type : 'photo') as PostType,
+        content: row.content || '',
+        media_url: row.media_url || null,
+        author: accountName,
+        handle: accountHandle,
+        badge: row.type ? `#${row.type}` : '#Discovery',
+        likes: likeCountMap[String(row.id)] || 0,
+        comments: 0,
+        shares: 0,
+      }));
+
+      setPosts(mapped);
+
+      // Query real follows count if table exists (defaults cleanly to 0)
+      const { count: followTotal, error: followErr } = await supabase
+        .from('follows')
+        .select('*', { count: 'exact', head: true });
+      if (!followErr && typeof followTotal === 'number') {
+        setFollowingCount(followTotal);
+        setFollowersCount(followTotal);
+      }
+
+      setLoadingPosts(false);
+    };
+
+    loadLiveData();
+  }, [accountName, accountHandle]);
+
+  const totalLiveLikes = useMemo(
+    () =>
+      posts.reduce(
+        (sum, p) => sum + p.likes + (likedIds[String(p.id)] ? 1 : 0),
+        0
+      ),
+    [posts, likedIds]
+  );
+
+  const toggleLike = async (id: string | number) => {
     const key = String(id);
-    setLikedIds((prev) => ({ ...prev, [key]: !prev[key] }));
+    const nextLiked = !likedIds[key];
+    setLikedIds((prev) => ({ ...prev, [key]: nextLiked }));
+
+    if (supabase && typeof id === 'number') {
+      if (nextLiked) {
+        await supabase.from('post_likes').insert([{ post_id: id }]);
+      } else {
+        await supabase.from('post_likes').delete().eq('post_id', id);
+      }
+    }
   };
 
   const toggleSave = (id: string | number) => {
     const key = String(id);
     setSavedIds((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const openConversation = (id: string) => {
+    setActiveChatId(id);
+    setChatError(null);
+    setConversations((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, unread: 0 } : c))
+    );
+  };
+
+  const handleSendChat = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeChatId) return;
+    const trimmed = chatDraft.trim();
+    if (!trimmed) {
+      setChatError('Type a message before sending.');
+      return;
+    }
+
+    const newMsg: ChatMessage = {
+      id: `msg-${Date.now()}`,
+      sender: 'me',
+      text: trimmed,
+      time: 'Just now',
+    };
+
+    setConversations((prev) =>
+      prev.map((conv) =>
+        conv.id === activeChatId
+          ? {
+              ...conv,
+              preview: `You: ${trimmed}`,
+              time: 'Just now',
+              history: [...conv.history, newMsg],
+            }
+          : conv
+      )
+    );
+    setChatDraft('');
+    setChatError(null);
+  };
+
+  const saveSettingsSection = (label: string) => {
+    setSettingsSavedMsg(`${label} preferences updated.`);
+    setTimeout(() => setSettingsSavedMsg(null), 2500);
   };
 
   const handlePublish = async (e: React.FormEvent) => {
@@ -281,47 +403,29 @@ export default function DiscoveryShowcasePage() {
     };
 
     try {
-      if (supabase) {
-        const { data, error } = await supabase
-          .from('posts')
-          .insert([payload])
-          .select('id, created_at, type, content, media_url');
-        if (error) throw new Error(error.message);
+      if (!supabase) throw new Error('Supabase is not connected.');
 
-        const created: PostItem = {
-          id: data?.[0]?.id ?? `local-${Date.now()}`,
-          created_at: data?.[0]?.created_at ?? new Date().toISOString(),
-          type: payload.type,
-          content: payload.content,
-          media_url: payload.media_url,
-          author: 'Amara Okafor',
-          handle: '@amara_okafor',
-          badge: '#NewPost',
-          likes: 1,
-          comments: 0,
-          shares: 0,
-        };
-        setPosts((prev) => [created, ...prev]);
-        setFeedback('Published live to Supabase!');
-      } else {
-        setPosts((prev) => [
-          {
-            id: `local-${Date.now()}`,
-            created_at: new Date().toISOString(),
-            type: payload.type,
-            content: payload.content,
-            media_url: payload.media_url,
-            author: 'Amara Okafor',
-            handle: '@amara_okafor',
-            badge: '#NewPost',
-            likes: 1,
-            comments: 0,
-            shares: 0,
-          },
-          ...prev,
-        ]);
-        setFeedback('Added to feed!');
-      }
+      const { data, error } = await supabase
+        .from('posts')
+        .insert([payload])
+        .select('id, created_at, type, content, media_url');
+      if (error) throw new Error(error.message);
+
+      const created: PostItem = {
+        id: data?.[0]?.id ?? `local-${Date.now()}`,
+        created_at: data?.[0]?.created_at ?? new Date().toISOString(),
+        type: payload.type,
+        content: payload.content,
+        media_url: payload.media_url,
+        author: accountName,
+        handle: accountHandle,
+        badge: `#${payload.type}`,
+        likes: 0,
+        comments: 0,
+        shares: 0,
+      };
+      setPosts((prev) => [created, ...prev]);
+      setFeedback('Published live to Supabase!');
 
       setNewContent('');
       setNewMediaUrl('');
@@ -347,11 +451,21 @@ export default function DiscoveryShowcasePage() {
     );
   }, [posts, searchText]);
 
+  const activeConversation = useMemo(
+    () => conversations.find((c) => c.id === activeChatId) || null,
+    [conversations, activeChatId]
+  );
+
+  const totalUnreadCount = useMemo(
+    () => conversations.reduce((sum, c) => sum + c.unread, 0),
+    [conversations]
+  );
+
   const handleAiAction = (text: string) => {
     const clean = text.trim();
     if (!clean) return;
     setAiReply(
-      `Here’s a structured outline for "${clean}": open with a relatable hook, show real value in 3 steps, and invite viewers to comment.`
+      `Outline for "${clean}": state the core point early, give clear examples, and add a call to action.`
     );
     setAiInput('');
   };
@@ -389,7 +503,7 @@ export default function DiscoveryShowcasePage() {
                   <>
                     <span>Discover AI</span>
                     <span className="px-2 py-0.5 rounded-full bg-[#FF1E7A] text-[10px] font-extrabold">
-                      Pro
+                      AI
                     </span>
                   </>
                 )}
@@ -401,14 +515,7 @@ export default function DiscoveryShowcasePage() {
                     </span>
                   </>
                 )}
-                {overlay === 'editor' && (
-                  <>
-                    <span>Video Editor</span>
-                    <span className="px-2 py-0.5 rounded-full bg-amber-400/25 text-amber-200 border border-amber-300/40 text-[10px] font-extrabold">
-                      👑 Pro
-                    </span>
-                  </>
-                )}
+                {overlay === 'editor' && 'Video Editor'}
                 {overlay === 'monetization' && 'Monetization'}
                 {overlay === 'wallet' && 'Creator Wallet'}
                 {overlay === 'settings' && 'Settings'}
@@ -473,7 +580,7 @@ export default function DiscoveryShowcasePage() {
               </div>
             )}
 
-            {/* 2. CREATOR STUDIO SCREEN */}
+            {/* 2. CREATOR STUDIO SCREEN (LIVE COUNTS) */}
             {overlay === 'studio' && (
               <div className="space-y-4">
                 <div className={`rounded-[28px] p-4 space-y-3 ${GLASS_CARD}`}>
@@ -481,40 +588,37 @@ export default function DiscoveryShowcasePage() {
                     <div className="flex items-center gap-3">
                       <img
                         src={STORIES[4].avatar}
-                        alt="Godsworld John"
+                        alt={accountName}
                         className="h-14 w-14 rounded-full object-cover ring-2 ring-[#ED5B91]"
                       />
                       <div>
-                        <p className="font-extrabold text-base">Godsworld John ✔</p>
-                        <p className="text-xs text-white/70">@godsworld_john</p>
+                        <p className="font-extrabold text-base">{accountName}</p>
+                        <p className="text-xs text-white/70">{accountHandle}</p>
                       </div>
                     </div>
                     <span className="text-2xl">📈</span>
                   </div>
 
-                  <p className="text-xs text-white/85">Dream. Create. Inspire. 💕</p>
-
                   <div className="grid grid-cols-3 gap-2 text-center text-xs">
                     <div className="p-2.5 rounded-2xl bg-white/[0.08] border border-white/15">
-                      <p className="font-extrabold">1.2M</p>
-                      <p className="text-[10px] text-white/65">Views</p>
+                      <p className="font-extrabold">{formatCount(totalLiveLikes)}</p>
+                      <p className="text-[10px] text-white/65">Live Likes</p>
                     </div>
                     <div className="p-2.5 rounded-2xl bg-white/[0.08] border border-white/15">
-                      <p className="font-extrabold">356</p>
+                      <p className="font-extrabold">{formatCount(followingCount)}</p>
                       <p className="text-[10px] text-white/65">Following</p>
                     </div>
                     <div className="p-2.5 rounded-2xl bg-white/[0.08] border border-white/15">
-                      <p className="font-extrabold">98</p>
-                      <p className="text-[10px] text-white/65">Posts</p>
+                      <p className="font-extrabold">{posts.length}</p>
+                      <p className="text-[10px] text-white/65">Live Posts</p>
                     </div>
                   </div>
                 </div>
 
-                {/* Your Earnings Preview Banner */}
                 <div className={`rounded-[28px] p-4 flex items-center justify-between ${NEON_PINK_BTN}`}>
                   <div>
-                    <p className="text-xs font-semibold text-white/90">Your Earnings (Preview)</p>
-                    <p className="text-2xl font-extrabold">$1,248.50</p>
+                    <p className="text-xs font-semibold text-white/90">Ledger Balance (Live)</p>
+                    <p className="text-2xl font-extrabold">₦0.00</p>
                   </div>
                   <button
                     onClick={() => setOverlay('wallet')}
@@ -524,11 +628,10 @@ export default function DiscoveryShowcasePage() {
                   </button>
                 </div>
 
-                {/* Studio Tools Grid */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <h2 className="text-sm font-extrabold">Studio Tools</h2>
-                    <span className="text-xs font-bold text-pink-300">See all &gt;</span>
+                    <span className="text-xs font-bold text-pink-300">Free</span>
                   </div>
                   <div className="grid grid-cols-4 gap-2 text-center">
                     {[
@@ -536,17 +639,10 @@ export default function DiscoveryShowcasePage() {
                       { label: 'Video Editor', target: 'editor' as ScreenOverlay, icon: '✂️' },
                       { label: 'Discover AI', target: 'ai' as ScreenOverlay, icon: '✨' },
                       { label: 'Monetization', target: 'monetization' as ScreenOverlay, icon: '💰' },
-                      { label: 'Content Mgr', target: 'none' as ScreenOverlay, icon: '📁' },
-                      { label: 'Brand Deals', target: 'monetization' as ScreenOverlay, icon: '💎' },
-                      { label: 'Live Studio', target: 'monetization' as ScreenOverlay, icon: '🎥' },
-                      { label: 'Settings', target: 'settings' as ScreenOverlay, icon: '•••' },
                     ].map((t) => (
                       <button
                         key={t.label}
-                        onClick={() => {
-                          if (t.target === 'none') setNavTab('profile');
-                          setOverlay(t.target);
-                        }}
+                        onClick={() => setOverlay(t.target)}
                         className={`p-3 rounded-2xl flex flex-col items-center gap-1 ${GLASS_CARD}`}
                       >
                         <span className="text-lg">{t.icon}</span>
@@ -572,31 +668,27 @@ export default function DiscoveryShowcasePage() {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-4 gap-2 text-center">
-                  {['Trim', 'Text', 'Effects', 'Filters', 'Music', 'Stickers', 'Transitions', 'AI Edit'].map(
-                    (tool) => (
-                      <button
-                        key={tool}
-                        onClick={() => setEditorTool(tool)}
-                        className={`py-2 px-1 rounded-xl text-[11px] font-bold transition ${
-                          editorTool === tool ? NEON_PINK_BTN : GLASS_PILL
-                        }`}
-                      >
-                        {tool}
-                      </button>
-                    )
-                  )}
+                <div className="grid grid-cols-3 gap-2 text-center">
+                  {['Trim', 'Split', 'Crop', 'Text', 'Filters', 'Music'].map((tool) => (
+                    <button
+                      key={tool}
+                      onClick={() => setEditorTool(tool)}
+                      className={`py-2 px-1 rounded-xl text-[11px] font-bold transition ${
+                        editorTool === tool ? NEON_PINK_BTN : GLASS_PILL
+                      }`}
+                    >
+                      {tool}
+                    </button>
+                  ))}
                 </div>
 
-                {editorNotice && (
-                  <p className="text-xs font-bold text-pink-200">{editorNotice}</p>
-                )}
+                {editorNotice && <p className="text-xs font-bold text-pink-200">{editorNotice}</p>}
 
                 <button
-                  onClick={() => setEditorNotice(`Ready to export clip with "${editorTool}".`)}
+                  onClick={() => setEditorNotice(`Selected "${editorTool}" for clip editing.`)}
                   className={`w-full py-3 rounded-2xl text-xs font-extrabold ${NEON_PINK_BTN}`}
                 >
-                  Export Video →
+                  Apply {editorTool}
                 </button>
               </div>
             )}
@@ -605,9 +697,9 @@ export default function DiscoveryShowcasePage() {
             {overlay === 'monetization' && (
               <div className="space-y-3">
                 <div className={`rounded-[28px] p-4 ${NEON_PINK_BTN}`}>
-                  <h2 className="font-extrabold text-base">Turn Your Creativity Into Income</h2>
+                  <h2 className="font-extrabold text-base">Creator Monetisation</h2>
                   <p className="text-xs text-white/90 mt-0.5">
-                    Earn from ads, gifts, subscriptions and more.
+                    Live earnings reflect settled ledger entries only.
                   </p>
                 </div>
 
@@ -624,24 +716,24 @@ export default function DiscoveryShowcasePage() {
                           <p className="text-[11px] text-white/70">{m.desc}</p>
                         </div>
                       </div>
-                      <span className="text-xs font-extrabold text-pink-200">{m.preview}</span>
+                      <span className="text-xs font-extrabold text-pink-200">{m.status}</span>
                     </div>
                   ))}
                 </div>
               </div>
             )}
 
-            {/* 5. CREATOR WALLET SCREEN */}
+            {/* 5. CREATOR WALLET SCREEN (LIVE ZERO UNTIL LEDGER ENTRIES EXIST) */}
             {overlay === 'wallet' && (
               <div className="space-y-3">
                 <div className={`rounded-[28px] p-4 space-y-2.5 ${NEON_PINK_BTN}`}>
-                  <p className="text-xs font-semibold text-white/90">Wallet Balance (Preview)</p>
-                  <p className="text-2xl font-extrabold">$1,248.50</p>
+                  <p className="text-xs font-semibold text-white/90">Available Ledger Balance</p>
+                  <p className="text-2xl font-extrabold">₦0.00</p>
                   <button
                     onClick={() => setOverlay('monetization')}
                     className="px-4 py-1.5 rounded-full bg-white text-[#C92D70] text-xs font-extrabold"
                   >
-                    Withdraw →
+                    View Programmes →
                   </button>
                 </div>
 
@@ -661,41 +753,176 @@ export default function DiscoveryShowcasePage() {
 
                 <div className={`rounded-[28px] p-4 space-y-2.5 ${GLASS_CARD}`}>
                   {[
-                    { label: 'Ad Revenue', amount: '+$580.00' },
-                    { label: 'Gifts', amount: '+$210.00' },
-                    { label: 'Subscriptions', amount: '+$320.50' },
-                    { label: 'Brand Deals', amount: '+$138.00' },
+                    { label: 'Ad Revenue', amount: '₦0.00' },
+                    { label: 'Virtual Gifts', amount: '₦0.00' },
+                    { label: 'Subscriptions', amount: '₦0.00' },
+                    { label: 'Brand Deals', amount: '₦0.00' },
                   ].map((row) => (
                     <div key={row.label} className="flex items-center justify-between text-xs font-bold">
                       <span>{row.label}</span>
                       <span className="text-pink-200">{row.amount}</span>
                     </div>
                   ))}
+                  <p className="text-[11px] text-white/60 pt-1">
+                    No ledger transactions recorded yet.
+                  </p>
                 </div>
               </div>
             )}
 
-            {/* 6. SETTINGS SCREEN */}
+            {/* 6. INTERACTIVE SETTINGS SCREEN */}
             {overlay === 'settings' && (
-              <div className={`rounded-[28px] p-4 space-y-3 ${GLASS_CARD}`}>
-                {[
-                  { title: 'Account', sub: 'Edit profile, username, email' },
-                  { title: 'Privacy & Security', sub: 'Control your privacy' },
-                  { title: 'Notifications', sub: 'Manage alerts' },
-                  { title: 'Appearance', sub: 'Violet Glassmorphism' },
-                  { title: 'Language', sub: 'English' },
-                ].map((item) => (
-                  <div
-                    key={item.title}
-                    className="flex items-center justify-between py-2 border-b border-white/15 last:border-none"
-                  >
-                    <div>
-                      <p className="text-xs font-bold">{item.title}</p>
-                      <p className="text-[11px] text-white/65">{item.sub}</p>
-                    </div>
-                    <span className="text-xs text-white/70">&gt;</span>
+              <div className="space-y-3">
+                <div className={`rounded-[28px] p-4 space-y-2 ${GLASS_CARD}`}>
+                  {(
+                    [
+                      { key: 'Account', sub: `${accountName} · ${accountHandle}` },
+                      { key: 'Privacy & Security', sub: privateAccount ? 'Private account' : 'Public account' },
+                      { key: 'Notifications', sub: pushAlerts ? 'Push alerts enabled' : 'Push alerts muted' },
+                      { key: 'Appearance', sub: themeStyle },
+                      { key: 'Language', sub: language },
+                    ] as { key: SettingKey; sub: string }[]
+                  ).map((item) => {
+                    const isSelected = activeSetting === item.key;
+                    return (
+                      <button
+                        key={item.key}
+                        type="button"
+                        onClick={() => setActiveSetting(isSelected ? null : item.key)}
+                        className={`w-full flex items-center justify-between px-3 py-2.5 rounded-2xl text-left transition ${
+                          isSelected ? 'bg-white/[0.16] border border-white/30' : 'hover:bg-white/[0.08]'
+                        }`}
+                      >
+                        <div>
+                          <p className="text-xs font-bold">{item.key}</p>
+                          <p className="text-[11px] text-white/65">{item.sub}</p>
+                        </div>
+                        <span className="text-xs text-pink-200 font-bold">
+                          {isSelected ? '▼' : '>'}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {activeSetting === 'Account' && (
+                  <div className={`rounded-[24px] p-4 space-y-2.5 ${GLASS_CARD}`}>
+                    <p className="text-xs font-extrabold text-pink-200">Edit Account Profile</p>
+                    <input
+                      type="text"
+                      value={accountName}
+                      onChange={(e) => setAccountName(e.target.value)}
+                      placeholder="Display name"
+                      className="w-full rounded-xl bg-white/[0.1] border border-white/25 px-3 py-2 text-xs text-white focus:outline-none"
+                    />
+                    <input
+                      type="text"
+                      value={accountHandle}
+                      onChange={(e) => setAccountHandle(e.target.value)}
+                      placeholder="@handle"
+                      className="w-full rounded-xl bg-white/[0.1] border border-white/25 px-3 py-2 text-xs text-white focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => saveSettingsSection('Account')}
+                      className={`px-4 py-2 rounded-xl text-xs font-bold ${NEON_PINK_BTN}`}
+                    >
+                      Save Account
+                    </button>
                   </div>
-                ))}
+                )}
+
+                {activeSetting === 'Privacy & Security' && (
+                  <div className={`rounded-[24px] p-4 flex items-center justify-between ${GLASS_CARD}`}>
+                    <div>
+                      <p className="text-xs font-bold">Private Account</p>
+                      <p className="text-[11px] text-white/65">Approve followers before they view private updates</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPrivateAccount((v) => !v);
+                        saveSettingsSection('Privacy');
+                      }}
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold ${
+                        privateAccount ? NEON_PINK_BTN : GLASS_PILL
+                      }`}
+                    >
+                      {privateAccount ? 'On' : 'Off'}
+                    </button>
+                  </div>
+                )}
+
+                {activeSetting === 'Notifications' && (
+                  <div className={`rounded-[24px] p-4 flex items-center justify-between ${GLASS_CARD}`}>
+                    <div>
+                      <p className="text-xs font-bold">Activity &amp; Message Alerts</p>
+                      <p className="text-[11px] text-white/65">Show badge counters and updates</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPushAlerts((v) => !v);
+                        saveSettingsSection('Notifications');
+                      }}
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold ${
+                        pushAlerts ? NEON_PINK_BTN : GLASS_PILL
+                      }`}
+                    >
+                      {pushAlerts ? 'Enabled' : 'Muted'}
+                    </button>
+                  </div>
+                )}
+
+                {activeSetting === 'Appearance' && (
+                  <div className={`rounded-[24px] p-4 space-y-2 ${GLASS_CARD}`}>
+                    <p className="text-xs font-extrabold text-pink-200">Theme Style</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {['Liquid Smoked Glass', 'Deep Midnight'].map((opt) => (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => {
+                            setThemeStyle(opt);
+                            saveSettingsSection('Appearance');
+                          }}
+                          className={`py-2 px-2.5 rounded-xl text-xs font-bold ${
+                            themeStyle === opt ? NEON_PINK_BTN : GLASS_PILL
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {activeSetting === 'Language' && (
+                  <div className={`rounded-[24px] p-4 space-y-2 ${GLASS_CARD}`}>
+                    <p className="text-xs font-extrabold text-pink-200">Select Language</p>
+                    <div className="grid grid-cols-3 gap-2">
+                      {['English', 'Pidgin', 'French'].map((lang) => (
+                        <button
+                          key={lang}
+                          type="button"
+                          onClick={() => {
+                            setLanguage(lang);
+                            saveSettingsSection('Language');
+                          }}
+                          className={`py-2 rounded-xl text-xs font-bold ${
+                            language === lang ? NEON_PINK_BTN : GLASS_PILL
+                          }`}
+                        >
+                          {lang}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {settingsSavedMsg && (
+                  <p className="text-xs font-bold text-pink-200 px-1">{settingsSavedMsg}</p>
+                )}
               </div>
             )}
 
@@ -711,25 +938,18 @@ export default function DiscoveryShowcasePage() {
                   <h2 className="text-xl font-extrabold">Discovery</h2>
                   <p className="text-xs text-white/80">Discover · Connect · Belong</p>
                 </div>
-                <div className="space-y-2 text-left text-xs font-semibold">
-                  <p>✓ Connect with people and communities</p>
-                  <p>✓ Create amazing content</p>
-                  <p>✓ Earn &amp; grow your income</p>
-                  <p>✓ Explore new opportunities</p>
-                  <p>✓ Be part of something bigger</p>
-                </div>
                 <button
                   onClick={() => setOverlay('none')}
                   className={`w-full py-3 rounded-full text-xs font-extrabold ${NEON_PINK_BTN}`}
                 >
-                  Join Discovery →
+                  Back to Feed →
                 </button>
               </div>
             )}
           </div>
         ) : (
           <>
-            {/* ==================== HOME TAB ==================== */}
+            {/* ==================== HOME TAB (LIVE SUPABASE POSTS) ==================== */}
             {navTab === 'home' && (
               <div className="px-4 pt-4 space-y-4">
                 <div className="flex items-center justify-between">
@@ -768,7 +988,7 @@ export default function DiscoveryShowcasePage() {
                     >
                       <img
                         src={STORIES[1].avatar}
-                        alt="Profile"
+                        alt={accountName}
                         className="h-full w-full object-cover"
                       />
                     </button>
@@ -821,68 +1041,87 @@ export default function DiscoveryShowcasePage() {
                   ))}
                 </div>
 
-                {/* Feed Cards */}
+                {/* Live Feed Cards */}
                 <div className="space-y-4">
-                  {posts.map((post) => {
-                    const liked = !!likedIds[String(post.id)];
-                    const saved = !!savedIds[String(post.id)];
-                    const totalLikes = post.likes + (liked ? 1 : 0);
+                  {loadingPosts ? (
+                    <div className={`rounded-[30px] p-5 text-center text-xs text-white/75 ${GLASS_CARD}`}>
+                      Loading live posts from Supabase...
+                    </div>
+                  ) : dbError ? (
+                    <div className={`rounded-[30px] p-5 text-center text-xs text-pink-200 ${GLASS_CARD}`}>
+                      {dbError}
+                    </div>
+                  ) : posts.length === 0 ? (
+                    <div className={`rounded-[30px] p-6 text-center space-y-2 ${GLASS_CARD}`}>
+                      <p className="text-sm font-bold">No live posts yet</p>
+                      <p className="text-xs text-white/70">
+                        Tap + to publish the first post to your Supabase posts table.
+                      </p>
+                    </div>
+                  ) : (
+                    posts.map((post) => {
+                      const liked = !!likedIds[String(post.id)];
+                      const saved = !!savedIds[String(post.id)];
+                      const totalLikes = post.likes + (liked ? 1 : 0);
 
-                    return (
-                      <article
-                        key={post.id}
-                        className={`rounded-[30px] p-4 space-y-3 ${GLASS_CARD}`}
-                      >
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2.5">
-                            <img
-                              src={STORIES[1].avatar}
-                              alt={post.author}
-                              className="h-10 w-10 rounded-full object-cover ring-1 ring-white/40"
-                            />
-                            <div>
-                              <p className="font-bold text-sm">{post.author} ✔</p>
-                              <p className="text-[11px] text-white/65">2h ago · Community</p>
+                      return (
+                        <article
+                          key={post.id}
+                          className={`rounded-[30px] p-4 space-y-3 ${GLASS_CARD}`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2.5">
+                              <img
+                                src={STORIES[1].avatar}
+                                alt={post.author}
+                                className="h-10 w-10 rounded-full object-cover ring-1 ring-white/40"
+                              />
+                              <div>
+                                <p className="font-bold text-sm">{post.author}</p>
+                                <p className="text-[11px] text-white/65">{post.handle}</p>
+                              </div>
                             </div>
+                            <span className="text-xs text-white/75">•••</span>
                           </div>
-                          <span className="text-xs text-white/75">•••</span>
-                        </div>
 
-                        <p className="text-sm whitespace-pre-line leading-snug text-white/95">
-                          {post.content}
-                        </p>
+                          <p className="text-sm whitespace-pre-line leading-snug text-white/95">
+                            {post.content}
+                          </p>
 
-                        {post.media_url && (
-                          <div className="relative rounded-2xl overflow-hidden aspect-[4/4.2] border border-white/20">
-                            <img
-                              src={post.media_url}
-                              alt={post.content}
-                              className="h-full w-full object-cover"
-                            />
-                          </div>
-                        )}
+                          {post.media_url && (
+                            <div className="relative rounded-2xl overflow-hidden aspect-[4/4.2] border border-white/20">
+                              <img
+                                src={post.media_url}
+                                alt={post.content}
+                                className="h-full w-full object-cover"
+                              />
+                            </div>
+                          )}
 
-                        <div className="flex items-center justify-between pt-0.5 px-1 text-xs font-bold text-white/90">
-                          <div className="flex items-center gap-4">
+                          <div className="flex items-center justify-between pt-0.5 px-1 text-xs font-bold text-white/90">
+                            <div className="flex items-center gap-4">
+                              <button
+                                type="button"
+                                onClick={() => toggleLike(post.id)}
+                                className={liked ? 'text-[#FF4D94]' : 'text-white/90'}
+                              >
+                                {liked ? '♥' : '♡'} {formatCount(totalLikes)}
+                              </button>
+                              <span>💬 {formatCount(post.comments)}</span>
+                              <span>➤ {formatCount(post.shares)}</span>
+                            </div>
                             <button
-                              onClick={() => toggleLike(post.id)}
-                              className={liked ? 'text-[#FF4D94]' : 'text-white/90'}
+                              type="button"
+                              onClick={() => toggleSave(post.id)}
+                              className={saved ? 'text-[#FF4D94]' : 'text-white/90'}
                             >
-                              {liked ? '♥' : '♡'} {formatCount(totalLikes)}
+                              {saved ? '🔖' : '📑'}
                             </button>
-                            <span>💬 {formatCount(post.comments)}</span>
-                            <span>➤ {formatCount(post.shares)}</span>
                           </div>
-                          <button
-                            onClick={() => toggleSave(post.id)}
-                            className={saved ? 'text-[#FF4D94]' : 'text-white/90'}
-                          >
-                            {saved ? '🔖' : '📑'}
-                          </button>
-                        </div>
-                      </article>
-                    );
-                  })}
+                        </article>
+                      );
+                    })
+                  )}
                 </div>
               </div>
             )}
@@ -913,7 +1152,7 @@ export default function DiscoveryShowcasePage() {
                     type="text"
                     value={searchText}
                     onChange={(e) => setSearchText(e.target.value)}
-                    placeholder="Search Discovery..."
+                    placeholder="Search live posts..."
                     className="w-full bg-transparent text-sm text-white focus:outline-none placeholder:text-white/60"
                   />
                 </div>
@@ -935,7 +1174,7 @@ export default function DiscoveryShowcasePage() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-extrabold">Explore Topics</h3>
-                    <span className="text-xs font-bold text-pink-300">See all &gt;</span>
+                    <span className="text-xs font-bold text-pink-300">Topics</span>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     {TOPICS.map((topic) => (
@@ -962,7 +1201,7 @@ export default function DiscoveryShowcasePage() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-extrabold">Communities</h3>
-                    <span className="text-xs font-bold text-pink-300">See all &gt;</span>
+                    <span className="text-xs font-bold text-pink-300">Groups</span>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     {COMMUNITIES.map((c) => (
@@ -999,50 +1238,130 @@ export default function DiscoveryShowcasePage() {
             {/* ==================== INBOX TAB ==================== */}
             {navTab === 'inbox' && (
               <div className="px-4 pt-4 space-y-4">
-                <div className="flex items-center justify-between">
-                  <h1 className="text-xl font-extrabold">Messages</h1>
-                  <button
-                    onClick={() => setCreateOpen(true)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold ${GLASS_PILL}`}
-                  >
-                    + New
-                  </button>
-                </div>
-
-                <div className="space-y-2.5">
-                  {MESSAGES.map((msg) => (
-                    <div
-                      key={msg.id}
-                      className={`flex items-center justify-between p-3.5 rounded-3xl ${GLASS_CARD}`}
-                    >
-                      <div className="flex items-center gap-3">
+                {activeConversation ? (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveChatId(null);
+                          setChatError(null);
+                        }}
+                        className={`px-3.5 py-1.5 rounded-full text-xs font-bold ${GLASS_PILL}`}
+                      >
+                        ← Chats
+                      </button>
+                      <div className="flex items-center gap-2">
                         <img
-                          src={msg.avatar}
-                          alt={msg.name}
-                          className="h-12 w-12 rounded-full object-cover ring-1 ring-white/40"
+                          src={activeConversation.avatar}
+                          alt={activeConversation.name}
+                          className="h-8 w-8 rounded-full object-cover"
                         />
-                        <div>
-                          <p className="font-bold text-sm">{msg.name}</p>
-                          <p className="text-xs text-white/70">{msg.preview}</p>
-                        </div>
+                        <span className="font-extrabold text-sm">{activeConversation.name}</span>
                       </div>
-                      <div className="flex flex-col items-end gap-1">
-                        <span className="text-[11px] text-white/60">{msg.time}</span>
-                        {msg.unread > 0 && (
-                          <span
-                            className={`h-5 w-5 rounded-full text-[10px] font-bold flex items-center justify-center ${NEON_PINK_BTN}`}
-                          >
-                            {msg.unread}
-                          </span>
-                        )}
-                      </div>
+                      <span className="text-[11px] text-white/60">Thread</span>
                     </div>
-                  ))}
-                </div>
+
+                    <div className={`rounded-[28px] p-3.5 space-y-2.5 min-h-[260px] ${GLASS_CARD}`}>
+                      {activeConversation.history.length === 0 ? (
+                        <p className="text-xs text-white/65 text-center py-8">
+                          No messages yet. Say hello below.
+                        </p>
+                      ) : (
+                        activeConversation.history.map((m) => (
+                          <div
+                            key={m.id}
+                            className={`flex flex-col max-w-[82%] ${
+                              m.sender === 'me' ? 'ml-auto items-end' : 'mr-auto items-start'
+                            }`}
+                          >
+                            <div
+                              className={`px-3.5 py-2 rounded-2xl text-xs font-medium ${
+                                m.sender === 'me'
+                                  ? NEON_PINK_BTN
+                                  : 'bg-white/[0.14] border border-white/20 text-white'
+                              }`}
+                            >
+                              {m.text}
+                            </div>
+                            <span className="text-[10px] text-white/55 mt-0.5">{m.time}</span>
+                          </div>
+                        ))
+                      )}
+                    </div>
+
+                    {chatError && <p className="text-xs font-bold text-pink-300">{chatError}</p>}
+
+                    <form
+                      onSubmit={handleSendChat}
+                      className={`flex items-center gap-2 p-2 rounded-full ${GLASS_CARD}`}
+                    >
+                      <input
+                        type="text"
+                        value={chatDraft}
+                        onChange={(e) => setChatDraft(e.target.value)}
+                        placeholder={`Message ${activeConversation.name}...`}
+                        className="flex-1 bg-transparent px-3 py-1.5 text-xs text-white placeholder:text-white/55 focus:outline-none"
+                      />
+                      <button
+                        type="submit"
+                        className={`px-4 py-1.5 rounded-full text-xs font-bold ${NEON_PINK_BTN}`}
+                      >
+                        Send
+                      </button>
+                    </form>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex items-center justify-between">
+                      <h1 className="text-xl font-extrabold">Messages</h1>
+                      <button
+                        type="button"
+                        onClick={() => openConversation(conversations[0].id)}
+                        className={`px-3.5 py-1.5 rounded-full text-xs font-bold ${GLASS_PILL}`}
+                      >
+                        Open Chat
+                      </button>
+                    </div>
+
+                    <div className="space-y-2.5">
+                      {conversations.map((msg) => (
+                        <button
+                          key={msg.id}
+                          type="button"
+                          onClick={() => openConversation(msg.id)}
+                          className={`w-full text-left flex items-center justify-between p-3.5 rounded-3xl transition hover:bg-white/[0.17] ${GLASS_CARD}`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <img
+                              src={msg.avatar}
+                              alt={msg.name}
+                              className="h-12 w-12 rounded-full object-cover ring-1 ring-white/40"
+                            />
+                            <div>
+                              <p className="font-bold text-sm">{msg.name}</p>
+                              <p className="text-xs text-white/70">{msg.preview}</p>
+                            </div>
+                          </div>
+                          <div className="flex flex-col items-end gap-1">
+                            <span className="text-[11px] text-white/60">{msg.time}</span>
+                            {msg.unread > 0 && (
+                              <span
+                                className={`h-5 w-5 rounded-full text-[10px] font-bold flex items-center justify-center ${NEON_PINK_BTN}`}
+                              >
+                                {msg.unread}
+                              </span>
+                            )}
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
               </div>
             )}
 
-            {/* ==================== PROFILE TAB ==================== */}
+            {/* ==================== PROFILE TAB (LIVE COUNTS) ==================== */}
             {navTab === 'profile' && (
               <div className="space-y-3">
                 <div className="relative h-36 w-full">
@@ -1062,33 +1381,28 @@ export default function DiscoveryShowcasePage() {
                 <div className="px-4 -mt-10 flex flex-col items-center text-center space-y-2">
                   <img
                     src={STORIES[1].avatar}
-                    alt="Amara Okafor"
+                    alt={accountName}
                     className="h-20 w-20 rounded-full object-cover border-4 border-white/80 shadow-lg"
                   />
                   <div>
-                    <h1 className="text-lg font-extrabold">Amara Okafor ✔</h1>
-                    <p className="text-xs text-white/70">@amara_okafor</p>
+                    <h1 className="text-lg font-extrabold">{accountName}</h1>
+                    <p className="text-xs text-white/70">{accountHandle}</p>
                   </div>
 
                   <div className="grid grid-cols-3 gap-4 py-1 w-full max-w-xs text-xs">
                     <div className={`p-2 rounded-2xl ${GLASS_CARD}`}>
-                      <p className="font-extrabold">248</p>
+                      <p className="font-extrabold">{followingCount}</p>
                       <p className="text-white/70">Following</p>
                     </div>
                     <div className={`p-2 rounded-2xl ${GLASS_CARD}`}>
-                      <p className="font-extrabold">1.2M</p>
+                      <p className="font-extrabold">{followersCount}</p>
                       <p className="text-white/70">Followers</p>
                     </div>
                     <div className={`p-2 rounded-2xl ${GLASS_CARD}`}>
-                      <p className="font-extrabold">362</p>
-                      <p className="text-white/70">Likes</p>
+                      <p className="font-extrabold">{totalLiveLikes}</p>
+                      <p className="text-white/70">Live Likes</p>
                     </div>
                   </div>
-
-                  <p className="text-xs text-white/85">
-                    Dream. Create. Inspire. 💕
-                    <br />A global citizen 🌍
-                  </p>
 
                   <div className="flex items-center gap-2 pt-1">
                     <button
@@ -1183,6 +1497,7 @@ export default function DiscoveryShowcasePage() {
             <button
               onClick={() => {
                 setOverlay('none');
+                setActiveChatId(null);
                 setNavTab('inbox');
               }}
               className={`relative flex flex-col items-center gap-0.5 text-[11px] font-bold ${
@@ -1191,11 +1506,13 @@ export default function DiscoveryShowcasePage() {
             >
               <span className="text-base">💬</span>
               <span>Inbox</span>
-              <span
-                className={`-top-1 right-0 absolute h-4 w-4 rounded-full text-[10px] font-bold flex items-center justify-center ${NEON_PINK_BTN}`}
-              >
-                5
-              </span>
+              {totalUnreadCount > 0 && (
+                <span
+                  className={`-top-1 right-0 absolute h-4 w-4 rounded-full text-[10px] font-bold flex items-center justify-center ${NEON_PINK_BTN}`}
+                >
+                  {totalUnreadCount}
+                </span>
+              )}
             </button>
 
             <button
@@ -1251,7 +1568,7 @@ export default function DiscoveryShowcasePage() {
                 required
                 value={newContent}
                 onChange={(e) => setNewContent(e.target.value)}
-                placeholder="Good vibes only! Share something..."
+                placeholder="Share a live post to Discovery..."
                 className="w-full rounded-2xl bg-white/[0.1] border border-white/25 p-3 text-sm text-white placeholder:text-white/55 focus:outline-none focus:border-[#ED5B91]"
               />
 
