@@ -1,8 +1,36 @@
 import { NextResponse } from 'next/server';
 
-const MODELS = ['gemini-3.8-flash', 'gemini-3.8-flash-lite'];
+const PREFERRED_MODELS = [
+  'gemini-3.8-flash',
+  'gemini-4-hydrogen',
+  'gemini-3.6-flash',
+  'gemini-3.5-flash-lite',
+];
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function getDiscoveredModels(apiKey: string): Promise<string[]> {
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
+    );
+    if (!res.ok) return [];
+    const data = await res.json();
+    const list = Array.isArray(data?.models) ? data.models : [];
+
+    return list
+      .filter(
+        (m: { name?: string; supportedGenerationMethods?: string[] }) =>
+          typeof m?.name === 'string' &&
+          Array.isArray(m?.supportedGenerationMethods) &&
+          m.supportedGenerationMethods.includes('generateContent') &&
+          /gemini/i.test(m.name)
+      )
+      .map((m: { name: string }) => m.name.replace(/^models\//, ''));
+  } catch {
+    return [];
+  }
+}
 
 export async function POST(req: Request) {
   try {
@@ -21,10 +49,13 @@ export async function POST(req: Request) {
       );
     }
 
+    const discovered = await getDiscoveredModels(apiKey);
+    const candidateModels = Array.from(new Set([...PREFERRED_MODELS, ...discovered]));
+
     let lastError = 'Gemini API request failed.';
     let lastStatus = 503;
 
-    for (const model of MODELS) {
+    for (const model of candidateModels) {
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
       for (let attempt = 0; attempt < 2; attempt++) {
@@ -56,7 +87,7 @@ export async function POST(req: Request) {
             : '';
 
           if (reply) {
-            return NextResponse.json({ reply });
+            return NextResponse.json({ reply, model });
           }
 
           lastError = 'Gemini returned an empty response.';
@@ -66,6 +97,12 @@ export async function POST(req: Request) {
 
         lastError = data?.error?.message || 'Gemini API request failed.';
         lastStatus = response.status;
+
+        const isNotFound =
+          response.status === 404 || /not found|not supported/i.test(lastError);
+        if (isNotFound) {
+          break;
+        }
 
         const isTemporaryOverload =
           response.status === 429 ||
