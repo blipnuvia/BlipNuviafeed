@@ -1,4 +1,4 @@
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 'use client';
+                                                                                                                                                                                                                                                                                                                                                'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
@@ -10,186 +10,49 @@ const supabase =
 
 type PostType = 'video' | 'photo' | 'text';
 type NavTab = 'home' | 'discover' | 'inbox' | 'profile';
-type ScreenOverlay =
-  | 'none'
-  | 'ai'
-  | 'studio'
-  | 'editor'
-  | 'monetization'
-  | 'wallet'
-  | 'settings'
-  | 'welcome';
-type FeedSubTab = 'For You' | 'Following' | 'Communities' | 'Explore';
-type ProfileTab = 'Posts' | 'Videos' | 'Photos' | 'Communities';
-type SettingKey =
-  | 'Account'
-  | 'Privacy & Security'
-  | 'Notifications'
-  | 'Appearance'
-  | 'Language';
+type ScreenOverlay = 'none' | 'ai' | 'studio' | 'wallet' | 'settings';
+type FeedSubTab = 'For You' | 'Following' | 'Explore';
+type ProfileTab = 'Posts' | 'Saved';
+type SettingKey = 'Account' | 'Privacy & Security' | 'Notifications';
 
 interface PostItem {
-  id: string | number;
+  id: number | string;
   created_at?: string;
   type: PostType;
   content: string;
   media_url?: string | null;
+  author_id?: string | null;
   author: string;
   handle: string;
-  badge?: string;
   likes: number;
-  comments: number;
-  shares: number;
+  commentsCount: number;
 }
 
-interface ChatMessage {
+interface StoryItem {
+  id: number | string;
+  caption: string;
+  media_url?: string | null;
+  created_at: string;
+}
+
+interface CommentItem {
+  id: number | string;
+  post_id: number | string;
+  body: string;
+  created_at: string;
+}
+
+interface DirectMessageItem {
+  id: number | string;
+  recipient_handle: string;
+  body: string;
+  created_at: string;
+}
+
+interface AiMessage {
   id: string;
-  sender: 'them' | 'me';
+  role: 'user' | 'assistant';
   text: string;
-  time: string;
-}
-
-interface ConversationItem {
-  id: string;
-  name: string;
-  preview: string;
-  time: string;
-  unread: number;
-  avatar: string;
-  history: ChatMessage[];
-}
-
-const STORIES = [
-  { id: 'create', name: 'Create', avatar: '', isCreate: true, ring: '' },
-  {
-    id: 'amara',
-    name: 'Amara',
-    avatar: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=200&q=80',
-    isCreate: false,
-    ring: 'from-[#FF1E7A] via-[#ED5B91] to-[#C92D70]',
-  },
-  {
-    id: 'eliora',
-    name: 'Eliora',
-    avatar: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=200&q=80',
-    isCreate: false,
-    ring: 'from-[#A855F7] via-[#EC4899] to-[#F43F5E]',
-  },
-  {
-    id: 'techvibes',
-    name: 'TechVibes',
-    avatar: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=200&q=80',
-    isCreate: false,
-    ring: 'from-[#6366F1] via-[#A855F7] to-[#EC4899]',
-  },
-  {
-    id: 'inspire',
-    name: 'Inspire',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
-    isCreate: false,
-    ring: 'from-[#38BDF8] via-[#A855F7] to-[#ED5B91]',
-  },
-];
-
-const TOPICS = [
-  {
-    title: 'Lifestyle',
-    subtitle: 'Live Better',
-    image: 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    title: 'Technology',
-    subtitle: 'Innovate More',
-    image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    title: 'Education',
-    subtitle: 'Learn & Grow',
-    image: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    title: 'Travel',
-    subtitle: 'Explore the World',
-    image: 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=600&q=80',
-  },
-];
-
-const COMMUNITIES = [
-  {
-    name: 'Book Lovers',
-    members: '245K members',
-    image: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=500&q=80',
-  },
-  {
-    name: 'Creators Hub',
-    members: '312K members',
-    image: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=500&q=80',
-  },
-];
-
-const INITIAL_CONVERSATIONS: ConversationItem[] = [
-  {
-    id: 'm1',
-    name: 'Eliora 💕',
-    preview: 'Hey! How are you doing? 😊',
-    time: '2m',
-    unread: 2,
-    avatar: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=200&q=80',
-    history: [{ id: 'c1', sender: 'them', text: 'Hey! How are you doing? 😊', time: '2m' }],
-  },
-  {
-    id: 'm2',
-    name: 'TechVibes Community',
-    preview: 'You: Amazing! 🔥🔥',
-    time: '12m',
-    unread: 5,
-    avatar: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=200&q=80',
-    history: [
-      { id: 'c2', sender: 'them', text: 'Welcome to this week’s creator showcase!', time: '15m' },
-      { id: 'c3', sender: 'me', text: 'Amazing! 🔥🔥', time: '12m' },
-    ],
-  },
-  {
-    id: 'm3',
-    name: 'David Wilson',
-    preview: 'Thanks bro 🙏',
-    time: '1h',
-    unread: 0,
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
-    history: [{ id: 'c4', sender: 'them', text: 'Thanks bro 🙏', time: '1h' }],
-  },
-  {
-    id: 'm4',
-    name: 'Inspire Hub',
-    preview: 'New post in the community.',
-    time: '2h',
-    unread: 0,
-    avatar: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=200&q=80',
-    history: [{ id: 'c5', sender: 'them', text: 'New post in the community.', time: '2h' }],
-  },
-];
-
-const AI_ACTIONS = [
-  { label: 'Get content ideas', icon: '✏️' },
-  { label: 'Write a script', icon: '📝' },
-  { label: 'Edit my video', icon: '🎬' },
-  { label: 'Explain a topic', icon: '💡' },
-  { label: 'Translate text', icon: '🌐' },
-];
-
-const EARNING_METHODS = [
-  { title: 'Ad Revenue', desc: 'Get paid from ads on your videos', icon: '📊', status: '₦0.00' },
-  { title: 'Virtual Gifts', desc: 'Receive gifts from fans', icon: '🎁', status: '₦0.00' },
-  { title: 'Subscriptions', desc: 'Offer exclusive content', icon: '👑', status: '₦0.00' },
-  { title: 'Brand Partnerships', desc: 'Work with brands', icon: '🤝', status: '₦0.00' },
-  { title: 'Digital Products', desc: 'Sell ebooks, courses & more', icon: '🛍️', status: 'Not connected' },
-  { title: 'Live Streaming', desc: 'Earn through live sessions', icon: '📡', status: 'Not connected' },
-];
-
-function formatCount(num: number) {
-  if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(1)}M`;
-  if (num >= 1_000) return `${(num / 1_000).toFixed(1)}K`;
-  return String(num);
 }
 
 const GLASS_CARD =
@@ -199,50 +62,133 @@ const GLASS_PILL =
 const NEON_PINK_BTN =
   'bg-gradient-to-r from-[#FF1E7A] via-[#ED5B91] to-[#C92D70] text-white border border-white/35 shadow-[0_6px_24px_rgba(237,91,145,0.55),inset_0_1px_1px_rgba(255,255,255,0.55)]';
 
-export default function DiscoveryLiveFiguresPage() {
+function DiscoveryMark() {
+  return (
+    <div className="flex items-center gap-3">
+      <div className="relative h-12 w-12 rounded-[16px] p-[1.5px] bg-gradient-to-br from-[#FF2A85] via-[#B833FF] to-[#38BDF8] shadow-[0_0_22px_rgba(255,30,122,0.55),0_0_32px_rgba(124,58,237,0.35)] shrink-0">
+        <div className="h-full w-full rounded-[14.5px] bg-[#140a26]/95 flex items-center justify-center relative overflow-hidden">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_25%,rgba(255,42,133,0.28),transparent_65%)]" />
+          <svg
+            viewBox="0 0 64 64"
+            className="relative z-10 h-9 w-9 overflow-visible"
+            role="img"
+            aria-label="Discovery futuristic ribbon logo"
+          >
+            <defs>
+              <linearGradient id="discRibbonMain" x1="12%" y1="8%" x2="92%" y2="88%">
+                <stop offset="0%" stopColor="#FF2E88" />
+                <stop offset="52%" stopColor="#E11D8A" />
+                <stop offset="100%" stopColor="#8B5CF6" />
+              </linearGradient>
+              <linearGradient id="discWhiteFold" x1="15%" y1="100%" x2="75%" y2="55%">
+                <stop offset="0%" stopColor="#FFFFFF" />
+                <stop offset="70%" stopColor="#F5F3FF" />
+                <stop offset="100%" stopColor="#E9D5FF" />
+              </linearGradient>
+              <filter id="discNeonGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="2.1" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <path
+              d="M17 11.5C17 8.4 20.4 6.5 23 8.1L51.5 25.8C56.8 29.1 56.8 36.9 51.5 40.2L29.5 53.9C25.2 56.6 19.8 53.4 20.1 48.3L20.6 39.5L36.8 32L21.2 24.5L21 15.5C20.9 13.8 19.2 12.6 17 11.5Z"
+              fill="url(#discRibbonMain)"
+              filter="url(#discNeonGlow)"
+            />
+
+            <path
+              d="M13.5 44.5C12.2 50.8 17.5 56.4 23.9 55.2C27.4 54.5 29.8 51.6 29.9 48.1L30 42.5L13.5 44.5Z"
+              fill="url(#discWhiteFold)"
+            />
+
+            <path
+              d="M27.5 23.2L40.8 32L27.5 40.8V23.2Z"
+              fill="#0B0518"
+              stroke="#FF5CA8"
+              strokeWidth="0.9"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </div>
+      </div>
+
+      <div className="min-w-0">
+        <div className="flex items-center gap-1.5">
+          <h1 className="text-[19px] font-black tracking-[-0.03em] leading-none bg-gradient-to-r from-white via-white to-pink-200 bg-clip-text text-transparent">
+            Discovery
+          </h1>
+          <span className="h-1.5 w-1.5 rounded-full bg-[#FF2E88] shadow-[0_0_8px_#FF2E88]" />
+        </div>
+        <p className="text-[11px] text-white/80 font-medium tracking-[0.02em] mt-1 truncate">
+          Discover · Connect · Belong
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export default function DiscoveryLaunchPage() {
+  const [userId, setUserId] = useState<string | null>(null);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [accountName, setAccountName] = useState('');
+  const [accountHandle, setAccountHandle] = useState('');
+  const [accountBio, setAccountBio] = useState('');
+
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authMsg, setAuthMsg] = useState<string | null>(null);
+
   const [navTab, setNavTab] = useState<NavTab>('home');
   const [overlay, setOverlay] = useState<ScreenOverlay>('none');
   const [feedSubTab, setFeedSubTab] = useState<FeedSubTab>('For You');
   const [profileTab, setProfileTab] = useState<ProfileTab>('Posts');
-  const [walletTab, setWalletTab] = useState<'Overview' | 'Transactions' | 'Payouts'>('Overview');
 
   const [posts, setPosts] = useState<PostItem[]>([]);
+  const [stories, setStories] = useState<StoryItem[]>([]);
+  const [messages, setMessages] = useState<DirectMessageItem[]>([]);
+  const [followingAuthorIds, setFollowingAuthorIds] = useState<Record<string, boolean>>({});
   const [loadingPosts, setLoadingPosts] = useState(true);
   const [dbError, setDbError] = useState<string | null>(null);
-  const [followingCount, setFollowingCount] = useState(0);
-  const [followersCount, setFollowersCount] = useState(0);
 
+  const [searchOpen, setSearchOpen] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [likedIds, setLikedIds] = useState<Record<string, boolean>>({});
   const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
+  const [followingCount, setFollowingCount] = useState(0);
+  const [followersCount, setFollowersCount] = useState(0);
 
-  // Interactive Inbox / Messages state
-  const [conversations, setConversations] = useState<ConversationItem[]>(INITIAL_CONVERSATIONS);
-  const [activeChatId, setActiveChatId] = useState<string | null>(null);
-  const [chatDraft, setChatDraft] = useState('');
-  const [chatError, setChatError] = useState<string | null>(null);
+  const [aiMessages, setAiMessages] = useState<AiMessage[]>([]);
+  const [aiInput, setAiInput] = useState('');
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
 
-  // Interactive Settings state
+  const [activeCommentPost, setActiveCommentPost] = useState<PostItem | null>(null);
+  const [postComments, setPostComments] = useState<CommentItem[]>([]);
+  const [commentDraft, setCommentDraft] = useState('');
+  const [commentBusy, setCommentBusy] = useState(false);
+
+  const [recipientHandle, setRecipientHandle] = useState('');
+  const [messageDraft, setMessageDraft] = useState('');
+  const [messageBusy, setMessageBusy] = useState(false);
+  const [messageStatus, setMessageStatus] = useState<string | null>(null);
+
+  const [storyOpen, setStoryOpen] = useState(false);
+  const [storyCaption, setStoryCaption] = useState('');
+  const [storyMediaUrl, setStoryMediaUrl] = useState('');
+  const [storyBusy, setStoryBusy] = useState(false);
+
   const [activeSetting, setActiveSetting] = useState<SettingKey | null>('Account');
-  const [accountName, setAccountName] = useState('Amara Okafor');
-  const [accountHandle, setAccountHandle] = useState('@amara_okafor');
   const [privateAccount, setPrivateAccount] = useState(false);
   const [pushAlerts, setPushAlerts] = useState(true);
-  const [themeStyle, setThemeStyle] = useState('Liquid Smoked Glass');
-  const [language, setLanguage] = useState('English');
-  const [settingsSavedMsg, setSettingsSavedMsg] = useState<string | null>(null);
+  const [settingsMsg, setSettingsMsg] = useState<string | null>(null);
 
-  // Discover AI state
-  const [aiInput, setAiInput] = useState('');
-  const [aiReply, setAiReply] = useState(
-    'Hello! Ask Discover AI for ideas, scripts, video tips, or translations.'
-  );
-
-  // Video Editor state
-  const [editorTool, setEditorTool] = useState('Trim');
-  const [editorNotice, setEditorNotice] = useState<string | null>(null);
-
-  // Create Post modal state
   const [createOpen, setCreateOpen] = useState(false);
   const [newType, setNewType] = useState<PostType>('photo');
   const [newContent, setNewContent] = useState('');
@@ -250,149 +196,442 @@ export default function DiscoveryLiveFiguresPage() {
   const [posting, setPosting] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
-  useEffect(() => {
-    const loadLiveData = async () => {
-      if (!supabase) {
-        setLoadingPosts(false);
-        setDbError('Supabase client is not configured.');
-        return;
+  const loadAllLiveData = async (currentUserId: string | null) => {
+    if (!supabase) {
+      setLoadingPosts(false);
+      setDbError('Supabase environment variables are missing.');
+      return;
+    }
+
+    setLoadingPosts(true);
+    setDbError(null);
+
+    const profileMap: Record<string, { name: string; handle: string }> = {};
+    const { data: profileRows } = await supabase
+      .from('profiles')
+      .select('id, full_name, username, handle');
+    if (Array.isArray(profileRows)) {
+      for (const p of profileRows as any[]) {
+        if (p.id) {
+          const rawH = p.handle || p.username || '';
+          profileMap[p.id] = {
+            name: p.full_name || rawH || 'Member',
+            handle: rawH ? (rawH.startsWith('@') ? rawH : `@${rawH}`) : '@member',
+          };
+        }
       }
+    }
 
-      setLoadingPosts(true);
-      setDbError(null);
+    const { data: postRows, error: postsErr } = await supabase
+      .from('posts')
+      .select('id, created_at, type, content, media_url, author_id')
+      .order('created_at', { ascending: false });
 
-      const { data: postRows, error: postsErr } = await supabase
-        .from('posts')
-        .select('id, created_at, type, content, media_url')
-        .order('created_at', { ascending: false });
+    if (postsErr) {
+      setDbError(postsErr.message);
+      setLoadingPosts(false);
+      return;
+    }
 
-      if (postsErr) {
-        setDbError(postsErr.message);
-        setLoadingPosts(false);
-        return;
-      }
-
-      const likeCountMap: Record<string, number> = {};
-      const { data: likeRows, error: likesErr } = await supabase
-        .from('post_likes')
-        .select('post_id');
-
-      if (!likesErr && Array.isArray(likeRows)) {
-        for (const row of likeRows as any[]) {
-          if (row.post_id != null) {
-            const k = String(row.post_id);
-            likeCountMap[k] = (likeCountMap[k] || 0) + 1;
+    const likeCounts: Record<string, number> = {};
+    const userLikedMap: Record<string, boolean> = {};
+    const { data: likeRows } = await supabase.from('post_likes').select('post_id, user_id');
+    if (Array.isArray(likeRows)) {
+      for (const row of likeRows as any[]) {
+        if (row.post_id != null) {
+          const k = String(row.post_id);
+          likeCounts[k] = (likeCounts[k] || 0) + 1;
+          if (currentUserId && row.user_id === currentUserId) {
+            userLikedMap[k] = true;
           }
         }
       }
+    }
 
-      const mapped: PostItem[] = (postRows || []).map((row: any) => ({
+    const commentCounts: Record<string, number> = {};
+    const { data: commentRows } = await supabase.from('comments').select('post_id');
+    if (Array.isArray(commentRows)) {
+      for (const row of commentRows as any[]) {
+        if (row.post_id != null) {
+          const k = String(row.post_id);
+          commentCounts[k] = (commentCounts[k] || 0) + 1;
+        }
+      }
+    }
+
+    const { data: storyRows } = await supabase
+      .from('stories')
+      .select('id, caption, media_url, created_at')
+      .order('created_at', { ascending: false });
+    setStories(Array.isArray(storyRows) ? (storyRows as StoryItem[]) : []);
+
+    if (currentUserId) {
+      const savedMap: Record<string, boolean> = {};
+      const { data: savedRows } = await supabase
+        .from('saved_posts')
+        .select('post_id')
+        .eq('user_id', currentUserId);
+      if (Array.isArray(savedRows)) {
+        for (const s of savedRows as any[]) {
+          if (s.post_id != null) savedMap[String(s.post_id)] = true;
+        }
+      }
+      setSavedIds(savedMap);
+
+      const { data: followingRows } = await supabase
+        .from('follows')
+        .select('following_id')
+        .eq('follower_id', currentUserId);
+      const followMap: Record<string, boolean> = {};
+      if (Array.isArray(followingRows)) {
+        for (const f of followingRows as any[]) {
+          if (f.following_id) followMap[f.following_id] = true;
+        }
+      }
+      setFollowingAuthorIds(followMap);
+      setFollowingCount(Object.keys(followMap).length);
+
+      const { count: followersTotal } = await supabase
+        .from('follows')
+        .select('*', { count: 'exact', head: true })
+        .eq('following_id', currentUserId);
+      setFollowersCount(typeof followersTotal === 'number' ? followersTotal : 0);
+
+      const { data: msgRows } = await supabase
+        .from('messages')
+        .select('id, recipient_handle, body, created_at')
+        .eq('sender_id', currentUserId)
+        .order('created_at', { ascending: false });
+      setMessages(Array.isArray(msgRows) ? (msgRows as DirectMessageItem[]) : []);
+    } else {
+      setSavedIds({});
+      setFollowingAuthorIds({});
+      setFollowingCount(0);
+      setFollowersCount(0);
+      setMessages([]);
+    }
+
+    const mapped: PostItem[] = (postRows || []).map((row: any) => {
+      const authorProfile = row.author_id ? profileMap[row.author_id] : null;
+      return {
         id: row.id,
         created_at: row.created_at,
         type: (['video', 'photo', 'text'].includes(row.type) ? row.type : 'photo') as PostType,
         content: row.content || '',
         media_url: row.media_url || null,
-        author: accountName,
-        handle: accountHandle,
-        badge: row.type ? `#${row.type}` : '#Discovery',
-        likes: likeCountMap[String(row.id)] || 0,
-        comments: 0,
-        shares: 0,
-      }));
+        author_id: row.author_id || null,
+        author: authorProfile?.name || 'Member',
+        handle: authorProfile?.handle || '@member',
+        likes: likeCounts[String(row.id)] || 0,
+        commentsCount: commentCounts[String(row.id)] || 0,
+      };
+    });
 
-      setPosts(mapped);
+    setPosts(mapped);
+    setLikedIds(userLikedMap);
+    setLoadingPosts(false);
+  };
 
-      // Query real follows count if table exists (defaults cleanly to 0)
-      const { count: followTotal, error: followErr } = await supabase
-        .from('follows')
-        .select('*', { count: 'exact', head: true });
-      if (!followErr && typeof followTotal === 'number') {
-        setFollowingCount(followTotal);
-        setFollowersCount(followTotal);
-      }
+  const loadProfileForUser = async (uid: string, email?: string | null) => {
+    if (!supabase) return;
+    const { data } = await supabase
+      .from('profiles')
+      .select('full_name, username, handle, bio')
+      .eq('id', uid)
+      .maybeSingle();
 
-      setLoadingPosts(false);
-    };
-
-    loadLiveData();
-  }, [accountName, accountHandle]);
-
-  const totalLiveLikes = useMemo(
-    () =>
-      posts.reduce(
-        (sum, p) => sum + p.likes + (likedIds[String(p.id)] ? 1 : 0),
-        0
-      ),
-    [posts, likedIds]
-  );
-
-  const toggleLike = async (id: string | number) => {
-    const key = String(id);
-    const nextLiked = !likedIds[key];
-    setLikedIds((prev) => ({ ...prev, [key]: nextLiked }));
-
-    if (supabase && typeof id === 'number') {
-      if (nextLiked) {
-        await supabase.from('post_likes').insert([{ post_id: id }]);
-      } else {
-        await supabase.from('post_likes').delete().eq('post_id', id);
-      }
+    if (data) {
+      const displayName = (data as any).full_name || email?.split('@')[0] || '';
+      const rawHandle = (data as any).handle || (data as any).username || email?.split('@')[0] || '';
+      setAccountName(displayName);
+      setAccountHandle(rawHandle ? (rawHandle.startsWith('@') ? rawHandle : `@${rawHandle}`) : '');
+      setAccountBio((data as any).bio || '');
+    } else if (email) {
+      const base = email.split('@')[0];
+      setAccountName(base);
+      setAccountHandle(`@${base}`);
     }
   };
 
-  const toggleSave = (id: string | number) => {
-    const key = String(id);
-    setSavedIds((prev) => ({ ...prev, [key]: !prev[key] }));
-  };
-
-  const openConversation = (id: string) => {
-    setActiveChatId(id);
-    setChatError(null);
-    setConversations((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, unread: 0 } : c))
-    );
-  };
-
-  const handleSendChat = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!activeChatId) return;
-    const trimmed = chatDraft.trim();
-    if (!trimmed) {
-      setChatError('Type a message before sending.');
+  useEffect(() => {
+    if (!supabase) {
+      setLoadingPosts(false);
       return;
     }
 
-    const newMsg: ChatMessage = {
-      id: `msg-${Date.now()}`,
-      sender: 'me',
-      text: trimmed,
-      time: 'Just now',
-    };
+    let mounted = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!mounted) return;
+      const sessionUser = data.session?.user || null;
+      setUserId(sessionUser?.id || null);
+      setUserEmail(sessionUser?.email || null);
+      if (sessionUser) {
+        loadProfileForUser(sessionUser.id, sessionUser.email);
+      }
+      loadAllLiveData(sessionUser?.id || null);
+    });
 
-    setConversations((prev) =>
-      prev.map((conv) =>
-        conv.id === activeChatId
-          ? {
-              ...conv,
-              preview: `You: ${trimmed}`,
-              time: 'Just now',
-              history: [...conv.history, newMsg],
-            }
-          : conv
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      const sessionUser = session?.user || null;
+      setUserId(sessionUser?.id || null);
+      setUserEmail(sessionUser?.email || null);
+      if (sessionUser) {
+        loadProfileForUser(sessionUser.id, sessionUser.email);
+      } else {
+        setAccountName('');
+        setAccountHandle('');
+        setAccountBio('');
+      }
+      loadAllLiveData(sessionUser?.id || null);
+    });
+
+    return () => {
+      mounted = false;
+      listener.subscription.unsubscribe();
+    };
+  }, []);
+
+  const handleAskLiveAi = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const prompt = aiInput.trim();
+    if (!prompt || aiBusy) return;
+
+    const userMsg: AiMessage = { id: `u-${Date.now()}`, role: 'user', text: prompt };
+    setAiMessages((prev) => [...prev, userMsg]);
+    setAiInput('');
+    setAiBusy(true);
+    setAiError(null);
+
+    try {
+      const res = await fetch('/api/ai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error || 'AI request failed.');
+      }
+      setAiMessages((prev) => [
+        ...prev,
+        { id: `a-${Date.now()}`, role: 'assistant', text: data.reply },
+      ]);
+    } catch (err: any) {
+      setAiError(err?.message || 'Unable to reach Discovery AI.');
+    } finally {
+      setAiBusy(false);
+    }
+  };
+
+  const handleAuthSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!supabase) {
+      setAuthMsg('Supabase is not configured.');
+      return;
+    }
+    setAuthBusy(true);
+    setAuthMsg(null);
+
+    try {
+      if (authMode === 'signup') {
+        const { data, error } = await supabase.auth.signUp({
+          email: authEmail.trim(),
+          password: authPassword,
+        });
+        if (error) throw error;
+        if (data.user) {
+          const baseHandle = authEmail.trim().split('@')[0] || 'member';
+          await supabase.from('profiles').upsert({
+            id: data.user.id,
+            full_name: baseHandle,
+            handle: `@${baseHandle}`,
+          });
+        }
+        setAuthMsg('Account created. Check your email if confirmation is enabled.');
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: authEmail.trim(),
+          password: authPassword,
+        });
+        if (error) throw error;
+        setAuthEmail('');
+        setAuthPassword('');
+        setAuthOpen(false);
+      }
+    } catch (err: any) {
+      setAuthMsg(err.message || 'Authentication failed.');
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    if (!supabase) return;
+    await supabase.auth.signOut();
+    setSettingsMsg('Signed out.');
+  };
+
+  const handleSaveAccount = async () => {
+    if (!supabase || !userId) {
+      setAuthOpen(true);
+      return;
+    }
+    const cleanHandle = accountHandle.startsWith('@') ? accountHandle : `@${accountHandle}`;
+    setAccountHandle(cleanHandle);
+
+    const { error } = await supabase.from('profiles').upsert({
+      id: userId,
+      full_name: accountName.trim(),
+      handle: cleanHandle.trim(),
+      bio: accountBio.trim(),
+    });
+    if (error) {
+      setSettingsMsg(error.message);
+      return;
+    }
+    setSettingsMsg('Profile saved.');
+    loadAllLiveData(userId);
+    setTimeout(() => setSettingsMsg(null), 2500);
+  };
+
+  const toggleFollowAuthor = async (authorId?: string | null) => {
+    if (!authorId || authorId === userId) return;
+    if (!supabase || !userId) {
+      setAuthOpen(true);
+      return;
+    }
+    const isFollowing = !!followingAuthorIds[authorId];
+    if (isFollowing) {
+      await supabase
+        .from('follows')
+        .delete()
+        .eq('follower_id', userId)
+        .eq('following_id', authorId);
+      setFollowingAuthorIds((prev) => {
+        const next = { ...prev };
+        delete next[authorId];
+        return next;
+      });
+      setFollowingCount((c) => Math.max(0, c - 1));
+    } else {
+      await supabase.from('follows').insert([{ follower_id: userId, following_id: authorId }]);
+      setFollowingAuthorIds((prev) => ({ ...prev, [authorId]: true }));
+      setFollowingCount((c) => c + 1);
+    }
+  };
+
+  const toggleLike = async (post: PostItem) => {
+    if (!supabase || !userId) {
+      setAuthOpen(true);
+      return;
+    }
+    const key = String(post.id);
+    const wasLiked = !!likedIds[key];
+    const nextLiked = !wasLiked;
+
+    setLikedIds((prev) => ({ ...prev, [key]: nextLiked }));
+    setPosts((prev) =>
+      prev.map((p) =>
+        String(p.id) === key ? { ...p, likes: Math.max(0, p.likes + (nextLiked ? 1 : -1)) } : p
       )
     );
-    setChatDraft('');
-    setChatError(null);
+
+    if (typeof post.id === 'number') {
+      if (nextLiked) {
+        await supabase.from('post_likes').insert([{ post_id: post.id, user_id: userId }]);
+      } else {
+        await supabase
+          .from('post_likes')
+          .delete()
+          .eq('post_id', post.id)
+          .eq('user_id', userId);
+      }
+    }
   };
 
-  const saveSettingsSection = (label: string) => {
-    setSettingsSavedMsg(`${label} preferences updated.`);
-    setTimeout(() => setSettingsSavedMsg(null), 2500);
+  const toggleSave = async (post: PostItem) => {
+    if (!supabase || !userId) {
+      setAuthOpen(true);
+      return;
+    }
+    const key = String(post.id);
+    const nextSaved = !savedIds[key];
+    setSavedIds((prev) => ({ ...prev, [key]: nextSaved }));
+
+    if (typeof post.id === 'number') {
+      if (nextSaved) {
+        await supabase.from('saved_posts').insert([{ post_id: post.id, user_id: userId }]);
+      } else {
+        await supabase
+          .from('saved_posts')
+          .delete()
+          .eq('post_id', post.id)
+          .eq('user_id', userId);
+      }
+    }
   };
 
-  const handlePublish = async (e: React.FormEvent) => {
+  const openCommentsModal = async (post: PostItem) => {
+    setActiveCommentPost(post);
+    setCommentDraft('');
+    setPostComments([]);
+    if (supabase && typeof post.id === 'number') {
+      const { data } = await supabase
+        .from('comments')
+        .select('id, post_id, body, created_at')
+        .eq('post_id', post.id)
+        .order('created_at', { ascending: true });
+      if (Array.isArray(data)) {
+        setPostComments(data as CommentItem[]);
+      }
+    }
+  };
+
+  const handleAddComment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeCommentPost || !commentDraft.trim()) return;
+    if (!userId || !supabase) {
+      setAuthOpen(true);
+      return;
+    }
+
+    setCommentBusy(true);
+    const bodyText = commentDraft.trim();
+    const { data, error } = await supabase
+      .from('comments')
+      .insert([
+        {
+          post_id: activeCommentPost.id,
+          author_id: userId,
+          body: bodyText,
+        },
+      ])
+      .select('id, post_id, body, created_at')
+      .single();
+
+    if (!error && data) {
+      setPostComments((prev) => [...prev, data as CommentItem]);
+      setPosts((prev) =>
+        prev.map((p) =>
+          String(p.id) === String(activeCommentPost.id)
+            ? { ...p, commentsCount: p.commentsCount + 1 }
+            : p
+        )
+      );
+      setCommentDraft('');
+    }
+    setCommentBusy(false);
+  };
+
+  const handlePublishPost = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newContent.trim()) return;
+    if (!supabase || !userId) {
+      setCreateOpen(false);
+      setAuthOpen(true);
+      return;
+    }
+
     setPosting(true);
     setFeedback(null);
 
@@ -400,79 +639,128 @@ export default function DiscoveryLiveFiguresPage() {
       type: newType,
       content: newContent.trim(),
       media_url: newType === 'text' ? null : newMediaUrl.trim() || null,
+      author_id: userId,
     };
 
     try {
-      if (!supabase) throw new Error('Supabase is not connected.');
-
-      const { data, error } = await supabase
-        .from('posts')
-        .insert([payload])
-        .select('id, created_at, type, content, media_url');
+      const { error } = await supabase.from('posts').insert([payload]);
       if (error) throw new Error(error.message);
-
-      const created: PostItem = {
-        id: data?.[0]?.id ?? `local-${Date.now()}`,
-        created_at: data?.[0]?.created_at ?? new Date().toISOString(),
-        type: payload.type,
-        content: payload.content,
-        media_url: payload.media_url,
-        author: accountName,
-        handle: accountHandle,
-        badge: `#${payload.type}`,
-        likes: 0,
-        comments: 0,
-        shares: 0,
-      };
-      setPosts((prev) => [created, ...prev]);
-      setFeedback('Published live to Supabase!');
 
       setNewContent('');
       setNewMediaUrl('');
-      setTimeout(() => {
-        setCreateOpen(false);
-        setFeedback(null);
-      }, 600);
+      setCreateOpen(false);
+      await loadAllLiveData(userId);
     } catch (err: any) {
-      setFeedback(err.message || 'Failed to publish');
+      setFeedback(err.message || 'Failed to publish.');
     } finally {
       setPosting(false);
     }
   };
 
+  const handlePublishStory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!storyCaption.trim()) return;
+    if (!supabase || !userId) {
+      setStoryOpen(false);
+      setAuthOpen(true);
+      return;
+    }
+
+    setStoryBusy(true);
+    const { error } = await supabase.from('stories').insert([
+      {
+        author_id: userId,
+        caption: storyCaption.trim(),
+        media_url: storyMediaUrl.trim() || null,
+      },
+    ]);
+    setStoryBusy(false);
+
+    if (!error) {
+      setStoryCaption('');
+      setStoryMediaUrl('');
+      setStoryOpen(false);
+      await loadAllLiveData(userId);
+    }
+  };
+
+  const handleSendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!recipientHandle.trim() || !messageDraft.trim()) return;
+    if (!supabase || !userId) {
+      setAuthOpen(true);
+      return;
+    }
+
+    setMessageBusy(true);
+    setMessageStatus(null);
+    const cleanRecipient = recipientHandle.trim().startsWith('@')
+      ? recipientHandle.trim()
+      : `@${recipientHandle.trim()}`;
+
+    const { data, error } = await supabase
+      .from('messages')
+      .insert([
+        {
+          sender_id: userId,
+          recipient_handle: cleanRecipient,
+          body: messageDraft.trim(),
+        },
+      ])
+      .select('id, recipient_handle, body, created_at')
+      .single();
+
+    setMessageBusy(false);
+    if (error) {
+      setMessageStatus(error.message);
+      return;
+    }
+    if (data) {
+      setMessages((prev) => [data as DirectMessageItem, ...prev]);
+      setMessageDraft('');
+    }
+  };
+
+  const totalLiveLikes = useMemo(
+    () => posts.reduce((sum, p) => sum + p.likes, 0),
+    [posts]
+  );
+
   const filteredPosts = useMemo(() => {
+    let base = posts;
+    if (feedSubTab === 'Following') {
+      base = base.filter((p) => p.author_id && !!followingAuthorIds[p.author_id]);
+    }
+    if (!searchText.trim()) return base;
+    const q = searchText.toLowerCase();
+    return base.filter(
+      (p) =>
+        p.content.toLowerCase().includes(q) ||
+        p.author.toLowerCase().includes(q) ||
+        p.handle.toLowerCase().includes(q)
+    );
+  }, [posts, feedSubTab, followingAuthorIds, searchText]);
+
+  const discoverResults = useMemo(() => {
     if (!searchText.trim()) return posts;
     const q = searchText.toLowerCase();
     return posts.filter(
       (p) =>
         p.content.toLowerCase().includes(q) ||
         p.author.toLowerCase().includes(q) ||
-        (p.badge && p.badge.toLowerCase().includes(q))
+        p.handle.toLowerCase().includes(q)
     );
   }, [posts, searchText]);
 
-  const activeConversation = useMemo(
-    () => conversations.find((c) => c.id === activeChatId) || null,
-    [conversations, activeChatId]
-  );
-
-  const totalUnreadCount = useMemo(
-    () => conversations.reduce((sum, c) => sum + c.unread, 0),
-    [conversations]
-  );
-
-  const handleAiAction = (text: string) => {
-    const clean = text.trim();
-    if (!clean) return;
-    setAiReply(
-      `Outline for "${clean}": state the core point early, give clear examples, and add a call to action.`
-    );
-    setAiInput('');
-  };
+  const myProfilePosts = useMemo(() => {
+    if (profileTab === 'Saved') {
+      return posts.filter((p) => !!savedIds[String(p.id)]);
+    }
+    return userId ? posts.filter((p) => p.author_id === userId) : [];
+  }, [posts, profileTab, savedIds, userId]);
 
   return (
     <div className="min-h-screen relative overflow-x-hidden text-white pb-28 bg-[#120b24]">
-      {/* Violet / Magenta / Indigo Atmospheric Glow Backdrop */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
         <div className="absolute -top-24 -left-16 h-96 w-96 rounded-full bg-[#9b2c9b]/45 blur-[110px]" />
         <div className="absolute top-1/4 -right-20 h-96 w-96 rounded-full bg-[#3b2896]/55 blur-[120px]" />
@@ -481,98 +769,83 @@ export default function DiscoveryLiveFiguresPage() {
       </div>
 
       <div className="relative z-10 max-w-md mx-auto min-h-screen">
-        {/* ==================== OVERLAY SCREENS ==================== */}
         {overlay !== 'none' ? (
           <div className="px-4 pt-4 space-y-4">
             <div className="flex items-center justify-between">
               <button
-                onClick={() =>
-                  setOverlay(
-                    overlay === 'wallet' || overlay === 'monetization' || overlay === 'editor'
-                      ? 'studio'
-                      : 'none'
-                  )
-                }
+                type="button"
+                onClick={() => setOverlay(overlay === 'wallet' ? 'studio' : 'none')}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-bold ${GLASS_PILL}`}
               >
                 ← Back
               </button>
 
-              <h1 className="text-base font-extrabold tracking-tight flex items-center gap-1.5">
-                {overlay === 'ai' && (
-                  <>
-                    <span>Discover AI</span>
-                    <span className="px-2 py-0.5 rounded-full bg-[#FF1E7A] text-[10px] font-extrabold">
-                      AI
-                    </span>
-                  </>
-                )}
-                {overlay === 'studio' && (
-                  <>
-                    <span>Creator Studio</span>
-                    <span className="px-2 py-0.5 rounded-full bg-amber-400/25 text-amber-200 border border-amber-300/40 text-[10px] font-extrabold">
-                      👑 Free
-                    </span>
-                  </>
-                )}
-                {overlay === 'editor' && 'Video Editor'}
-                {overlay === 'monetization' && 'Monetization'}
-                {overlay === 'wallet' && 'Creator Wallet'}
-                {overlay === 'settings' && 'Settings'}
-                {overlay === 'welcome' && 'Discovery'}
+              <h1 className="text-base font-extrabold tracking-tight capitalize">
+                {overlay === 'ai'
+                  ? 'Discovery AI'
+                  : overlay === 'studio'
+                  ? 'Creator Studio'
+                  : overlay}
               </h1>
 
               <button
-                onClick={() => setOverlay('welcome')}
+                type="button"
+                onClick={() => setAuthOpen(true)}
                 className={`px-3 py-1 rounded-full text-[11px] font-bold ${GLASS_PILL}`}
               >
-                About
+                {userId ? 'Account' : 'Sign In'}
               </button>
             </div>
 
-            {/* 1. DISCOVER AI SCREEN */}
             {overlay === 'ai' && (
               <div className="space-y-3">
-                <div className={`rounded-[28px] p-4 space-y-3 ${GLASS_CARD}`}>
-                  <div className="flex items-center gap-3">
-                    <div className="h-14 w-14 rounded-2xl bg-gradient-to-tr from-[#FF1E7A] via-purple-500 to-indigo-500 flex items-center justify-center text-3xl shadow-lg">
-                      🤖
-                    </div>
-                    <p className="text-sm font-bold leading-snug text-white">{aiReply}</p>
-                  </div>
-
-                  <div className="space-y-2 pt-1">
-                    {AI_ACTIONS.map((act) => (
-                      <button
-                        key={act.label}
-                        onClick={() => handleAiAction(act.label)}
-                        className={`w-full px-4 py-3 rounded-2xl flex items-center gap-2.5 text-left text-xs font-bold transition ${GLASS_PILL}`}
+                <div className={`rounded-[28px] p-4 space-y-3 min-h-[280px] max-h-[60vh] overflow-y-auto ${GLASS_CARD}`}>
+                  {aiMessages.length === 0 ? (
+                    <p className="text-xs text-white/75 text-center py-12">
+                      Ask Discovery AI anything—your prompt is sent live to the AI model.
+                    </p>
+                  ) : (
+                    aiMessages.map((m) => (
+                      <div
+                        key={m.id}
+                        className={`flex flex-col max-w-[85%] ${
+                          m.role === 'user' ? 'ml-auto items-end' : 'mr-auto items-start'
+                        }`}
                       >
-                        <span>{act.icon}</span>
-                        <span>{act.label}</span>
-                      </button>
-                    ))}
-                  </div>
+                        <div
+                          className={`px-3.5 py-2.5 rounded-2xl text-xs whitespace-pre-line leading-relaxed ${
+                            m.role === 'user'
+                              ? NEON_PINK_BTN
+                              : 'bg-white/[0.14] border border-white/20 text-white'
+                          }`}
+                        >
+                          {m.text}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                  {aiBusy && (
+                    <p className="text-xs text-pink-200 animate-pulse">Discovery AI is thinking...</p>
+                  )}
                 </div>
 
+                {aiError && <p className="text-xs font-bold text-pink-300 px-1">{aiError}</p>}
+
                 <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    handleAiAction(aiInput);
-                  }}
+                  onSubmit={handleAskLiveAi}
                   className={`flex items-center gap-2 p-2 rounded-full ${GLASS_CARD}`}
                 >
-                  <span className="pl-2 text-base">🎙️</span>
                   <input
                     type="text"
                     value={aiInput}
                     onChange={(e) => setAiInput(e.target.value)}
-                    placeholder="Type a message..."
-                    className="flex-1 bg-transparent px-2 py-1.5 text-xs text-white placeholder:text-white/55 focus:outline-none"
+                    placeholder="Ask Discovery AI..."
+                    className="flex-1 bg-transparent px-3 py-1.5 text-xs text-white placeholder:text-white/55 focus:outline-none"
                   />
                   <button
                     type="submit"
-                    className={`h-9 w-9 rounded-full flex items-center justify-center font-bold ${NEON_PINK_BTN}`}
+                    disabled={aiBusy}
+                    className={`h-9 w-9 rounded-full flex items-center justify-center font-bold disabled:opacity-50 ${NEON_PINK_BTN}`}
                   >
                     ➤
                   </button>
@@ -580,207 +853,64 @@ export default function DiscoveryLiveFiguresPage() {
               </div>
             )}
 
-            {/* 2. CREATOR STUDIO SCREEN (LIVE COUNTS) */}
             {overlay === 'studio' && (
               <div className="space-y-4">
                 <div className={`rounded-[28px] p-4 space-y-3 ${GLASS_CARD}`}>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <img
-                        src={STORIES[4].avatar}
-                        alt={accountName}
-                        className="h-14 w-14 rounded-full object-cover ring-2 ring-[#ED5B91]"
-                      />
-                      <div>
-                        <p className="font-extrabold text-base">{accountName}</p>
-                        <p className="text-xs text-white/70">{accountHandle}</p>
-                      </div>
-                    </div>
-                    <span className="text-2xl">📈</span>
+                  <div>
+                    <p className="font-extrabold text-base">
+                      {accountName || userEmail || 'Sign in to view studio'}
+                    </p>
+                    <p className="text-xs text-white/70">{accountHandle || '@guest'}</p>
                   </div>
 
                   <div className="grid grid-cols-3 gap-2 text-center text-xs">
                     <div className="p-2.5 rounded-2xl bg-white/[0.08] border border-white/15">
-                      <p className="font-extrabold">{formatCount(totalLiveLikes)}</p>
-                      <p className="text-[10px] text-white/65">Live Likes</p>
+                      <p className="font-extrabold">{totalLiveLikes}</p>
+                      <p className="text-[10px] text-white/65">Likes</p>
                     </div>
                     <div className="p-2.5 rounded-2xl bg-white/[0.08] border border-white/15">
-                      <p className="font-extrabold">{formatCount(followingCount)}</p>
-                      <p className="text-[10px] text-white/65">Following</p>
+                      <p className="font-extrabold">{followersCount}</p>
+                      <p className="text-[10px] text-white/65">Followers</p>
                     </div>
                     <div className="p-2.5 rounded-2xl bg-white/[0.08] border border-white/15">
-                      <p className="font-extrabold">{posts.length}</p>
-                      <p className="text-[10px] text-white/65">Live Posts</p>
+                      <p className="font-extrabold">{myProfilePosts.length}</p>
+                      <p className="text-[10px] text-white/65">Posts</p>
                     </div>
                   </div>
                 </div>
 
                 <div className={`rounded-[28px] p-4 flex items-center justify-between ${NEON_PINK_BTN}`}>
                   <div>
-                    <p className="text-xs font-semibold text-white/90">Ledger Balance (Live)</p>
+                    <p className="text-xs font-semibold text-white/90">Settled Balance</p>
                     <p className="text-2xl font-extrabold">₦0.00</p>
                   </div>
                   <button
+                    type="button"
                     onClick={() => setOverlay('wallet')}
                     className="px-4 py-2 rounded-full bg-white text-[#C92D70] text-xs font-extrabold shadow"
                   >
-                    View Wallet →
+                    Wallet →
                   </button>
                 </div>
-
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-extrabold">Studio Tools</h2>
-                    <span className="text-xs font-bold text-pink-300">Free</span>
-                  </div>
-                  <div className="grid grid-cols-4 gap-2 text-center">
-                    {[
-                      { label: 'Analytics', target: 'wallet' as ScreenOverlay, icon: '📊' },
-                      { label: 'Video Editor', target: 'editor' as ScreenOverlay, icon: '✂️' },
-                      { label: 'Discover AI', target: 'ai' as ScreenOverlay, icon: '✨' },
-                      { label: 'Monetization', target: 'monetization' as ScreenOverlay, icon: '💰' },
-                    ].map((t) => (
-                      <button
-                        key={t.label}
-                        onClick={() => setOverlay(t.target)}
-                        className={`p-3 rounded-2xl flex flex-col items-center gap-1 ${GLASS_CARD}`}
-                      >
-                        <span className="text-lg">{t.icon}</span>
-                        <span className="text-[10px] font-bold leading-tight">{t.label}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
               </div>
             )}
 
-            {/* 3. VIDEO EDITOR SCREEN */}
-            {overlay === 'editor' && (
-              <div className={`rounded-[28px] p-4 space-y-4 ${GLASS_CARD}`}>
-                <div className="relative rounded-2xl overflow-hidden aspect-video bg-black/70 border border-white/20">
-                  <img
-                    src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80"
-                    alt="Timeline Preview"
-                    className="h-full w-full object-cover opacity-85"
-                  />
-                  <span className="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-full bg-black/70 text-[11px] font-semibold">
-                    00:00 / 00:30 · {editorTool}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2 text-center">
-                  {['Trim', 'Split', 'Crop', 'Text', 'Filters', 'Music'].map((tool) => (
-                    <button
-                      key={tool}
-                      onClick={() => setEditorTool(tool)}
-                      className={`py-2 px-1 rounded-xl text-[11px] font-bold transition ${
-                        editorTool === tool ? NEON_PINK_BTN : GLASS_PILL
-                      }`}
-                    >
-                      {tool}
-                    </button>
-                  ))}
-                </div>
-
-                {editorNotice && <p className="text-xs font-bold text-pink-200">{editorNotice}</p>}
-
-                <button
-                  onClick={() => setEditorNotice(`Selected "${editorTool}" for clip editing.`)}
-                  className={`w-full py-3 rounded-2xl text-xs font-extrabold ${NEON_PINK_BTN}`}
-                >
-                  Apply {editorTool}
-                </button>
-              </div>
-            )}
-
-            {/* 4. MONETIZATION SCREEN */}
-            {overlay === 'monetization' && (
-              <div className="space-y-3">
-                <div className={`rounded-[28px] p-4 ${NEON_PINK_BTN}`}>
-                  <h2 className="font-extrabold text-base">Creator Monetisation</h2>
-                  <p className="text-xs text-white/90 mt-0.5">
-                    Live earnings reflect settled ledger entries only.
-                  </p>
-                </div>
-
-                <div className="space-y-2">
-                  {EARNING_METHODS.map((m) => (
-                    <div
-                      key={m.title}
-                      className={`flex items-center justify-between p-3.5 rounded-2xl ${GLASS_CARD}`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="text-xl">{m.icon}</span>
-                        <div>
-                          <p className="font-bold text-xs">{m.title}</p>
-                          <p className="text-[11px] text-white/70">{m.desc}</p>
-                        </div>
-                      </div>
-                      <span className="text-xs font-extrabold text-pink-200">{m.status}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* 5. CREATOR WALLET SCREEN (LIVE ZERO UNTIL LEDGER ENTRIES EXIST) */}
             {overlay === 'wallet' && (
-              <div className="space-y-3">
-                <div className={`rounded-[28px] p-4 space-y-2.5 ${NEON_PINK_BTN}`}>
-                  <p className="text-xs font-semibold text-white/90">Available Ledger Balance</p>
-                  <p className="text-2xl font-extrabold">₦0.00</p>
-                  <button
-                    onClick={() => setOverlay('monetization')}
-                    className="px-4 py-1.5 rounded-full bg-white text-[#C92D70] text-xs font-extrabold"
-                  >
-                    View Programmes →
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2">
-                  {(['Overview', 'Transactions', 'Payouts'] as const).map((tab) => (
-                    <button
-                      key={tab}
-                      onClick={() => setWalletTab(tab)}
-                      className={`py-2 rounded-xl text-xs font-bold ${
-                        walletTab === tab ? NEON_PINK_BTN : GLASS_PILL
-                      }`}
-                    >
-                      {tab}
-                    </button>
-                  ))}
-                </div>
-
-                <div className={`rounded-[28px] p-4 space-y-2.5 ${GLASS_CARD}`}>
-                  {[
-                    { label: 'Ad Revenue', amount: '₦0.00' },
-                    { label: 'Virtual Gifts', amount: '₦0.00' },
-                    { label: 'Subscriptions', amount: '₦0.00' },
-                    { label: 'Brand Deals', amount: '₦0.00' },
-                  ].map((row) => (
-                    <div key={row.label} className="flex items-center justify-between text-xs font-bold">
-                      <span>{row.label}</span>
-                      <span className="text-pink-200">{row.amount}</span>
-                    </div>
-                  ))}
-                  <p className="text-[11px] text-white/60 pt-1">
-                    No ledger transactions recorded yet.
-                  </p>
-                </div>
+              <div className={`rounded-[28px] p-4 space-y-2 ${NEON_PINK_BTN}`}>
+                <p className="text-xs font-semibold text-white/90">Wallet Balance</p>
+                <p className="text-2xl font-extrabold">₦0.00</p>
+                <p className="text-[11px] text-white/85">No payouts recorded yet.</p>
               </div>
             )}
 
-            {/* 6. INTERACTIVE SETTINGS SCREEN */}
             {overlay === 'settings' && (
               <div className="space-y-3">
                 <div className={`rounded-[28px] p-4 space-y-2 ${GLASS_CARD}`}>
                   {(
                     [
-                      { key: 'Account', sub: `${accountName} · ${accountHandle}` },
-                      { key: 'Privacy & Security', sub: privateAccount ? 'Private account' : 'Public account' },
-                      { key: 'Notifications', sub: pushAlerts ? 'Push alerts enabled' : 'Push alerts muted' },
-                      { key: 'Appearance', sub: themeStyle },
-                      { key: 'Language', sub: language },
+                      { key: 'Account', sub: accountHandle || 'Not signed in' },
+                      { key: 'Privacy & Security', sub: privateAccount ? 'Private' : 'Public' },
+                      { key: 'Notifications', sub: pushAlerts ? 'Enabled' : 'Muted' },
                     ] as { key: SettingKey; sub: string }[]
                   ).map((item) => {
                     const isSelected = activeSetting === item.key;
@@ -807,7 +937,7 @@ export default function DiscoveryLiveFiguresPage() {
 
                 {activeSetting === 'Account' && (
                   <div className={`rounded-[24px] p-4 space-y-2.5 ${GLASS_CARD}`}>
-                    <p className="text-xs font-extrabold text-pink-200">Edit Account Profile</p>
+                    <p className="text-xs font-extrabold text-pink-200">Account Details</p>
                     <input
                       type="text"
                       value={accountName}
@@ -822,28 +952,48 @@ export default function DiscoveryLiveFiguresPage() {
                       placeholder="@handle"
                       className="w-full rounded-xl bg-white/[0.1] border border-white/25 px-3 py-2 text-xs text-white focus:outline-none"
                     />
-                    <button
-                      type="button"
-                      onClick={() => saveSettingsSection('Account')}
-                      className={`px-4 py-2 rounded-xl text-xs font-bold ${NEON_PINK_BTN}`}
-                    >
-                      Save Account
-                    </button>
+                    <input
+                      type="text"
+                      value={accountBio}
+                      onChange={(e) => setAccountBio(e.target.value)}
+                      placeholder="Bio"
+                      className="w-full rounded-xl bg-white/[0.1] border border-white/25 px-3 py-2 text-xs text-white focus:outline-none"
+                    />
+                    <div className="flex items-center justify-between pt-1">
+                      <button
+                        type="button"
+                        onClick={handleSaveAccount}
+                        className={`px-4 py-2 rounded-xl text-xs font-bold ${NEON_PINK_BTN}`}
+                      >
+                        Save Profile
+                      </button>
+                      {userId ? (
+                        <button
+                          type="button"
+                          onClick={handleSignOut}
+                          className={`px-3 py-2 rounded-xl text-xs font-bold ${GLASS_PILL}`}
+                        >
+                          Sign Out
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setAuthOpen(true)}
+                          className={`px-3 py-2 rounded-xl text-xs font-bold ${GLASS_PILL}`}
+                        >
+                          Sign In
+                        </button>
+                      )}
+                    </div>
                   </div>
                 )}
 
                 {activeSetting === 'Privacy & Security' && (
                   <div className={`rounded-[24px] p-4 flex items-center justify-between ${GLASS_CARD}`}>
-                    <div>
-                      <p className="text-xs font-bold">Private Account</p>
-                      <p className="text-[11px] text-white/65">Approve followers before they view private updates</p>
-                    </div>
+                    <span className="text-xs font-bold">Private Profile</span>
                     <button
                       type="button"
-                      onClick={() => {
-                        setPrivateAccount((v) => !v);
-                        saveSettingsSection('Privacy');
-                      }}
+                      onClick={() => setPrivateAccount((v) => !v)}
                       className={`px-3.5 py-1.5 rounded-full text-xs font-bold ${
                         privateAccount ? NEON_PINK_BTN : GLASS_PILL
                       }`}
@@ -855,214 +1005,160 @@ export default function DiscoveryLiveFiguresPage() {
 
                 {activeSetting === 'Notifications' && (
                   <div className={`rounded-[24px] p-4 flex items-center justify-between ${GLASS_CARD}`}>
-                    <div>
-                      <p className="text-xs font-bold">Activity &amp; Message Alerts</p>
-                      <p className="text-[11px] text-white/65">Show badge counters and updates</p>
-                    </div>
+                    <span className="text-xs font-bold">Notifications</span>
                     <button
                       type="button"
-                      onClick={() => {
-                        setPushAlerts((v) => !v);
-                        saveSettingsSection('Notifications');
-                      }}
+                      onClick={() => setPushAlerts((v) => !v)}
                       className={`px-3.5 py-1.5 rounded-full text-xs font-bold ${
                         pushAlerts ? NEON_PINK_BTN : GLASS_PILL
                       }`}
                     >
-                      {pushAlerts ? 'Enabled' : 'Muted'}
+                      {pushAlerts ? 'On' : 'Off'}
                     </button>
                   </div>
                 )}
 
-                {activeSetting === 'Appearance' && (
-                  <div className={`rounded-[24px] p-4 space-y-2 ${GLASS_CARD}`}>
-                    <p className="text-xs font-extrabold text-pink-200">Theme Style</p>
-                    <div className="grid grid-cols-2 gap-2">
-                      {['Liquid Smoked Glass', 'Deep Midnight'].map((opt) => (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() => {
-                            setThemeStyle(opt);
-                            saveSettingsSection('Appearance');
-                          }}
-                          className={`py-2 px-2.5 rounded-xl text-xs font-bold ${
-                            themeStyle === opt ? NEON_PINK_BTN : GLASS_PILL
-                          }`}
-                        >
-                          {opt}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {activeSetting === 'Language' && (
-                  <div className={`rounded-[24px] p-4 space-y-2 ${GLASS_CARD}`}>
-                    <p className="text-xs font-extrabold text-pink-200">Select Language</p>
-                    <div className="grid grid-cols-3 gap-2">
-                      {['English', 'Pidgin', 'French'].map((lang) => (
-                        <button
-                          key={lang}
-                          type="button"
-                          onClick={() => {
-                            setLanguage(lang);
-                            saveSettingsSection('Language');
-                          }}
-                          className={`py-2 rounded-xl text-xs font-bold ${
-                            language === lang ? NEON_PINK_BTN : GLASS_PILL
-                          }`}
-                        >
-                          {lang}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {settingsSavedMsg && (
-                  <p className="text-xs font-bold text-pink-200 px-1">{settingsSavedMsg}</p>
-                )}
-              </div>
-            )}
-
-            {/* 7. WELCOME / JOIN DISCOVERY SCREEN */}
-            {overlay === 'welcome' && (
-              <div className={`rounded-[32px] p-5 text-center space-y-4 ${GLASS_CARD}`}>
-                <div
-                  className={`h-14 w-14 rounded-2xl mx-auto flex items-center justify-center text-2xl font-black ${NEON_PINK_BTN}`}
-                >
-                  D
-                </div>
-                <div>
-                  <h2 className="text-xl font-extrabold">Discovery</h2>
-                  <p className="text-xs text-white/80">Discover · Connect · Belong</p>
-                </div>
-                <button
-                  onClick={() => setOverlay('none')}
-                  className={`w-full py-3 rounded-full text-xs font-extrabold ${NEON_PINK_BTN}`}
-                >
-                  Back to Feed →
-                </button>
+                {settingsMsg && <p className="text-xs font-bold text-pink-200 px-1">{settingsMsg}</p>}
               </div>
             )}
           </div>
         ) : (
           <>
-            {/* ==================== HOME TAB (LIVE SUPABASE POSTS) ==================== */}
             {navTab === 'home' && (
               <div className="px-4 pt-4 space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div
-                      className={`h-11 w-11 rounded-2xl flex items-center justify-center text-xl font-black ${NEON_PINK_BTN}`}
-                    >
-                      D
-                    </div>
-                    <div>
-                      <h1 className="text-lg font-extrabold tracking-tight leading-tight">
-                        Discovery
-                      </h1>
-                      <p className="text-[11px] text-white/70 font-medium">
-                        Discover · Connect · Belong
-                      </p>
-                    </div>
-                  </div>
+                <div className="flex items-center justify-between gap-2">
+                  <DiscoveryMark />
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <button
+                      type="button"
                       onClick={() => setOverlay('ai')}
-                      className={`px-3 py-1.5 rounded-full text-xs font-bold ${GLASS_PILL}`}
+                      className={`px-2.5 py-1.5 rounded-full text-xs font-bold ${GLASS_PILL}`}
                     >
                       ✨ AI
                     </button>
                     <button
+                      type="button"
                       onClick={() => setOverlay('studio')}
-                      className={`px-3 py-1.5 rounded-full text-xs font-bold ${GLASS_PILL}`}
+                      className={`px-2.5 py-1.5 rounded-full text-xs font-bold ${GLASS_PILL}`}
                     >
                       Studio
                     </button>
                     <button
-                      onClick={() => setNavTab('profile')}
-                      className="h-9 w-9 rounded-full overflow-hidden ring-2 ring-[#ED5B91]/70"
+                      type="button"
+                      onClick={() => (userId ? setNavTab('profile') : setAuthOpen(true))}
+                      className={`px-2.5 py-1.5 rounded-full text-xs font-bold ${GLASS_PILL}`}
                     >
-                      <img
-                        src={STORIES[1].avatar}
-                        alt={accountName}
-                        className="h-full w-full object-cover"
-                      />
+                      {userId ? 'Profile' : 'Sign In'}
                     </button>
                   </div>
                 </div>
 
-                {/* Sub-navigation Pills */}
-                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-                  {(['For You', 'Following', 'Communities', 'Explore'] as FeedSubTab[]).map(
-                    (tab) => (
-                      <button
-                        key={tab}
-                        onClick={() => {
-                          setFeedSubTab(tab);
-                          if (tab === 'Explore') setNavTab('discover');
-                        }}
-                        className={`px-4 py-1.5 rounded-full text-xs font-bold shrink-0 transition ${
-                          feedSubTab === tab ? NEON_PINK_BTN : GLASS_PILL
-                        }`}
-                      >
-                        {tab}
-                      </button>
-                    )
+                <div className={`flex items-center gap-2 px-4 py-2.5 rounded-full ${GLASS_CARD}`}>
+                  <span className="text-sm">🔍</span>
+                  <input
+                    type="text"
+                    value={searchText}
+                    onChange={(e) => setSearchText(e.target.value)}
+                    placeholder="Search Discovery posts or @handles..."
+                    className="w-full bg-transparent text-xs text-white focus:outline-none placeholder:text-white/60"
+                  />
+                  {(searchText || searchOpen) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchText('');
+                        setSearchOpen(false);
+                      }}
+                      className="text-xs font-bold text-white/75"
+                    >
+                      ✕
+                    </button>
                   )}
                 </div>
 
-                {/* Stories Row */}
-                <div className="flex items-center gap-3 overflow-x-auto no-scrollbar py-0.5">
-                  {STORIES.map((st) => (
+                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                  {(['For You', 'Following', 'Explore'] as FeedSubTab[]).map((tab) => (
                     <button
-                      key={st.id}
-                      onClick={() => (st.isCreate ? setCreateOpen(true) : setOverlay('studio'))}
-                      className="flex flex-col items-center gap-1 shrink-0"
+                      key={tab}
+                      type="button"
+                      onClick={() => {
+                        setFeedSubTab(tab);
+                        if (tab === 'Explore') setNavTab('discover');
+                      }}
+                      className={`px-4 py-1.5 rounded-full text-xs font-bold shrink-0 transition ${
+                        feedSubTab === tab ? NEON_PINK_BTN : GLASS_PILL
+                      }`}
                     >
-                      {st.isCreate ? (
-                        <div className="h-14 w-14 rounded-full bg-white/[0.1] border border-dashed border-white/50 flex items-center justify-center text-2xl text-[#FF4D94] font-light">
-                          +
-                        </div>
-                      ) : (
-                        <div className={`p-[2.5px] rounded-full bg-gradient-to-tr ${st.ring}`}>
-                          <img
-                            src={st.avatar}
-                            alt={st.name}
-                            className="h-[52px] w-[52px] rounded-full object-cover border-2 border-[#160d2b]"
-                          />
-                        </div>
-                      )}
-                      <span className="text-[11px] font-semibold text-white/90">{st.name}</span>
+                      {tab}
                     </button>
                   ))}
                 </div>
 
-                {/* Live Feed Cards */}
+                <div className="flex items-center gap-3 overflow-x-auto no-scrollbar py-0.5">
+                  <button
+                    type="button"
+                    onClick={() => (userId ? setStoryOpen(true) : setAuthOpen(true))}
+                    className="flex flex-col items-center gap-1 shrink-0"
+                  >
+                    <div className="h-14 w-14 rounded-full bg-white/[0.1] border border-dashed border-white/50 flex items-center justify-center text-2xl text-[#FF4D94] font-light">
+                      +
+                    </div>
+                    <span className="text-[11px] font-semibold text-white/90">Add Story</span>
+                  </button>
+
+                  {stories.map((st) => (
+                    <div key={st.id} className="flex flex-col items-center gap-1 shrink-0 max-w-[68px]">
+                      <div className="p-[2.5px] rounded-full bg-gradient-to-tr from-[#FF1E7A] via-[#ED5B91] to-[#C92D70]">
+                        {st.media_url ? (
+                          <img
+                            src={st.media_url}
+                            alt={st.caption}
+                            className="h-[52px] w-[52px] rounded-full object-cover border-2 border-[#160d2b]"
+                          />
+                        ) : (
+                          <div className="h-[52px] w-[52px] rounded-full bg-[#1a1030] flex items-center justify-center text-xs font-bold">
+                            ★
+                          </div>
+                        )}
+                      </div>
+                      <span className="text-[11px] font-semibold text-white/90 truncate w-full text-center">
+                        {st.caption}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
                 <div className="space-y-4">
                   {loadingPosts ? (
                     <div className={`rounded-[30px] p-5 text-center text-xs text-white/75 ${GLASS_CARD}`}>
-                      Loading live posts from Supabase...
+                      Loading posts...
                     </div>
                   ) : dbError ? (
                     <div className={`rounded-[30px] p-5 text-center text-xs text-pink-200 ${GLASS_CARD}`}>
                       {dbError}
                     </div>
-                  ) : posts.length === 0 ? (
+                  ) : filteredPosts.length === 0 ? (
                     <div className={`rounded-[30px] p-6 text-center space-y-2 ${GLASS_CARD}`}>
-                      <p className="text-sm font-bold">No live posts yet</p>
-                      <p className="text-xs text-white/70">
-                        Tap + to publish the first post to your Supabase posts table.
+                      <p className="text-sm font-bold">
+                        {searchText.trim() ? 'No matching posts found' : 'No posts yet'}
                       </p>
+                      {!searchText.trim() && (
+                        <button
+                          type="button"
+                          onClick={() => (userId ? setCreateOpen(true) : setAuthOpen(true))}
+                          className={`px-4 py-2 rounded-full text-xs font-bold ${NEON_PINK_BTN}`}
+                        >
+                          {userId ? 'Create First Post' : 'Sign In to Post'}
+                        </button>
+                      )}
                     </div>
                   ) : (
-                    posts.map((post) => {
+                    filteredPosts.map((post) => {
                       const liked = !!likedIds[String(post.id)];
                       const saved = !!savedIds[String(post.id)];
-                      const totalLikes = post.likes + (liked ? 1 : 0);
+                      const canFollow = !!post.author_id && post.author_id !== userId;
+                      const isFollowing = !!(post.author_id && followingAuthorIds[post.author_id]);
 
                       return (
                         <article
@@ -1070,18 +1166,23 @@ export default function DiscoveryLiveFiguresPage() {
                           className={`rounded-[30px] p-4 space-y-3 ${GLASS_CARD}`}
                         >
                           <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2.5">
-                              <img
-                                src={STORIES[1].avatar}
-                                alt={post.author}
-                                className="h-10 w-10 rounded-full object-cover ring-1 ring-white/40"
-                              />
-                              <div>
-                                <p className="font-bold text-sm">{post.author}</p>
-                                <p className="text-[11px] text-white/65">{post.handle}</p>
-                              </div>
+                            <div>
+                              <p className="font-bold text-sm">{post.author}</p>
+                              <p className="text-[11px] text-white/65">{post.handle}</p>
                             </div>
-                            <span className="text-xs text-white/75">•••</span>
+                            {canFollow ? (
+                              <button
+                                type="button"
+                                onClick={() => toggleFollowAuthor(post.author_id)}
+                                className={`px-3 py-1 rounded-full text-[11px] font-bold ${
+                                  isFollowing ? GLASS_PILL : NEON_PINK_BTN
+                                }`}
+                              >
+                                {isFollowing ? 'Following' : 'Follow'}
+                              </button>
+                            ) : (
+                              <span className="text-[11px] text-white/60 uppercase">{post.type}</span>
+                            )}
                           </div>
 
                           <p className="text-sm whitespace-pre-line leading-snug text-white/95">
@@ -1102,20 +1203,25 @@ export default function DiscoveryLiveFiguresPage() {
                             <div className="flex items-center gap-4">
                               <button
                                 type="button"
-                                onClick={() => toggleLike(post.id)}
+                                onClick={() => toggleLike(post)}
                                 className={liked ? 'text-[#FF4D94]' : 'text-white/90'}
                               >
-                                {liked ? '♥' : '♡'} {formatCount(totalLikes)}
+                                {liked ? '♥' : '♡'} {post.likes}
                               </button>
-                              <span>💬 {formatCount(post.comments)}</span>
-                              <span>➤ {formatCount(post.shares)}</span>
+                              <button
+                                type="button"
+                                onClick={() => openCommentsModal(post)}
+                                className="text-white/90"
+                              >
+                                💬 {post.commentsCount}
+                              </button>
                             </div>
                             <button
                               type="button"
-                              onClick={() => toggleSave(post.id)}
+                              onClick={() => toggleSave(post)}
                               className={saved ? 'text-[#FF4D94]' : 'text-white/90'}
                             >
-                              {saved ? '🔖' : '📑'}
+                              {saved ? 'Saved' : 'Save'}
                             </button>
                           </div>
                         </article>
@@ -1126,23 +1232,16 @@ export default function DiscoveryLiveFiguresPage() {
               </div>
             )}
 
-            {/* ==================== DISCOVER TAB ==================== */}
             {navTab === 'discover' && (
               <div className="px-4 pt-4 space-y-4">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div
-                      className={`h-10 w-10 rounded-2xl flex items-center justify-center font-black text-lg ${NEON_PINK_BTN}`}
-                    >
-                      D
-                    </div>
-                    <h1 className="text-lg font-extrabold">Discovery</h1>
-                  </div>
+                  <DiscoveryMark />
                   <button
-                    onClick={() => setOverlay('studio')}
-                    className={`px-3 py-1 rounded-full text-xs font-bold ${GLASS_PILL}`}
+                    type="button"
+                    onClick={() => setOverlay('ai')}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold ${NEON_PINK_BTN}`}
                   >
-                    Studio
+                    ✨ Discovery AI
                   </button>
                 </div>
 
@@ -1152,82 +1251,32 @@ export default function DiscoveryLiveFiguresPage() {
                     type="text"
                     value={searchText}
                     onChange={(e) => setSearchText(e.target.value)}
-                    placeholder="Search live posts..."
+                    placeholder="Search live posts and creators..."
                     className="w-full bg-transparent text-sm text-white focus:outline-none placeholder:text-white/60"
                   />
-                </div>
-
-                <div className={`rounded-[28px] p-4 flex items-center justify-between ${GLASS_CARD}`}>
-                  <div className="space-y-1.5 max-w-[70%]">
-                    <h2 className="text-base font-extrabold">Discover AI</h2>
-                    <p className="text-xs text-white/80">Ask. Create. Explore.</p>
+                  {searchText && (
                     <button
-                      onClick={() => setOverlay('ai')}
-                      className={`mt-1 px-4 py-1.5 rounded-full text-xs font-bold ${NEON_PINK_BTN}`}
+                      type="button"
+                      onClick={() => setSearchText('')}
+                      className="text-xs font-bold text-white/75"
                     >
-                      Chat Now →
+                      ✕
                     </button>
-                  </div>
-                  <span className="text-4xl">🤖</span>
+                  )}
                 </div>
 
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-extrabold">Explore Topics</h3>
-                    <span className="text-xs font-bold text-pink-300">Topics</span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    {TOPICS.map((topic) => (
-                      <button
-                        key={topic.title}
-                        onClick={() => setSearchText(topic.title)}
-                        className="relative h-24 rounded-2xl overflow-hidden text-left border border-white/25"
-                      >
-                        <img
-                          src={topic.image}
-                          alt={topic.title}
-                          className="h-full w-full object-cover"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
-                        <div className="relative z-10 h-full p-3 flex flex-col justify-end text-white">
-                          <p className="font-extrabold text-sm">{topic.title}</p>
-                          <p className="text-[11px] text-white/80">{topic.subtitle}</p>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-extrabold">Communities</h3>
-                    <span className="text-xs font-bold text-pink-300">Groups</span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    {COMMUNITIES.map((c) => (
-                      <div
-                        key={c.name}
-                        className="relative h-24 rounded-2xl overflow-hidden border border-white/25"
-                      >
-                        <img src={c.image} alt={c.name} className="h-full w-full object-cover" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
-                        <div className="relative z-10 h-full p-3 flex flex-col justify-end text-white">
-                          <p className="font-bold text-sm">{c.name}</p>
-                          <p className="text-[11px] text-white/80">{c.members}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {searchText.trim() && (
-                  <div className="space-y-2">
-                    {filteredPosts.map((p) => (
-                      <div
-                        key={p.id}
-                        className={`p-3 rounded-2xl text-xs font-medium ${GLASS_CARD}`}
-                      >
-                        <span className="font-bold">{p.author}:</span> {p.content}
+                {discoverResults.length === 0 ? (
+                  <p className="text-xs text-white/65 text-center py-8">
+                    No matching posts in database.
+                  </p>
+                ) : (
+                  <div className="space-y-2.5">
+                    {discoverResults.map((p) => (
+                      <div key={p.id} className={`p-3.5 rounded-2xl text-xs ${GLASS_CARD}`}>
+                        <p className="font-bold text-pink-200 mb-1">
+                          {p.author} ({p.handle})
+                        </p>
+                        <p>{p.content}</p>
                       </div>
                     ))}
                   </div>
@@ -1235,232 +1284,150 @@ export default function DiscoveryLiveFiguresPage() {
               </div>
             )}
 
-            {/* ==================== INBOX TAB ==================== */}
             {navTab === 'inbox' && (
               <div className="px-4 pt-4 space-y-4">
-                {activeConversation ? (
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setActiveChatId(null);
-                          setChatError(null);
-                        }}
-                        className={`px-3.5 py-1.5 rounded-full text-xs font-bold ${GLASS_PILL}`}
-                      >
-                        ← Chats
-                      </button>
-                      <div className="flex items-center gap-2">
-                        <img
-                          src={activeConversation.avatar}
-                          alt={activeConversation.name}
-                          className="h-8 w-8 rounded-full object-cover"
-                        />
-                        <span className="font-extrabold text-sm">{activeConversation.name}</span>
-                      </div>
-                      <span className="text-[11px] text-white/60">Thread</span>
-                    </div>
+                <h1 className="text-xl font-extrabold">Inbox</h1>
 
-                    <div className={`rounded-[28px] p-3.5 space-y-2.5 min-h-[260px] ${GLASS_CARD}`}>
-                      {activeConversation.history.length === 0 ? (
-                        <p className="text-xs text-white/65 text-center py-8">
-                          No messages yet. Say hello below.
-                        </p>
-                      ) : (
-                        activeConversation.history.map((m) => (
-                          <div
-                            key={m.id}
-                            className={`flex flex-col max-w-[82%] ${
-                              m.sender === 'me' ? 'ml-auto items-end' : 'mr-auto items-start'
-                            }`}
-                          >
-                            <div
-                              className={`px-3.5 py-2 rounded-2xl text-xs font-medium ${
-                                m.sender === 'me'
-                                  ? NEON_PINK_BTN
-                                  : 'bg-white/[0.14] border border-white/20 text-white'
-                              }`}
-                            >
-                              {m.text}
-                            </div>
-                            <span className="text-[10px] text-white/55 mt-0.5">{m.time}</span>
-                          </div>
-                        ))
-                      )}
-                    </div>
-
-                    {chatError && <p className="text-xs font-bold text-pink-300">{chatError}</p>}
-
-                    <form
-                      onSubmit={handleSendChat}
-                      className={`flex items-center gap-2 p-2 rounded-full ${GLASS_CARD}`}
+                <form
+                  onSubmit={handleSendMessage}
+                  className={`rounded-[28px] p-4 space-y-2.5 ${GLASS_CARD}`}
+                >
+                  <input
+                    type="text"
+                    required
+                    value={recipientHandle}
+                    onChange={(e) => setRecipientHandle(e.target.value)}
+                    placeholder="Recipient @handle"
+                    className="w-full rounded-xl bg-white/[0.1] border border-white/25 px-3 py-2 text-xs text-white placeholder:text-white/55 focus:outline-none"
+                  />
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      required
+                      value={messageDraft}
+                      onChange={(e) => setMessageDraft(e.target.value)}
+                      placeholder={userId ? 'Write a message...' : 'Sign in to send messages...'}
+                      className="flex-1 rounded-xl bg-white/[0.1] border border-white/25 px-3 py-2 text-xs text-white placeholder:text-white/55 focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      disabled={messageBusy}
+                      className={`px-4 py-2 rounded-xl text-xs font-bold ${NEON_PINK_BTN}`}
                     >
-                      <input
-                        type="text"
-                        value={chatDraft}
-                        onChange={(e) => setChatDraft(e.target.value)}
-                        placeholder={`Message ${activeConversation.name}...`}
-                        className="flex-1 bg-transparent px-3 py-1.5 text-xs text-white placeholder:text-white/55 focus:outline-none"
-                      />
-                      <button
-                        type="submit"
-                        className={`px-4 py-1.5 rounded-full text-xs font-bold ${NEON_PINK_BTN}`}
-                      >
-                        Send
-                      </button>
-                    </form>
+                      Send
+                    </button>
                   </div>
-                ) : (
-                  <>
-                    <div className="flex items-center justify-between">
-                      <h1 className="text-xl font-extrabold">Messages</h1>
-                      <button
-                        type="button"
-                        onClick={() => openConversation(conversations[0].id)}
-                        className={`px-3.5 py-1.5 rounded-full text-xs font-bold ${GLASS_PILL}`}
-                      >
-                        Open Chat
-                      </button>
-                    </div>
+                  {messageStatus && <p className="text-xs text-pink-200">{messageStatus}</p>}
+                </form>
 
-                    <div className="space-y-2.5">
-                      {conversations.map((msg) => (
-                        <button
-                          key={msg.id}
-                          type="button"
-                          onClick={() => openConversation(msg.id)}
-                          className={`w-full text-left flex items-center justify-between p-3.5 rounded-3xl transition hover:bg-white/[0.17] ${GLASS_CARD}`}
-                        >
-                          <div className="flex items-center gap-3">
-                            <img
-                              src={msg.avatar}
-                              alt={msg.name}
-                              className="h-12 w-12 rounded-full object-cover ring-1 ring-white/40"
-                            />
-                            <div>
-                              <p className="font-bold text-sm">{msg.name}</p>
-                              <p className="text-xs text-white/70">{msg.preview}</p>
-                            </div>
-                          </div>
-                          <div className="flex flex-col items-end gap-1">
-                            <span className="text-[11px] text-white/60">{msg.time}</span>
-                            {msg.unread > 0 && (
-                              <span
-                                className={`h-5 w-5 rounded-full text-[10px] font-bold flex items-center justify-center ${NEON_PINK_BTN}`}
-                              >
-                                {msg.unread}
-                              </span>
-                            )}
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  </>
+                {messages.length === 0 ? (
+                  <p className="text-xs text-white/65 text-center py-8">No messages yet.</p>
+                ) : (
+                  <div className="space-y-2.5">
+                    {messages.map((m) => (
+                      <div key={m.id} className={`p-3.5 rounded-2xl text-xs ${GLASS_CARD}`}>
+                        <p className="font-bold text-pink-200">To {m.recipient_handle}</p>
+                        <p className="mt-1">{m.body}</p>
+                      </div>
+                    ))}
+                  </div>
                 )}
               </div>
             )}
 
-            {/* ==================== PROFILE TAB (LIVE COUNTS) ==================== */}
             {navTab === 'profile' && (
-              <div className="space-y-3">
-                <div className="relative h-36 w-full">
-                  <img
-                    src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80"
-                    alt="Cover"
-                    className="h-full w-full object-cover"
-                  />
+              <div className="px-4 pt-4 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h1 className="text-lg font-extrabold">
+                      {accountName || userEmail || 'Guest'}
+                    </h1>
+                    <p className="text-xs text-white/70">{accountHandle || '@guest'}</p>
+                  </div>
                   <button
+                    type="button"
                     onClick={() => setOverlay('settings')}
-                    className={`absolute top-3 right-3 h-9 w-9 rounded-full flex items-center justify-center ${GLASS_PILL}`}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold ${GLASS_PILL}`}
                   >
-                    ⚙️
+                    Settings
                   </button>
                 </div>
 
-                <div className="px-4 -mt-10 flex flex-col items-center text-center space-y-2">
-                  <img
-                    src={STORIES[1].avatar}
-                    alt={accountName}
-                    className="h-20 w-20 rounded-full object-cover border-4 border-white/80 shadow-lg"
-                  />
-                  <div>
-                    <h1 className="text-lg font-extrabold">{accountName}</h1>
-                    <p className="text-xs text-white/70">{accountHandle}</p>
-                  </div>
+                {accountBio && <p className="text-xs text-white/85">{accountBio}</p>}
 
-                  <div className="grid grid-cols-3 gap-4 py-1 w-full max-w-xs text-xs">
-                    <div className={`p-2 rounded-2xl ${GLASS_CARD}`}>
-                      <p className="font-extrabold">{followingCount}</p>
-                      <p className="text-white/70">Following</p>
-                    </div>
-                    <div className={`p-2 rounded-2xl ${GLASS_CARD}`}>
-                      <p className="font-extrabold">{followersCount}</p>
-                      <p className="text-white/70">Followers</p>
-                    </div>
-                    <div className={`p-2 rounded-2xl ${GLASS_CARD}`}>
-                      <p className="font-extrabold">{totalLiveLikes}</p>
-                      <p className="text-white/70">Live Likes</p>
-                    </div>
+                <div className="grid grid-cols-3 gap-2 text-center text-xs">
+                  <div className={`p-2.5 rounded-2xl ${GLASS_CARD}`}>
+                    <p className="font-extrabold">{followingCount}</p>
+                    <p className="text-white/70">Following</p>
                   </div>
+                  <div className={`p-2.5 rounded-2xl ${GLASS_CARD}`}>
+                    <p className="font-extrabold">{followersCount}</p>
+                    <p className="text-white/70">Followers</p>
+                  </div>
+                  <div className={`p-2.5 rounded-2xl ${GLASS_CARD}`}>
+                    <p className="font-extrabold">{myProfilePosts.length}</p>
+                    <p className="text-white/70">{profileTab}</p>
+                  </div>
+                </div>
 
-                  <div className="flex items-center gap-2 pt-1">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setOverlay('studio')}
+                    className={`flex-1 py-2 rounded-full text-xs font-bold ${NEON_PINK_BTN}`}
+                  >
+                    Creator Studio
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => (userId ? setCreateOpen(true) : setAuthOpen(true))}
+                    className={`flex-1 py-2 rounded-full text-xs font-bold ${GLASS_PILL}`}
+                  >
+                    {userId ? 'New Post' : 'Sign In'}
+                  </button>
+                </div>
+
+                <div className="flex gap-4 border-b border-white/15 text-xs font-bold">
+                  {(['Posts', 'Saved'] as ProfileTab[]).map((t) => (
                     <button
-                      onClick={() => setOverlay('studio')}
-                      className={`px-6 py-2 rounded-full text-xs font-bold ${NEON_PINK_BTN}`}
+                      key={t}
+                      type="button"
+                      onClick={() => setProfileTab(t)}
+                      className={`pb-2 ${
+                        profileTab === t
+                          ? 'text-[#FF4D94] border-b-2 border-[#ED5B91]'
+                          : 'text-white/65'
+                      }`}
                     >
-                      Creator Studio
+                      {t}
                     </button>
-                    <button
-                      onClick={() => setCreateOpen(true)}
-                      className={`px-4 py-2 rounded-full text-xs font-bold ${GLASS_PILL}`}
-                    >
-                      New Post
-                    </button>
-                  </div>
+                  ))}
+                </div>
 
-                  <div className="flex items-center justify-around w-full border-b border-white/15 pt-2 text-xs font-bold">
-                    {(['Posts', 'Videos', 'Photos', 'Communities'] as ProfileTab[]).map((t) => (
-                      <button
-                        key={t}
-                        onClick={() => setProfileTab(t)}
-                        className={`pb-2 ${
-                          profileTab === t
-                            ? 'text-[#FF4D94] border-b-2 border-[#ED5B91]'
-                            : 'text-white/65'
-                        }`}
-                      >
-                        {t}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-1.5 w-full pt-1">
-                    {posts.map((p) => (
-                      <div
-                        key={p.id}
-                        className="aspect-square rounded-2xl overflow-hidden border border-white/20"
-                      >
-                        <img
-                          src={p.media_url || STORIES[1].avatar}
-                          alt={p.content}
-                          className="h-full w-full object-cover"
-                        />
+                <div className="space-y-2.5">
+                  {myProfilePosts.length === 0 ? (
+                    <p className="text-xs text-white/65 py-6 text-center">
+                      No {profileTab.toLowerCase()} items yet.
+                    </p>
+                  ) : (
+                    myProfilePosts.map((p) => (
+                      <div key={p.id} className={`p-3.5 rounded-2xl text-xs ${GLASS_CARD}`}>
+                        {p.content}
                       </div>
-                    ))}
-                  </div>
+                    ))
+                  )}
                 </div>
               </div>
             )}
           </>
         )}
 
-        {/* ==================== 5-ITEM GLASS BOTTOM DOCK ==================== */}
         <nav className="fixed bottom-3 inset-x-0 z-40 px-3">
           <div
             className={`max-w-md mx-auto rounded-[32px] px-4 py-2 flex items-center justify-between ${GLASS_CARD}`}
           >
             <button
+              type="button"
               onClick={() => {
                 setOverlay('none');
                 setNavTab('home');
@@ -1474,6 +1441,7 @@ export default function DiscoveryLiveFiguresPage() {
             </button>
 
             <button
+              type="button"
               onClick={() => {
                 setOverlay('none');
                 setNavTab('discover');
@@ -1487,7 +1455,8 @@ export default function DiscoveryLiveFiguresPage() {
             </button>
 
             <button
-              onClick={() => setCreateOpen(true)}
+              type="button"
+              onClick={() => (userId ? setCreateOpen(true) : setAuthOpen(true))}
               className={`-mt-4 h-14 w-14 rounded-full text-2xl font-light flex items-center justify-center active:scale-95 transition ${NEON_PINK_BTN}`}
               aria-label="Create Post"
             >
@@ -1495,27 +1464,21 @@ export default function DiscoveryLiveFiguresPage() {
             </button>
 
             <button
+              type="button"
               onClick={() => {
                 setOverlay('none');
-                setActiveChatId(null);
                 setNavTab('inbox');
               }}
-              className={`relative flex flex-col items-center gap-0.5 text-[11px] font-bold ${
+              className={`flex flex-col items-center gap-0.5 text-[11px] font-bold ${
                 overlay === 'none' && navTab === 'inbox' ? 'text-[#FF4D94]' : 'text-white/80'
               }`}
             >
               <span className="text-base">💬</span>
               <span>Inbox</span>
-              {totalUnreadCount > 0 && (
-                <span
-                  className={`-top-1 right-0 absolute h-4 w-4 rounded-full text-[10px] font-bold flex items-center justify-center ${NEON_PINK_BTN}`}
-                >
-                  {totalUnreadCount}
-                </span>
-              )}
             </button>
 
             <button
+              type="button"
               onClick={() => {
                 setOverlay('none');
                 setNavTab('profile');
@@ -1530,11 +1493,10 @@ export default function DiscoveryLiveFiguresPage() {
           </div>
         </nav>
 
-        {/* ==================== CREATE POST MODAL ==================== */}
         {createOpen && (
           <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-end justify-center p-4">
             <form
-              onSubmit={handlePublish}
+              onSubmit={handlePublishPost}
               className="w-full max-w-md rounded-[32px] bg-[#1a1030]/95 backdrop-blur-2xl border border-white/25 p-5 space-y-3.5 shadow-2xl"
             >
               <div className="flex items-center justify-between">
@@ -1568,7 +1530,7 @@ export default function DiscoveryLiveFiguresPage() {
                 required
                 value={newContent}
                 onChange={(e) => setNewContent(e.target.value)}
-                placeholder="Share a live post to Discovery..."
+                placeholder="Write a post..."
                 className="w-full rounded-2xl bg-white/[0.1] border border-white/25 p-3 text-sm text-white placeholder:text-white/55 focus:outline-none focus:border-[#ED5B91]"
               />
 
@@ -1577,7 +1539,7 @@ export default function DiscoveryLiveFiguresPage() {
                   type="url"
                   value={newMediaUrl}
                   onChange={(e) => setNewMediaUrl(e.target.value)}
-                  placeholder="Image URL (optional)"
+                  placeholder="Media URL (optional)"
                   className="w-full rounded-2xl bg-white/[0.1] border border-white/25 px-3.5 py-2.5 text-sm text-white placeholder:text-white/55 focus:outline-none focus:border-[#ED5B91]"
                 />
               )}
@@ -1589,7 +1551,163 @@ export default function DiscoveryLiveFiguresPage() {
                 disabled={posting}
                 className={`w-full py-3 rounded-2xl font-bold text-sm disabled:opacity-60 ${NEON_PINK_BTN}`}
               >
-                {posting ? 'Publishing...' : 'Publish to Discovery'}
+                {posting ? 'Publishing...' : 'Publish'}
+              </button>
+            </form>
+          </div>
+        )}
+
+        {storyOpen && (
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-end justify-center p-4">
+            <form
+              onSubmit={handlePublishStory}
+              className="w-full max-w-md rounded-[32px] bg-[#1a1030]/95 backdrop-blur-2xl border border-white/25 p-5 space-y-3.5 shadow-2xl"
+            >
+              <div className="flex items-center justify-between">
+                <h2 className="font-extrabold text-base">Add Story</h2>
+                <button
+                  type="button"
+                  onClick={() => setStoryOpen(false)}
+                  className="text-sm font-bold text-white/75"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <input
+                type="text"
+                required
+                value={storyCaption}
+                onChange={(e) => setStoryCaption(e.target.value)}
+                placeholder="Story caption"
+                className="w-full rounded-2xl bg-white/[0.1] border border-white/25 px-3.5 py-2.5 text-sm text-white placeholder:text-white/55 focus:outline-none"
+              />
+              <input
+                type="url"
+                value={storyMediaUrl}
+                onChange={(e) => setStoryMediaUrl(e.target.value)}
+                placeholder="Image URL (optional)"
+                className="w-full rounded-2xl bg-white/[0.1] border border-white/25 px-3.5 py-2.5 text-sm text-white placeholder:text-white/55 focus:outline-none"
+              />
+
+              <button
+                type="submit"
+                disabled={storyBusy}
+                className={`w-full py-3 rounded-2xl font-bold text-sm disabled:opacity-60 ${NEON_PINK_BTN}`}
+              >
+                {storyBusy ? 'Saving...' : 'Share Story'}
+              </button>
+            </form>
+          </div>
+        )}
+
+        {activeCommentPost && (
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-end justify-center p-4">
+            <div className="w-full max-w-md rounded-[32px] bg-[#1a1030]/95 backdrop-blur-2xl border border-white/25 p-5 space-y-3 shadow-2xl">
+              <div className="flex items-center justify-between">
+                <h2 className="font-extrabold text-sm">Comments</h2>
+                <button
+                  type="button"
+                  onClick={() => setActiveCommentPost(null)}
+                  className="text-xs font-bold text-white/75"
+                >
+                  Close
+                </button>
+              </div>
+
+              <div className="max-h-48 overflow-y-auto space-y-2">
+                {postComments.length === 0 ? (
+                  <p className="text-xs text-white/60 py-4 text-center">No comments yet.</p>
+                ) : (
+                  postComments.map((c) => (
+                    <div
+                      key={c.id}
+                      className="p-2.5 rounded-xl bg-white/[0.08] border border-white/15 text-xs"
+                    >
+                      {c.body}
+                    </div>
+                  ))
+                )}
+              </div>
+
+              <form onSubmit={handleAddComment} className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={commentDraft}
+                  onChange={(e) => setCommentDraft(e.target.value)}
+                  placeholder={userId ? 'Add a comment...' : 'Sign in to comment...'}
+                  className="flex-1 rounded-full bg-white/[0.1] border border-white/25 px-3.5 py-2 text-xs text-white placeholder:text-white/55 focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={commentBusy}
+                  className={`px-4 py-2 rounded-full text-xs font-bold ${NEON_PINK_BTN}`}
+                >
+                  Post
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {authOpen && (
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4">
+            <form
+              onSubmit={handleAuthSubmit}
+              className="w-full max-w-sm rounded-[32px] bg-[#1a1030]/95 backdrop-blur-2xl border border-white/25 p-5 space-y-3 shadow-2xl"
+            >
+              <div className="flex items-center justify-between">
+                <h2 className="font-extrabold text-base">
+                  {authMode === 'signin' ? 'Sign In' : 'Create Account'}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setAuthOpen(false)}
+                  className="text-xs font-bold text-white/75"
+                >
+                  Close
+                </button>
+              </div>
+
+              <input
+                type="email"
+                required
+                value={authEmail}
+                onChange={(e) => setAuthEmail(e.target.value)}
+                placeholder="Email address"
+                className="w-full rounded-xl bg-white/[0.1] border border-white/25 px-3 py-2 text-xs text-white placeholder:text-white/55 focus:outline-none"
+              />
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={authPassword}
+                onChange={(e) => setAuthPassword(e.target.value)}
+                placeholder="Password (min 6 chars)"
+                className="w-full rounded-xl bg-white/[0.1] border border-white/25 px-3 py-2 text-xs text-white placeholder:text-white/55 focus:outline-none"
+              />
+
+              {authMsg && <p className="text-xs font-bold text-pink-300">{authMsg}</p>}
+
+              <button
+                type="submit"
+                disabled={authBusy}
+                className={`w-full py-2.5 rounded-xl text-xs font-extrabold ${NEON_PINK_BTN}`}
+              >
+                {authBusy ? 'Please wait...' : authMode === 'signin' ? 'Sign In' : 'Sign Up'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode(authMode === 'signin' ? 'signup' : 'signin');
+                  setAuthMsg(null);
+                }}
+                className="w-full text-[11px] font-bold text-pink-200"
+              >
+                {authMode === 'signin'
+                  ? 'Need an account? Sign up'
+                  : 'Already have an account? Sign in'}
               </button>
             </form>
           </div>
