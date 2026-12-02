@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
-
+import { Search } from 'lucide-react';
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 const supabase =
@@ -845,7 +845,34 @@ export default function DiscoveryApp() {
         m.sender_id !== userId
     ).length;
   }, [messages, currentUserProfile, userId]);
+  const handleMobileNavigation = (
+    target: 'home' | 'friends' | 'create' | 'inbox' | 'profile'
+  ) => {
+    if (target === 'home') {
+      setScreen('home');
+      return;
+    }
 
+    if (target === 'friends') {
+      setScreen('home');
+      setHomeTab('Following');
+      return;
+    }
+
+    if (target === 'create') {
+      setScreen('home');
+      return;
+    }
+
+    if (target === 'inbox') {
+      setScreen('inbox');
+      return;
+    }
+
+    if (target === 'profile') {
+      setScreen('profile');
+    }
+  };
   return (
         <div className="min-h-screen bg-[radial-gradient(circle_at_top_right,rgba(255,20,147,0.16),transparent_42%),radial-gradient(circle_at_top_left,rgba(139,44,255,0.14),transparent_45%),#000000] text-white pb-24 md:pb-10">
       {/* DARK NEON TOP HEADER */}
@@ -930,9 +957,11 @@ export default function DiscoveryApp() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search Discovery posts, people, or communities..."
-                className="w-full rounded-full bg-white/85 backdrop-blur-md border border-[#071D49]/12 pl-9 pr-4 py-2 text-sm text-[#071D49] placeholder:text-[#071D49]/45 focus:outline-none focus:border-[#ED5B91]"
+                                className="w-full rounded-full bg-[#111111] backdrop-blur-md border border-white/15 pl-9 pr-4 py-2 text-sm text-white placeholder:text-white/45 focus:outline-none focus:border-[#FF1493]"
               />
-              <span className="absolute left-3 top-2.5 text-xs text-[#071D49]/50">🔍</span>
+                                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/50">
+                <Search size={18} strokeWidth={2} />
+              </span>
             </div>
           </div>
         )}
@@ -954,19 +983,19 @@ export default function DiscoveryApp() {
               { id: 'settings', label: 'Settings', icon: '⚙️' },
             ] as { id: Screen; label: string; icon: string }[]
           ).map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setScreen(item.id)}
-              className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-semibold transition ${
-                screen === item.id
-                  ? 'bg-[#071D49] text-white shadow-sm'
-                  : 'bg-white/70 hover:bg-white/95 backdrop-blur-md text-[#071D49] border border-[#071D49]/10'
-              }`}
-            >
-              <span>{item.icon}</span>
-              <span>{item.label}</span>
-            </button>
+                        <button
+                key={item.id}
+                type="button"
+                onClick={() => setScreen(item.id)}
+                className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-semibold transition ${
+                  screen === item.id
+                    ? 'bg-gradient-to-r from-[#FF1493] to-[#8B2CFF] text-white shadow-[0_4px_16px_rgba(255,20,147,0.35)]'
+                    : 'bg-[#111111] hover:bg-white/10 backdrop-blur-md text-white/80 border border-white/10'
+                }`}
+              >
+                <span>{item.icon}</span>
+                <span>{item.label}</span>
+              </button>
           ))}
         </aside>
 
@@ -975,27 +1004,38 @@ export default function DiscoveryApp() {
           {/* SCREEN 1: HOME */}
           {screen === 'home' && (
             <>
-              {/* Feed Filter Pills: For You | Following | Communities | Explore */}
-              <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
-                {(['For You', 'Following', 'Communities', 'Explore'] as HomeTab[]).map((tab) => {
-                  const active = homeTab === tab;
-                  return (
-                    <button
-                      key={tab}
-                      type="button"
-                      onClick={() => {
-                        setHomeTab(tab);
-                        if (tab !== 'Communities') setSelectedCommunityId(null);
-                      }}
-                      className={`px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition ${
-                        active
-                          ? 'bg-gradient-to-r from-[#ED5B91] to-[#DB3B76] text-white shadow-[0_6px_18px_rgba(237,91,145,0.35)]'
-                          : 'bg-white/75 hover:bg-white backdrop-blur-md text-[#071D49] border border-[#071D49]/12'
-                      }`}
-                    >
-                      {tab}
-                    </button>
-                  );
+                        {/* DISCOVERY FEED TABS */}
+          <div className="sticky top-0 z-30 bg-[#000000]/90 backdrop-blur-xl border-b border-white/10">
+            <div className="flex items-center justify-center gap-5 sm:gap-8 overflow-x-auto scrollbar-hide px-3">
+              {(['Following', 'For You', 'Explore', 'Communities'] as HomeTab[]).map((tab) => {
+                const active = homeTab === tab;
+
+                return (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => {
+                      setHomeTab(tab);
+                      if (tab !== 'Communities' && typeof setSelectedCommunityId === 'function') {
+                        setSelectedCommunityId(null);
+                      }
+                    }}
+                    className={`relative shrink-0 py-4 text-sm font-bold transition-colors ${
+                      active
+                        ? 'text-white'
+                        : 'text-white/50 hover:text-white/80'
+                    }`}
+                  >
+                    {tab}
+
+                    {active && (
+                      <span className="absolute bottom-0 left-0 w-full h-[3px] rounded-full bg-gradient-to-r from-[#FF1493] to-[#8B2CFF]" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
                 })}
               </div>
 
