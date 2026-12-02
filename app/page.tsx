@@ -2,7 +2,7 @@
  
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
-import { Search } from 'lucide-react';
+import { Search, Home, Compass, Plus, Inbox, UserRound } from 'lucide-react';
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 const supabase =
@@ -125,9 +125,9 @@ function DiscoveryBrandMark() {
  
  
         {/* Glowing Futuristic Discovery Logo */}
-      <div className="relative h-11 w-11 rounded-2xl p-[1.5px] bg-gradient-to-br from-[#FF1493] via-[#EC008C] to-[#8B2CFF] discovery-logo-glow flex-shrink-0">
+      <div className="relative h-11 w-11 rounded-2xl p-[1.5px] bg-gradient-to-br from-white via-[#D4D4D4] to-[#737373] discovery-logo-glow flex-shrink-0">
         <div className="h-full w-full rounded-[14.5px] bg-[#000000] flex items-center justify-center relative overflow-hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_25%,rgba(255,20,147,0.35),transparent_68%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_25%,rgba(255,255,255,0.22),transparent_68%)]" />
           <svg
             viewBox="0 0 64 64"
             className="relative z-10 h-7 w-7 overflow-visible"
@@ -136,9 +136,9 @@ function DiscoveryBrandMark() {
           >
             <defs>
               <linearGradient id="discGlowingRibbon" x1="10%" y1="10%" x2="90%" y2="90%">
-                <stop offset="0%" stopColor="#FF1493" />
-                <stop offset="50%" stopColor="#EC008C" />
-                <stop offset="100%" stopColor="#8B2CFF" />
+                <stop offset="0%" stopColor="#FFFFFF" />
+                <stop offset="50%" stopColor="#D4D4D4" />
+                <stop offset="100%" stopColor="#737373" />
               </linearGradient>
               <filter id="discLogoOuterGlow" x="-45%" y="-45%" width="190%" height="190%">
                 <feGaussianBlur stdDeviation="3.2" result="blur" />
@@ -160,9 +160,9 @@ function DiscoveryBrandMark() {
             />
             <path
               d="M21.5 20.5 H30.5 C38.8 20.5 43.2 25.2 43.2 32 C43.2 38.8 38.8 43.5 30.5 43.5 H21.5 Z"
-              fill="#FF1493"
+              fill="#FFFFFF"
               fillOpacity="0.22"
-              stroke="#8B2CFF"
+              stroke="#A3A3A3"
               strokeWidth="2.2"
               strokeLinejoin="round"
             />
@@ -170,7 +170,7 @@ function DiscoveryBrandMark() {
               cx="49"
               cy="15"
               r="3.2"
-              fill="#FF1493"
+              fill="#FFFFFF"
               filter="url(#discLogoOuterGlow)"
             />
           </svg>
@@ -180,10 +180,10 @@ function DiscoveryBrandMark() {
  
       {/* Cursive Script Wordmark + Tagline */}
       <div className="flex flex-col leading-none">
-        <span className="discovery-cursive text-[31px] font-normal tracking-normal text-white drop-shadow-[0_2px_10px_rgba(237,91,145,0.22)]">
+        <span className="discovery-cursive text-[31px] font-normal tracking-normal text-white drop-shadow-[0_2px_10px_rgba(255,255,255,0.16)]">
           Discovery
         </span>
-        <span className="-mt-0.5 text-[10.5px] font-semibold tracking-wide text-[#FF1493]/85">
+        <span className="-mt-0.5 text-[10.5px] font-semibold tracking-wide text-white/70">
           Discover · Connect · Belong
         </span>
       </div>
@@ -244,11 +244,45 @@ function formatTimeAgo(dateStr: string) {
 }
  
 export default function DiscoveryApp() {
-  const swipeStartX = useRef<number | null>(null);
   const [screen, setScreen] = useState<Screen>('home');
   const [homeTab, setHomeTab] = useState<HomeTab>('For You');
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearchBar, setShowSearchBar] = useState(false);
+ const feedTouchStart = useRef<{ x: number; y: number } | null>(null);
+ const homeTabs: HomeTab[] = ['For You', 'Following', 'Explore', 'Communities'];
+
+ function handleFeedTouchStart(event: React.TouchEvent<HTMLElement>) {
+   if (screen !== 'home' || event.touches.length !== 1) return;
+   feedTouchStart.current = {
+     x: event.touches[0].clientX,
+     y: event.touches[0].clientY,
+   };
+ }
+
+ function handleFeedTouchEnd(event: React.TouchEvent<HTMLElement>) {
+   const start = feedTouchStart.current;
+   feedTouchStart.current = null;
+   if (!start || screen !== 'home' || event.changedTouches.length !== 1) return;
+
+   const target = event.target as HTMLElement;
+   if (target.closest('input, textarea, select, [contenteditable="true"]')) return;
+   if (
+     target.closest('.overflow-x-auto') &&
+     !target.closest('[data-feed-tab-strip="true"]')
+   ) return;
+
+   const deltaX = event.changedTouches[0].clientX - start.x;
+   const deltaY = event.changedTouches[0].clientY - start.y;
+   if (Math.abs(deltaX) < 55 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
+
+   setHomeTab((currentTab) => {
+     const currentIndex = homeTabs.indexOf(currentTab);
+     const nextIndex = Math.max(0, Math.min(homeTabs.length - 1, currentIndex + (deltaX < 0 ? 1 : -1)));
+     const nextTab = homeTabs[nextIndex];
+     if (nextTab !== 'Communities') setSelectedCommunityId(null);
+     return nextTab;
+   });
+ }
  
   // Auth & User State
   const [userId, setUserId] = useState<string | null>(null);
@@ -852,9 +886,9 @@ export default function DiscoveryApp() {
     ).length;
   }, [messages, currentUserProfile, userId]);
   return (
-        <div className="min-h-screen bg-[radial-gradient(circle_at_top_right,rgba(255,20,147,0.16),transparent_42%),radial-gradient(circle_at_top_left,rgba(139,44,255,0.14),transparent_45%),#000000] text-white pb-24 md:pb-10">
+        <div className="min-h-screen bg-[#000000] text-white pb-24 md:pb-10">
       {/* DARK NEON TOP HEADER */}
-      <header className="sticky top-0 z-30 bg-[#000000]/85 backdrop-blur-xl border-b border-white/10 shadow-[0_4px_24px_rgba(255,20,147,0.12)]">
+      <header className="sticky top-0 z-30 bg-[#000000]/85 backdrop-blur-xl border-b border-white/10 shadow-[0_4px_24px_rgba(255,255,255,0.06)]">
         <div className="max-w-4xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
           <button
             type="button"
@@ -978,43 +1012,14 @@ export default function DiscoveryApp() {
         </aside>
  
         {/* PRIMARY SCREEN AREA */}
-        <main
-          className="md:col-span-9 space-y-5 touch-pan-y"
-          onTouchStart={(event) => {
-            const target = event.target as HTMLElement;
-            if (target.closest('button, input, textarea, video, a, [data-no-swipe]')) {
-              swipeStartX.current = null;
-              return;
-            }
-            swipeStartX.current = event.touches[0]?.clientX ?? null;
-          }}
-          onTouchEnd={(event) => {
-            const startX = swipeStartX.current;
-            swipeStartX.current = null;
-            if (startX === null) return;
-            const endX = event.changedTouches[0]?.clientX;
-            if (typeof endX !== 'number') return;
-            const distance = endX - startX;
-            if (Math.abs(distance) < 85) return;
-            const swipeScreens: Screen[] = [
-              'home', 'discover', 'ai', 'studio', 'editor',
-              'monetisation', 'wallet', 'settings', 'inbox', 'notifications', 'profile'
-            ];
-            const currentIndex = swipeScreens.indexOf(screen);
-            if (currentIndex === -1) return;
-            const nextIndex = distance < 0
-              ? Math.min(currentIndex + 1, swipeScreens.length - 1)
-              : Math.max(currentIndex - 1, 0);
-            if (nextIndex !== currentIndex) setScreen(swipeScreens[nextIndex]);
-          }}
-        >
+        <main className="md:col-span-9 space-y-5" onTouchStart={handleFeedTouchStart} onTouchEnd={handleFeedTouchEnd}>
           {/* SCREEN 1: HOME */}
           {screen === 'home' && (
             <>
                         {/* DISCOVERY FEED TABS */}
-          <div className="sticky top-[64px] z-20 bg-[#000000]/95 backdrop-blur-xl border-b border-white/10">
-            <div className="flex items-center justify-center gap-5 sm:gap-8 overflow-x-auto scrollbar-hide px-3">
-              {(['Following', 'For You', 'Explore', 'Communities'] as HomeTab[]).map((tab) => {
+          <div className="sticky top-[64px] md:top-0 z-30 bg-black/95 backdrop-blur-xl border-b border-white/15">
+            <div data-feed-tab-strip="true" className="flex items-center justify-center gap-5 sm:gap-8 overflow-x-auto scrollbar-hide px-3">
+              {(['For You', 'Following', 'Explore', 'Communities'] as HomeTab[]).map((tab) => {
                 const active = homeTab === tab;
  
                 return (
@@ -1036,7 +1041,7 @@ export default function DiscoveryApp() {
                     {tab}
  
                     {active && (
-                      <span className="absolute bottom-0 left-0 w-full h-[3px] rounded-full bg-gradient-to-r from-[#FF1493] to-[#8B2CFF]" />
+                      <span className="absolute bottom-0 left-0 w-full h-[3px] rounded-full bg-white" />
                     )}
                   </button>
                 );
@@ -1906,31 +1911,34 @@ export default function DiscoveryApp() {
         </main>
       </div>
  
-      {/* TRANSPARENT GLASS MOBILE BOTTOM BAR: Home | Discover | Create | Inbox | Alerts | Profile */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/75 backdrop-blur-xl border-t border-[#071D49]/10 shadow-[0_-6px_24px_rgba(7,29,73,0.06)] px-2 py-1.5">
-        <div className="flex items-center justify-around">
+      {/* MOBILE BOTTOM NAVIGATION — TikTok-inspired, monochrome */}
+      <nav
+        aria-label="Primary navigation"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-white/10 bg-black/95 backdrop-blur-2xl shadow-[0_-8px_28px_rgba(0,0,0,0.65)] px-3 pt-2 pb-[calc(env(safe-area-inset-bottom)+7px)]"
+      >
+        <div className="mx-auto grid max-w-xl grid-cols-5 items-end">
           <button
             type="button"
             onClick={() => setScreen('home')}
-            className={`flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] font-bold ${
-              screen === 'home' ? 'text-[#ED5B91]' : 'text-[#071D49]/65'
-            }`}
+            aria-label="Home"
+            aria-current={screen === 'home' ? 'page' : undefined}
+            className={`flex min-h-[47px] flex-col items-center justify-center gap-1 transition-colors ${screen === 'home' ? 'text-white' : 'text-white/55 hover:text-white/90'}`}
           >
-            <span>🏠</span>
-            <span>Home</span>
+            <Home size={24} strokeWidth={screen === 'home' ? 2.7 : 1.9} />
+            <span className="text-[10px] font-semibold">Home</span>
           </button>
- 
+
           <button
             type="button"
             onClick={() => setScreen('discover')}
-            className={`flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] font-bold ${
-              screen === 'discover' ? 'text-[#ED5B91]' : 'text-[#071D49]/65'
-            }`}
+            aria-label="Discover"
+            aria-current={screen === 'discover' ? 'page' : undefined}
+            className={`flex min-h-[47px] flex-col items-center justify-center gap-1 transition-colors ${screen === 'discover' ? 'text-white' : 'text-white/55 hover:text-white/90'}`}
           >
-            <span>🧭</span>
-            <span>Discover</span>
+            <Compass size={24} strokeWidth={screen === 'discover' ? 2.7 : 1.9} />
+            <span className="text-[10px] font-semibold">Discover</span>
           </button>
- 
+
           <button
             type="button"
             onClick={() => {
@@ -1942,51 +1950,40 @@ export default function DiscoveryApp() {
               setShowComposer(true);
             }}
             aria-label="Create"
-            className="-mt-5 h-12 w-12 rounded-full bg-gradient-to-br from-[#F472B6] to-[#ED5B91] text-white text-2xl font-bold shadow-[0_6px_20px_rgba(237,91,145,0.45)] flex items-center justify-center border-4 border-white/85"
+            className="mx-auto -mt-3 flex h-[34px] w-[48px] items-center justify-center rounded-[9px] border-2 border-white bg-white text-black shadow-[0_3px_12px_rgba(255,255,255,0.16)] transition-transform active:scale-95"
           >
-            +
+            <Plus size={27} strokeWidth={2.8} />
           </button>
- 
+
           <button
             type="button"
             onClick={() => setScreen('inbox')}
-            className={`relative flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] font-bold ${
-              screen === 'inbox' ? 'text-[#ED5B91]' : 'text-[#071D49]/65'
-            }`}
+            aria-label="Inbox"
+            aria-current={screen === 'inbox' ? 'page' : undefined}
+            className={`relative flex min-h-[47px] flex-col items-center justify-center gap-1 transition-colors ${screen === 'inbox' ? 'text-white' : 'text-white/55 hover:text-white/90'}`}
           >
-            <span>💬</span>
-            <span>Inbox</span>
+            <Inbox size={24} strokeWidth={screen === 'inbox' ? 2.7 : 1.9} />
+            <span className="text-[10px] font-semibold">Inbox</span>
             {unreadInboxCount > 0 && (
-              <span className="absolute top-0 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#ED5B91] text-white text-[10px] font-bold flex items-center justify-center">
-                {unreadInboxCount}
+              <span className="absolute right-[calc(50%-19px)] top-0 flex h-[16px] min-w-[16px] items-center justify-center rounded-full border border-black bg-white px-1 text-[9px] font-extrabold text-black">
+                {unreadInboxCount > 99 ? '99+' : unreadInboxCount}
               </span>
             )}
           </button>
- 
-          <button
-            type="button"
-            onClick={() => setScreen('notifications')}
-            className={`flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-bold ${
-              screen === 'notifications' ? 'text-[#ED5B91]' : 'text-[#071D49]/65'
-            }`}
-          >
-            <span>🔔</span>
-            <span>Alerts</span>
-          </button>
- 
+
           <button
             type="button"
             onClick={() => setScreen('profile')}
-            className={`flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] font-bold ${
-              screen === 'profile' ? 'text-[#ED5B91]' : 'text-[#071D49]/65'
-            }`}
+            aria-label="Profile"
+            aria-current={screen === 'profile' ? 'page' : undefined}
+            className={`flex min-h-[47px] flex-col items-center justify-center gap-1 transition-colors ${screen === 'profile' ? 'text-white' : 'text-white/55 hover:text-white/90'}`}
           >
-            <span>👤</span>
-            <span>Profile</span>
+            <UserRound size={24} strokeWidth={screen === 'profile' ? 2.7 : 1.9} />
+            <span className="text-[10px] font-semibold">Profile</span>
           </button>
         </div>
       </nav>
- 
+
       {/* AUTH MODAL */}
       {showAuthModal && (
         <div className="fixed inset-0 z-50 bg-[#071D49]/35 backdrop-blur-sm flex items-center justify-center p-4">
@@ -2270,4 +2267,4 @@ export default function DiscoveryApp() {
  
     </div>
   );
-           }
+                   }
