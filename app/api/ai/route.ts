@@ -2,6 +2,48 @@ import { NextResponse } from 'next/server';
 
 export const maxDuration = 15;
 
+const GEMINI_MODELS = [
+  'gemini-2.5-flash',
+  'gemini-3.8-flash',
+  'gemini-2.0-flash',
+];
+
+async function callGemini(model: string, geminiKey: string, prompt: string) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 13000);
+
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                {
+                  text: `You are Discovery AI, a helpful, concise assistant inside the Discovery social and creator app.\n\nUser: ${prompt}`,
+                },
+              ],
+            },
+          ],
+          generationConfig: {
+            maxOutputTokens: 350,
+            temperature: 0.7,
+          },
+        }),
+      }
+    );
+
+    const data = await res.json().catch(() => ({}));
+    return { res, data };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function POST(req: Request) {
   try {
     const body = await req.json();
@@ -28,56 +70,48 @@ export async function POST(req: Request) {
       });
     }
 
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 9000);
+    if (geminiKey) {
+      let lastError = 'Gemini is busy right now. Please try again in a moment.';
 
-    try {
-      if (geminiKey) {
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            signal: controller.signal,
-            body: JSON.stringify({
-              contents: [
-                {
-                  parts: [
-                    {
-                      text: `You are Discovery AI, a helpful, concise assistant inside the Discovery social and creator app.\n\nUser: ${prompt}`,
-                    },
-                  ],
-                },
-              ],
-              generationConfig: {
-                maxOutputTokens: 350,
-                temperature: 0.7,
-              },
-            }),
+      for (const model of GEMINI_MODELS) {
+        try {
+          const { res, data } = await callGemini(model, geminiKey, prompt);
+
+          if (res.ok) {
+            const reply =
+              data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+            if (reply) {
+              return NextResponse.json({ reply });
+            }
+          } else {
+            lastError =
+              data?.error?.message || `Gemini API error (${res.status}).`;
+            // If overloaded or rate-limited, try the next model in the list
+            if (res.status === 503 || res.status === 429 || res.status === 404) {
+              continue;
+            }
+            return NextResponse.json({ reply: lastError });
           }
-        );
-
-        const data = await res.json();
-
-        if (!res.ok) {
-          const apiMsg =
-            data?.error?.message || `Gemini API error (${res.status}).`;
-          return NextResponse.json({ reply: apiMsg });
+        } catch (err: unknown) {
+          lastError =
+            err instanceof Error && err.name === 'AbortError'
+              ? 'The request took too long to respond. Please try again.'
+              : err instanceof Error
+                ? err.message
+                : 'Network error contacting Gemini.';
         }
-
-        const reply =
-          data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
-
-        if (reply) {
-          return NextResponse.json({ reply });
-        }
-
-        return NextResponse.json({
-          reply: 'Gemini returned an empty response. Try asking again.',
-        });
       }
 
-      if (openaiKey) {
+      if (!openaiKey) {
+        return NextResponse.json({ reply: lastError });
+      }
+    }
+
+    if (openaiKey) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 13000);
+
+      try {
         const res = await fetch('https://api.openai.com/v1/chat/completions', {
           method: 'POST',
           headers: {
@@ -100,26 +134,25 @@ export async function POST(req: Request) {
           }),
         });
 
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
 
         if (!res.ok) {
-          const apiMsg =
-            data?.error?.message || `OpenAI API error (${res.status}).`;
-          return NextResponse.json({ reply: apiMsg });
+          return NextResponse.json({
+            reply: data?.error?.message || `OpenAI API error (${res.status}).`,
+          });
         }
 
         const reply = data?.choices?.[0]?.message?.content?.trim() || '';
         if (reply) {
           return NextResponse.json({ reply });
         }
+      } finally {
+        clearTimeout(timer);
       }
-    } finally {
-      clearTimeout(timer);
     }
 
     return NextResponse.json({
-      reply:
-        'Add GEMINI_API_KEY (or OPENAI_API_KEY) in Vercel → Settings → Environment Variables, then redeploy.',
+      reply: 'No response was returned. Please try again.',
     });
   } catch (err: unknown) {
     const message =
@@ -127,4 +160,3 @@ export async function POST(req: Request) {
     return NextResponse.json({ reply: `Error: ${message}` });
   }
 }
-
