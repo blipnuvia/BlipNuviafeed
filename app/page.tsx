@@ -119,10 +119,10 @@ function DiscoveryBrandMark() {
         }
       `}</style>
 
-      {/* Glowing Futuristic Ribbon Logo */}
-      <div className="relative h-11 w-11 rounded-2xl p-[1.5px] bg-gradient-to-br from-[#ED5B91] via-[#F9A8D4] to-[#071D49] shadow-[0_0_22px_rgba(237,91,145,0.55)] flex-shrink-0">
-        <div className="h-full w-full rounded-[14.5px] bg-white/85 backdrop-blur-md flex items-center justify-center relative overflow-hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_25%,rgba(237,91,145,0.28),transparent_68%)]" />
+        {/* Glowing Futuristic Discovery Logo */}
+      <div className="relative h-11 w-11 rounded-2xl p-[1.5px] bg-gradient-to-br from-[#FF1493] via-[#EC008C] to-[#8B2CFF] discovery-logo-glow flex-shrink-0">
+        <div className="h-full w-full rounded-[14.5px] bg-[#000000] flex items-center justify-center relative overflow-hidden">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_25%,rgba(255,20,147,0.35),transparent_68%)]" />
           <svg
             viewBox="0 0 64 64"
             className="relative z-10 h-7 w-7 overflow-visible"
@@ -131,9 +131,9 @@ function DiscoveryBrandMark() {
           >
             <defs>
               <linearGradient id="discGlowingRibbon" x1="10%" y1="10%" x2="90%" y2="90%">
-                <stop offset="0%" stopColor="#ED5B91" />
-                <stop offset="55%" stopColor="#F43F85" />
-                <stop offset="100%" stopColor="#071D49" />
+                <stop offset="0%" stopColor="#FF1493" />
+                <stop offset="50%" stopColor="#EC008C" />
+                <stop offset="100%" stopColor="#8B2CFF" />
               </linearGradient>
               <filter id="discLogoOuterGlow" x="-45%" y="-45%" width="190%" height="190%">
                 <feGaussianBlur stdDeviation="3.2" result="blur" />
@@ -155,9 +155,9 @@ function DiscoveryBrandMark() {
             />
             <path
               d="M21.5 20.5 H30.5 C38.8 20.5 43.2 25.2 43.2 32 C43.2 38.8 38.8 43.5 30.5 43.5 H21.5 Z"
-              fill="#ED5B91"
-              fillOpacity="0.2"
-              stroke="#071D49"
+              fill="#FF1493"
+              fillOpacity="0.22"
+              stroke="#8B2CFF"
               strokeWidth="2.2"
               strokeLinejoin="round"
             />
@@ -165,19 +165,20 @@ function DiscoveryBrandMark() {
               cx="49"
               cy="15"
               r="3.2"
-              fill="#ED5B91"
+              fill="#FF1493"
               filter="url(#discLogoOuterGlow)"
             />
           </svg>
         </div>
       </div>
 
+
       {/* Cursive Script Wordmark + Tagline */}
       <div className="flex flex-col leading-none">
-        <span className="discovery-cursive text-[31px] font-normal tracking-normal text-[#071D49] drop-shadow-[0_2px_10px_rgba(237,91,145,0.22)]">
+        <span className="discovery-cursive text-[31px] font-normal tracking-normal text-white drop-shadow-[0_2px_10px_rgba(237,91,145,0.22)]">
           Discovery
         </span>
-        <span className="-mt-0.5 text-[10.5px] font-semibold tracking-wide text-[#071D49]/65">
+        <span className="-mt-0.5 text-[10.5px] font-semibold tracking-wide text-[#FF1493]/85
           Discover · Connect · Belong
         </span>
       </div>
