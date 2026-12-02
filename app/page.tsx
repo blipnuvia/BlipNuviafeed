@@ -125,9 +125,9 @@ function DiscoveryBrandMark() {
  
  
         {/* Glowing Futuristic Discovery Logo */}
-      <div className="relative h-11 w-11 rounded-2xl p-[1.5px] bg-gradient-to-br from-white via-[#D4D4D4] to-[#737373] discovery-logo-glow flex-shrink-0">
+      <div className="relative h-11 w-11 rounded-2xl p-[1.5px] bg-gradient-to-br from-[#FF1493] via-[#EC008C] to-[#8B2CFF] discovery-logo-glow flex-shrink-0">
         <div className="h-full w-full rounded-[14.5px] bg-[#000000] flex items-center justify-center relative overflow-hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_25%,rgba(255,255,255,0.22),transparent_68%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_25%,rgba(255,20,147,0.35),transparent_68%)]" />
           <svg
             viewBox="0 0 64 64"
             className="relative z-10 h-7 w-7 overflow-visible"
@@ -136,9 +136,9 @@ function DiscoveryBrandMark() {
           >
             <defs>
               <linearGradient id="discGlowingRibbon" x1="10%" y1="10%" x2="90%" y2="90%">
-                <stop offset="0%" stopColor="#FFFFFF" />
-                <stop offset="50%" stopColor="#D4D4D4" />
-                <stop offset="100%" stopColor="#737373" />
+                <stop offset="0%" stopColor="#FF1493" />
+                <stop offset="50%" stopColor="#EC008C" />
+                <stop offset="100%" stopColor="#8B2CFF" />
               </linearGradient>
               <filter id="discLogoOuterGlow" x="-45%" y="-45%" width="190%" height="190%">
                 <feGaussianBlur stdDeviation="3.2" result="blur" />
@@ -160,9 +160,9 @@ function DiscoveryBrandMark() {
             />
             <path
               d="M21.5 20.5 H30.5 C38.8 20.5 43.2 25.2 43.2 32 C43.2 38.8 38.8 43.5 30.5 43.5 H21.5 Z"
-              fill="#FFFFFF"
+              fill="#FF1493"
               fillOpacity="0.22"
-              stroke="#A3A3A3"
+              stroke="#8B2CFF"
               strokeWidth="2.2"
               strokeLinejoin="round"
             />
@@ -170,7 +170,7 @@ function DiscoveryBrandMark() {
               cx="49"
               cy="15"
               r="3.2"
-              fill="#FFFFFF"
+              fill="#FF1493"
               filter="url(#discLogoOuterGlow)"
             />
           </svg>
@@ -179,11 +179,11 @@ function DiscoveryBrandMark() {
  
  
       {/* Cursive Script Wordmark + Tagline */}
-      <div className="flex flex-col leading-none">
-        <span className="discovery-cursive text-[31px] font-normal tracking-normal text-white drop-shadow-[0_2px_10px_rgba(255,255,255,0.16)]">
+      <div className="flex min-w-0 flex-col gap-1 leading-none">
+        <span className="discovery-cursive text-[29px] leading-[0.95] font-normal tracking-normal text-white drop-shadow-[0_2px_10px_rgba(237,91,145,0.30)]">
           Discovery
         </span>
-        <span className="-mt-0.5 text-[10.5px] font-semibold tracking-wide text-white/70">
+        <span className="whitespace-nowrap text-[9px] leading-tight font-semibold tracking-[0.04em] text-[#FF1493]">
           Discover · Connect · Belong
         </span>
       </div>
@@ -1914,7 +1914,7 @@ export default function DiscoveryApp() {
       {/* MOBILE BOTTOM NAVIGATION — TikTok-inspired, monochrome */}
       <nav
         aria-label="Primary navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-white/10 bg-black/95 backdrop-blur-2xl shadow-[0_-8px_28px_rgba(0,0,0,0.65)] px-3 pt-2 pb-[calc(env(safe-area-inset-bottom)+7px)]"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 border border-transparent [background:linear-gradient(rgba(0,0,0,0.97),rgba(0,0,0,0.97))_padding-box,linear-gradient(100deg,#FF1493_0%,#EC008C_48%,#8B2CFF_100%)_border-box] backdrop-blur-2xl shadow-[0_-3px_18px_rgba(255,20,147,0.22),0_-2px_24px_rgba(139,44,255,0.18)] px-3 pt-2 pb-[calc(env(safe-area-inset-bottom)+7px)]"
       >
         <div className="mx-auto grid max-w-xl grid-cols-5 items-end">
           <button
@@ -2267,4 +2267,4 @@ export default function DiscoveryApp() {
  
     </div>
   );
-                   }
+               }
