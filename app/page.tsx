@@ -847,9 +847,9 @@ export default function DiscoveryApp() {
   }, [messages, currentUserProfile, userId]);
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top_right,rgba(237,91,145,0.14),transparent_42%),radial-gradient(circle_at_top_left,rgba(7,29,73,0.08),transparent_45%),#FFFFFF] text-[#071D49] pb-24 md:pb-10">
-      {/* FROSTED GLASS TOP HEADER */}
-      <header className="sticky top-0 z-30 bg-white/75 backdrop-blur-xl border-b border-[#071D49]/10 shadow-[0_4px_20px_rgba(7,29,73,0.04)]">
+        <div className="min-h-screen bg-[radial-gradient(circle_at_top_right,rgba(255,20,147,0.16),transparent_42%),radial-gradient(circle_at_top_left,rgba(139,44,255,0.14),transparent_45%),#000000] text-white pb-24 md:pb-10">
+      {/* DARK NEON TOP HEADER */}
+      <header className="sticky top-0 z-30 bg-[#000000]/85 backdrop-blur-xl border-b border-white/10 shadow-[0_4px_24px_rgba(255,20,147,0.12)]">
         <div className="max-w-4xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
           <button
             type="button"
@@ -867,7 +867,7 @@ export default function DiscoveryApp() {
               type="button"
               onClick={() => setShowSearchBar((prev) => !prev)}
               aria-label="Search"
-              className="hidden sm:flex h-9 w-9 rounded-full bg-white/80 backdrop-blur-md border border-[#071D49]/12 items-center justify-center text-sm shadow-2xs hover:bg-white"
+                          className="hidden sm:flex h-9 w-9 rounded-full bg-[#111111] backdrop-blur-md border border-white/15 items-center justify-center text-sm text-white hover:border-[#FF1493]/60"
             >
               🔍
             </button>
@@ -877,9 +877,9 @@ export default function DiscoveryApp() {
               onClick={() => setScreen('ai')}
               className={`h-10 px-3.5 rounded-full text-xs font-bold flex flex-col items-center justify-center leading-none transition ${
                 screen === 'ai'
-                  ? 'bg-gradient-to-r from-[#ED5B91] to-[#D9437B] text-white shadow-[0_4px_16px_rgba(237,91,145,0.4)]'
-                  : 'bg-white/80 backdrop-blur-md border border-[#071D49]/12 text-[#071D49] hover:bg-white'
-              }`}
+                                  ? 'bg-gradient-to-r from-[#FF1493] to-[#8B2CFF] text-white shadow-[0_4px_16px_rgba(255,20,147,0.45)]'
+                : 'bg-[#111111] backdrop-blur-md border border-white/15 text-white hover:border-[#FF1493]/60'
+              }`
             >
               <span>✨</span>
               <span className="mt-0.5 text-[10px]">AI</span>
@@ -890,8 +890,8 @@ export default function DiscoveryApp() {
               onClick={() => setScreen('studio')}
               className={`px-4 py-2 rounded-full text-xs font-bold transition ${
                 screen === 'studio'
-                  ? 'bg-[#071D49] text-white'
-                  : 'bg-white/80 backdrop-blur-md border border-[#071D49]/12 text-[#071D49] hover:bg-white'
+                               ? 'bg-gradient-to-r from-[#FF1493] to-[#8B2CFF] text-white shadow-[0_4px_16px_rgba(255,20,147,0.45)]'
+                : 'bg-[#111111] backdrop-blur-md border border-white/15 text-white hover:border-[#8B2CFF]/60'   
               }`}
             >
               Studio
@@ -901,7 +901,7 @@ export default function DiscoveryApp() {
               <button
                 type="button"
                 onClick={() => setScreen('profile')}
-                className="h-10 w-10 rounded-full bg-[#071D49] text-white text-xs font-extrabold flex items-center justify-center border-2 border-[#ED5B91] shadow-[0_0_12px_rgba(237,91,145,0.35)] flex-shrink-0"
+                                className="h-10 w-10 rounded-full bg-gradient-to-r from-[#FF1493] to-[#8B2CFF] text-white text-xs font-extrabold flex items-center justify-center shadow-[0_0_16px_rgba(255,20,147,0.4)]"
                 title={currentUserProfile?.full_name || 'Your Profile'}
               >
                 {getInitials(currentUserProfile?.full_name, currentUserProfile?.handle)}
@@ -913,7 +913,7 @@ export default function DiscoveryApp() {
                   setAuthMode('signin');
                   setShowAuthModal(true);
                 }}
-                className="h-10 px-3.5 rounded-full bg-[#071D49] text-white text-[11px] font-bold flex items-center justify-center shadow-sm flex-shrink-0"
+                                className="h-10 px-3.5 rounded-full bg-gradient-to-r from-[#FF1493] to-[#8B2CFF] text-white text-[11px] font-bold flex items-center justify-center shadow-[0_0_16px_rgba(255,20,147,0.4)]"
               >
                 Sign In
               </button>
