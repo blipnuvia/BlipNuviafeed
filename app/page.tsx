@@ -859,8 +859,11 @@ export default function DiscoveryApp() {
       return;
     }
 
-    if (target === 'create') {
+        if (target === 'create') {
       setScreen('home');
+      if (typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
       return;
     }
 
@@ -2250,6 +2253,73 @@ export default function DiscoveryApp() {
           </div>
         </div>
       )}
+        {/* MOBILE BOTTOM NAVIGATION */}
+      <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-[#000000]/95 backdrop-blur-xl border-t border-white/10 px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+        <div className="flex items-center justify-around">
+          {/* HOME */}
+          <button
+            type="button"
+            onClick={() => handleMobileNavigation('home')}
+            className={`flex flex-col items-center gap-1 transition-colors ${
+              screen === 'home' && homeTab !== 'Following'
+                ? 'text-white'
+                : 'text-white/50 hover:text-white/80'
+            }`}
+          >
+            <span className="text-xl">⌂</span>
+            <span className="text-[10px] font-medium">Home</span>
+          </button>
+
+          {/* FRIENDS */}
+          <button
+            type="button"
+            onClick={() => handleMobileNavigation('friends')}
+            className={`flex flex-col items-center gap-1 transition-colors ${
+              screen === 'home' && homeTab === 'Following'
+                ? 'text-white'
+                : 'text-white/50 hover:text-white/80'
+            }`}
+          >
+            <span className="text-xl">♧</span>
+            <span className="text-[10px]">Friends</span>
+          </button>
+
+          {/* CREATE */}
+          <button
+            type="button"
+            aria-label="Create"
+            onClick={() => handleMobileNavigation('create')}
+            className="flex items-center justify-center w-12 h-9 rounded-xl bg-gradient-to-r from-[#FF1493] to-[#8B2CFF] shadow-lg shadow-[#FF1493]/20"
+          >
+            <span className="text-2xl font-bold text-white">+</span>
+          </button>
+
+          {/* INBOX */}
+          <button
+            type="button"
+            onClick={() => handleMobileNavigation('inbox')}
+            className={`flex flex-col items-center gap-1 transition-colors ${
+              screen === 'inbox' ? 'text-white' : 'text-white/50 hover:text-white/80'
+            }`}
+          >
+            <span className="text-xl">✉</span>
+            <span className="text-[10px]">Inbox</span>
+          </button>
+
+          {/* PROFILE */}
+          <button
+            type="button"
+            onClick={() => handleMobileNavigation('profile')}
+            className={`flex flex-col items-center gap-1 transition-colors ${
+              screen === 'profile' ? 'text-white' : 'text-white/50 hover:text-white/80'
+            }`}
+          >
+            <span className="text-xl">●</span>
+            <span className="text-[10px]">Profile</span>
+          </button>
+        </div>
+      </nav>
+
     </div>
   );
 }
