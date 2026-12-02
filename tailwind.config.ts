@@ -1,27 +1,17 @@
 
-import type { NextConfig } from "next";
+import type { Config } from "tailwindcss";
 
-const nextConfig: NextConfig = {
-  reactStrictMode: true,
-
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "**.supabase.co"
-      },
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com"
-      }
-    ]
+const config: Config = {
+  content: [
+    "./app/**/*.{js,ts,jsx,tsx,mdx}",
+    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
+    "./components/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/**/*.{js,ts,jsx,tsx,mdx}"
+  ],
+  theme: {
+    extend: {}
   },
-
-  experimental: {
-    serverActions: {
-      bodySizeLimit: "20mb"
-    }
-  }
+  plugins: []
 };
 
-export default nextConfig;
+export default config;
