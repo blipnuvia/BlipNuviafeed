@@ -112,12 +112,17 @@ interface MessageItem {
 function DiscoveryBrandMark() {
   return (
     <div className="flex items-center gap-3 select-none">
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Grand+Hotel&display=swap');
-        .discovery-cursive {
-          font-family: 'Grand Hotel', cursive;
-        }
-      `}</style>
+          <style
+        dangerouslySetInnerHTML={{
+          __html: `
+            @import url('https://fonts.googleapis.com/css2?family=Grand+Hotel&display=swap');
+            .discovery-cursive {
+              font-family: 'Grand Hotel', cursive;
+            }
+          `,
+        }}
+      />
+
 
         {/* Glowing Futuristic Discovery Logo */}
       <div className="relative h-11 w-11 rounded-2xl p-[1.5px] bg-gradient-to-br from-[#FF1493] via-[#EC008C] to-[#8B2CFF] discovery-logo-glow flex-shrink-0">
