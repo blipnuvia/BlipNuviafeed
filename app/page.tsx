@@ -1,5 +1,5 @@
 'use client';
-
+ 
 import React, { useEffect, useMemo, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { Search } from 'lucide-react';
@@ -7,7 +7,7 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 const supabase =
   supabaseUrl && supabaseAnonKey ? createClient(supabaseUrl, supabaseAnonKey) : null;
-
+ 
 type Screen =
   | 'home'
   | 'discover'
@@ -20,9 +20,9 @@ type Screen =
   | 'inbox'
   | 'notifications'
   | 'profile';
-
+ 
 type HomeTab = 'For You' | 'Following' | 'Communities' | 'Explore';
-
+ 
 interface Profile {
   id: string;
   full_name: string | null;
@@ -30,7 +30,7 @@ interface Profile {
   bio: string | null;
   created_at?: string;
 }
-
+ 
 interface Community {
   id: number;
   creator_id: string;
@@ -42,7 +42,7 @@ interface Community {
   is_private: boolean;
   created_at: string;
 }
-
+ 
 interface CommunityMember {
   id: number;
   community_id: number;
@@ -50,7 +50,7 @@ interface CommunityMember {
   role: string;
   created_at: string;
 }
-
+ 
 interface Post {
   id: number;
   user_id: string | null;
@@ -64,13 +64,13 @@ interface Post {
   community_id: number | null;
   created_at: string;
 }
-
+ 
 interface PostLike {
   post_id: number;
   user_id: string;
   created_at?: string;
 }
-
+ 
 interface CommentItem {
   id: number;
   post_id: number;
@@ -78,21 +78,21 @@ interface CommentItem {
   body: string;
   created_at: string;
 }
-
+ 
 interface FollowItem {
   id: number;
   follower_id: string;
   following_id: string;
   created_at: string;
 }
-
+ 
 interface SavedPost {
   id: number;
   user_id: string;
   post_id: number;
   created_at: string;
 }
-
+ 
 interface StoryItem {
   id: number;
   author_id: string;
@@ -100,7 +100,7 @@ interface StoryItem {
   media_url: string | null;
   created_at: string;
 }
-
+ 
 interface MessageItem {
   id: number;
   sender_id: string;
@@ -108,7 +108,7 @@ interface MessageItem {
   body: string;
   created_at: string;
 }
-
+ 
 function DiscoveryBrandMark() {
   return (
     <div className="flex items-center gap-3 select-none">
@@ -122,8 +122,8 @@ function DiscoveryBrandMark() {
           `,
         }}
       />
-
-
+ 
+ 
         {/* Glowing Futuristic Discovery Logo */}
       <div className="relative h-11 w-11 rounded-2xl p-[1.5px] bg-gradient-to-br from-[#FF1493] via-[#EC008C] to-[#8B2CFF] discovery-logo-glow flex-shrink-0">
         <div className="h-full w-full rounded-[14.5px] bg-[#000000] flex items-center justify-center relative overflow-hidden">
@@ -148,7 +148,7 @@ function DiscoveryBrandMark() {
                 </feMerge>
               </filter>
             </defs>
-
+ 
             <path
               d="M16 11 H31 C45.5 11 53 19.5 53 32 C53 44.5 45.5 53 31 53 H16 C13.8 53 12 51.2 12 49 V15 C12 12.8 13.8 11 16 11 Z"
               fill="none"
@@ -176,21 +176,21 @@ function DiscoveryBrandMark() {
           </svg>
         </div>
       </div>
-
-
+ 
+ 
       {/* Cursive Script Wordmark + Tagline */}
       <div className="flex flex-col leading-none">
         <span className="discovery-cursive text-[31px] font-normal tracking-normal text-white drop-shadow-[0_2px_10px_rgba(237,91,145,0.22)]">
           Discovery
         </span>
-        <span className="-mt-0.5 text-[10.5px] font-semibold tracking-wide text-[#FF1493]/85
+        <span className="-mt-0.5 text-[10.5px] font-semibold tracking-wide text-[#FF1493]/85">
           Discover · Connect · Belong
         </span>
       </div>
     </div>
   );
 }
-
+ 
 function DiscoveryAIRobot({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
   const dims =
     size === 'lg' ? 'h-20 w-20' : size === 'sm' ? 'h-10 w-10' : 'h-14 w-14';
@@ -222,7 +222,7 @@ function DiscoveryAIRobot({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
     </div>
   );
 }
-
+ 
 function getInitials(name?: string | null, handle?: string | null) {
   const source = (name || handle || 'D').trim();
   const parts = source.split(/\s+/);
@@ -231,7 +231,7 @@ function getInitials(name?: string | null, handle?: string | null) {
   }
   return source.slice(0, 2).toUpperCase();
 }
-
+ 
 function formatTimeAgo(dateStr: string) {
   const diffSec = Math.max(1, Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000));
   if (diffSec < 60) return `${diffSec}s ago`;
@@ -242,13 +242,13 @@ function formatTimeAgo(dateStr: string) {
   const diffDay = Math.floor(diffHr / 24);
   return `${diffDay}d ago`;
 }
-
+ 
 export default function DiscoveryApp() {
   const [screen, setScreen] = useState<Screen>('home');
   const [homeTab, setHomeTab] = useState<HomeTab>('For You');
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearchBar, setShowSearchBar] = useState(false);
-
+ 
   // Auth & User State
   const [userId, setUserId] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
@@ -260,7 +260,7 @@ export default function DiscoveryApp() {
   const [authHandle, setAuthHandle] = useState('');
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
-
+ 
   // Real Database Records
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
@@ -274,7 +274,7 @@ export default function DiscoveryApp() {
   const [communityMembers, setCommunityMembers] = useState<CommunityMember[]>([]);
   const [loadingData, setLoadingData] = useState(true);
   const [dbError, setDbError] = useState('');
-
+ 
   // Composer & Story Modal
   const [showComposer, setShowComposer] = useState(false);
   const [composerMode, setComposerMode] = useState<'post' | 'story'>('post');
@@ -285,7 +285,7 @@ export default function DiscoveryApp() {
   const [postMediaUrl, setPostMediaUrl] = useState('');
   const [postCommunityId, setPostCommunityId] = useState<string>('');
   const [submittingPost, setSubmittingPost] = useState(false);
-
+ 
   // Community Creation
   const [showCommunityModal, setShowCommunityModal] = useState(false);
   const [commName, setCommName] = useState('');
@@ -293,27 +293,27 @@ export default function DiscoveryApp() {
   const [commDesc, setCommDesc] = useState('');
   const [commRules, setCommRules] = useState('');
   const [selectedCommunityId, setSelectedCommunityId] = useState<number | null>(null);
-
+ 
   // Comments & Post Menu
   const [openCommentsPostId, setOpenCommentsPostId] = useState<number | null>(null);
   const [openMenuPostId, setOpenMenuPostId] = useState<number | null>(null);
   const [commentText, setCommentText] = useState('');
-
+ 
   // Messages
   const [msgRecipientHandle, setMsgRecipientHandle] = useState('');
   const [msgBody, setMsgBody] = useState('');
-
+ 
   // Profile / Settings Edit
   const [editFullName, setEditFullName] = useState('');
   const [editHandle, setEditHandle] = useState('');
   const [editBio, setEditBio] = useState('');
   const [settingsSavedBanner, setSettingsSavedBanner] = useState('');
-
+ 
   // Discovery AI State
   const [aiMessages, setAiMessages] = useState<{ role: 'user' | 'assistant'; text: string }[]>([]);
   const [aiInput, setAiInput] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
-
+ 
   const profileMap = useMemo(() => {
     const map: Record<string, Profile> = {};
     profiles.forEach((p) => {
@@ -321,7 +321,7 @@ export default function DiscoveryApp() {
     });
     return map;
   }, [profiles]);
-
+ 
   const communityMap = useMemo(() => {
     const map: Record<number, Community> = {};
     communities.forEach((c) => {
@@ -329,19 +329,19 @@ export default function DiscoveryApp() {
     });
     return map;
   }, [communities]);
-
+ 
   const currentUserProfile = userId ? profileMap[userId] || null : null;
-
+ 
   async function loadAllData(activeUid?: string | null) {
     if (!supabase) {
       setDbError('Supabase environment variables are not configured.');
       setLoadingData(false);
       return;
     }
-
+ 
     setLoadingData(true);
     setDbError('');
-
+ 
     try {
       const [
         profilesRes,
@@ -364,11 +364,11 @@ export default function DiscoveryApp() {
         supabase.from('communities').select('*').order('created_at', { ascending: false }),
         supabase.from('community_members').select('*'),
       ]);
-
+ 
       if (postsRes.error) {
         setDbError(postsRes.error.message);
       }
-
+ 
       if (profilesRes.data) setProfiles(profilesRes.data);
       if (postsRes.data) setPosts(postsRes.data);
       if (likesRes.data) setLikes(likesRes.data);
@@ -378,7 +378,7 @@ export default function DiscoveryApp() {
       if (storiesRes.data) setStories(storiesRes.data);
       if (communitiesRes.data) setCommunities(communitiesRes.data);
       if (membersRes.data) setCommunityMembers(membersRes.data);
-
+ 
       const uid = activeUid !== undefined ? activeUid : userId;
       if (uid) {
         const msgRes = await supabase
@@ -395,33 +395,33 @@ export default function DiscoveryApp() {
       setLoadingData(false);
     }
   }
-
+ 
   useEffect(() => {
     if (!supabase) {
       setLoadingData(false);
       return;
     }
-
+ 
     supabase.auth.getSession().then(({ data }) => {
       const sessionUser = data.session?.user || null;
       setUserId(sessionUser?.id || null);
       setUserEmail(sessionUser?.email || null);
       loadAllData(sessionUser?.id || null);
     });
-
+ 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       const sessionUser = session?.user || null;
       setUserId(sessionUser?.id || null);
       setUserEmail(sessionUser?.email || null);
       loadAllData(sessionUser?.id || null);
     });
-
+ 
     return () => {
       listener.subscription.unsubscribe();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
+ 
   useEffect(() => {
     if (currentUserProfile) {
       setEditFullName(currentUserProfile.full_name || '');
@@ -429,13 +429,13 @@ export default function DiscoveryApp() {
       setEditBio(currentUserProfile.bio || '');
     }
   }, [currentUserProfile]);
-
+ 
   async function handleAuthSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!supabase) return;
     setAuthError('');
     setAuthLoading(true);
-
+ 
     try {
       if (authMode === 'signup') {
         const cleanHandle = authHandle
@@ -443,13 +443,13 @@ export default function DiscoveryApp() {
           .replace(/^@/, '')
           .toLowerCase()
           .replace(/[^a-z0-9_]/g, '');
-
+ 
         const { data, error } = await supabase.auth.signUp({
           email: authEmail.trim(),
           password: authPassword,
         });
         if (error) throw error;
-
+ 
         if (data.user) {
           await supabase.from('profiles').upsert({
             id: data.user.id,
@@ -473,20 +473,20 @@ export default function DiscoveryApp() {
       setAuthLoading(false);
     }
   }
-
+ 
   async function handleSignOut() {
     if (!supabase) return;
     await supabase.auth.signOut();
     setScreen('home');
   }
-
+ 
   async function handleCreateContent(e: React.FormEvent) {
     e.preventDefault();
     if (!supabase || !userId) {
       setShowAuthModal(true);
       return;
     }
-
+ 
     setSubmittingPost(true);
     try {
       if (composerMode === 'story') {
@@ -515,7 +515,7 @@ export default function DiscoveryApp() {
         });
         if (error) throw error;
       }
-
+ 
       setPostTitle('');
       setPostBody('');
       setPostMediaUrl('');
@@ -528,14 +528,14 @@ export default function DiscoveryApp() {
       setSubmittingPost(false);
     }
   }
-
+ 
   async function handleDeletePost(postId: number) {
     if (!supabase || !userId) return;
     await supabase.from('posts').delete().eq('id', postId);
     setOpenMenuPostId(null);
     await loadAllData(userId);
   }
-
+ 
   async function handleToggleLike(postId: number) {
     if (!supabase || !userId) {
       setShowAuthModal(true);
@@ -553,7 +553,7 @@ export default function DiscoveryApp() {
     }
     await loadAllData(userId);
   }
-
+ 
   async function handleToggleSave(postId: number) {
     if (!supabase || !userId) {
       setShowAuthModal(true);
@@ -568,7 +568,7 @@ export default function DiscoveryApp() {
     setOpenMenuPostId(null);
     await loadAllData(userId);
   }
-
+ 
   async function handleAddComment(postId: number) {
     if (!supabase || !userId) {
       setShowAuthModal(true);
@@ -576,7 +576,7 @@ export default function DiscoveryApp() {
     }
     const body = commentText.trim();
     if (!body) return;
-
+ 
     await supabase.from('comments').insert({
       post_id: postId,
       author_id: userId,
@@ -585,14 +585,14 @@ export default function DiscoveryApp() {
     setCommentText('');
     await loadAllData(userId);
   }
-
+ 
   async function handleToggleFollow(targetUserId: string) {
     if (!supabase || !userId) {
       setShowAuthModal(true);
       return;
     }
     if (targetUserId === userId) return;
-
+ 
     const existing = follows.find(
       (f) => f.follower_id === userId && f.following_id === targetUserId
     );
@@ -606,7 +606,7 @@ export default function DiscoveryApp() {
     }
     await loadAllData(userId);
   }
-
+ 
   async function handleCreateCommunity(e: React.FormEvent) {
     e.preventDefault();
     if (!supabase || !userId) {
@@ -615,12 +615,12 @@ export default function DiscoveryApp() {
     }
     const name = commName.trim();
     if (!name) return;
-
+ 
     const slug = `${name
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/(^-|-$)/g, '')}-${Date.now().toString().slice(-4)}`;
-
+ 
     const { data, error } = await supabase
       .from('communities')
       .insert({
@@ -634,12 +634,12 @@ export default function DiscoveryApp() {
       })
       .select()
       .single();
-
+ 
     if (error) {
       alert(error.message);
       return;
     }
-
+ 
     if (data) {
       await supabase.from('community_members').insert({
         community_id: data.id,
@@ -647,14 +647,14 @@ export default function DiscoveryApp() {
         role: 'admin',
       });
     }
-
+ 
     setCommName('');
     setCommDesc('');
     setCommRules('');
     setShowCommunityModal(false);
     await loadAllData(userId);
   }
-
+ 
   async function handleToggleJoinCommunity(communityId: number) {
     if (!supabase || !userId) {
       setShowAuthModal(true);
@@ -674,7 +674,7 @@ export default function DiscoveryApp() {
     }
     await loadAllData(userId);
   }
-
+ 
   async function handleSendMessage(e: React.FormEvent) {
     e.preventDefault();
     if (!supabase || !userId) {
@@ -684,7 +684,7 @@ export default function DiscoveryApp() {
     const handle = msgRecipientHandle.trim().replace(/^@/, '');
     const body = msgBody.trim();
     if (!handle || !body) return;
-
+ 
     const { error } = await supabase.from('messages').insert({
       sender_id: userId,
       recipient_handle: handle,
@@ -697,42 +697,42 @@ export default function DiscoveryApp() {
     setMsgBody('');
     await loadAllData(userId);
   }
-
+ 
   async function handleSaveSettings(e: React.FormEvent) {
     e.preventDefault();
     if (!supabase || !userId) return;
-
+ 
     const cleanHandle = editHandle
       .trim()
       .replace(/^@/, '')
       .toLowerCase()
       .replace(/[^a-z0-9_]/g, '');
-
+ 
     const { error } = await supabase.from('profiles').upsert({
       id: userId,
       full_name: editFullName.trim() || null,
       handle: cleanHandle || null,
       bio: editBio.trim() || null,
     });
-
+ 
     if (error) {
       alert(error.message);
       return;
     }
-
+ 
     setSettingsSavedBanner('Profile settings saved.');
     setTimeout(() => setSettingsSavedBanner(''), 3000);
     await loadAllData(userId);
   }
-
+ 
   async function handleAskAI(promptOverride?: string) {
     const prompt = (promptOverride ?? aiInput).trim();
     if (!prompt || aiLoading) return;
-
+ 
     setAiMessages((prev) => [...prev, { role: 'user', text: prompt }]);
     if (!promptOverride) setAiInput('');
     setAiLoading(true);
-
+ 
     try {
       const res = await fetch('/api/ai', {
         method: 'POST',
@@ -763,24 +763,24 @@ export default function DiscoveryApp() {
       setAiLoading(false);
     }
   }
-
+ 
   const followingIds = useMemo(() => {
     if (!userId) return new Set<string>();
     return new Set(
       follows.filter((f) => f.follower_id === userId).map((f) => f.following_id)
     );
   }, [follows, userId]);
-
+ 
   const joinedCommunityIds = useMemo(() => {
     if (!userId) return new Set<number>();
     return new Set(
       communityMembers.filter((m) => m.user_id === userId).map((m) => m.community_id)
     );
   }, [communityMembers, userId]);
-
+ 
   const filteredPosts = useMemo(() => {
     let list = [...posts];
-
+ 
     if (homeTab === 'Following') {
       list = list.filter((p) => {
         const author = p.author_id || p.user_id || '';
@@ -794,7 +794,7 @@ export default function DiscoveryApp() {
     } else if (homeTab === 'Explore') {
       list = list.filter((p) => Boolean(p.media_url) || Boolean(p.tag));
     }
-
+ 
     const q = searchQuery.trim().toLowerCase();
     if (q) {
       list = list.filter((p) => {
@@ -810,7 +810,7 @@ export default function DiscoveryApp() {
         );
       });
     }
-
+ 
     return list;
   }, [
     posts,
@@ -821,27 +821,27 @@ export default function DiscoveryApp() {
     profileMap,
     communityMap,
   ]);
-
+ 
   const myPosts = useMemo(
     () => posts.filter((p) => (p.author_id || p.user_id) === userId),
     [posts, userId]
   );
-
+ 
   const myFollowersCount = useMemo(
     () => (userId ? follows.filter((f) => f.following_id === userId).length : 0),
     [follows, userId]
   );
-
+ 
   const myFollowingCount = useMemo(
     () => (userId ? follows.filter((f) => f.follower_id === userId).length : 0),
     [follows, userId]
   );
-
+ 
   const myTotalLikesReceived = useMemo(() => {
     const myPostIds = new Set(myPosts.map((p) => p.id));
     return likes.filter((l) => myPostIds.has(l.post_id)).length;
   }, [myPosts, likes]);
-
+ 
   const unreadInboxCount = useMemo(() => {
     if (!currentUserProfile?.handle) return 0;
     return messages.filter(
@@ -850,37 +850,6 @@ export default function DiscoveryApp() {
         m.sender_id !== userId
     ).length;
   }, [messages, currentUserProfile, userId]);
-  const handleMobileNavigation = (
-    target: 'home' | 'friends' | 'create' | 'inbox' | 'profile'
-  ) => {
-    if (target === 'home') {
-      setScreen('home');
-      return;
-    }
-
-    if (target === 'friends') {
-      setScreen('home');
-      setHomeTab('Following');
-      return;
-    }
-
-        if (target === 'create') {
-      setScreen('home');
-      if (typeof window !== 'undefined') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-      return;
-    }
-
-    if (target === 'inbox') {
-      setScreen('inbox');
-      return;
-    }
-
-    if (target === 'profile') {
-      setScreen('profile');
-    }
-  };
   return (
         <div className="min-h-screen bg-[radial-gradient(circle_at_top_right,rgba(255,20,147,0.16),transparent_42%),radial-gradient(circle_at_top_left,rgba(139,44,255,0.14),transparent_45%),#000000] text-white pb-24 md:pb-10">
       {/* DARK NEON TOP HEADER */}
@@ -896,7 +865,7 @@ export default function DiscoveryApp() {
           >
             <DiscoveryBrandMark />
           </button>
-
+ 
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -906,7 +875,7 @@ export default function DiscoveryApp() {
             >
               🔍
             </button>
-
+ 
             <button
               type="button"
               onClick={() => setScreen('ai')}
@@ -914,12 +883,12 @@ export default function DiscoveryApp() {
                 screen === 'ai'
                                   ? 'bg-gradient-to-r from-[#FF1493] to-[#8B2CFF] text-white shadow-[0_4px_16px_rgba(255,20,147,0.45)]'
                 : 'bg-[#111111] backdrop-blur-md border border-white/15 text-white hover:border-[#FF1493]/60'
-              }`
+              }`}
             >
               <span>✨</span>
               <span className="mt-0.5 text-[10px]">AI</span>
             </button>
-
+ 
             <button
               type="button"
               onClick={() => setScreen('studio')}
@@ -931,7 +900,7 @@ export default function DiscoveryApp() {
             >
               Studio
             </button>
-
+ 
             {userId ? (
               <button
                 type="button"
@@ -955,7 +924,7 @@ export default function DiscoveryApp() {
             )}
           </div>
         </div>
-
+ 
         {/* Optional Search Bar */}
         {(showSearchBar || screen !== 'home') && (
           <div className="max-w-4xl mx-auto px-4 pb-3">
@@ -974,7 +943,7 @@ export default function DiscoveryApp() {
           </div>
         )}
       </header>
-
+ 
       {/* MAIN CONTAINER */}
       <div className="max-w-4xl mx-auto px-4 pt-4 grid grid-cols-1 md:grid-cols-12 gap-6">
         {/* Desktop Navigation Rail */}
@@ -1006,7 +975,7 @@ export default function DiscoveryApp() {
               </button>
           ))}
         </aside>
-
+ 
         {/* PRIMARY SCREEN AREA */}
         <main className="md:col-span-9 space-y-5">
           {/* SCREEN 1: HOME */}
@@ -1017,7 +986,7 @@ export default function DiscoveryApp() {
             <div className="flex items-center justify-center gap-5 sm:gap-8 overflow-x-auto scrollbar-hide px-3">
               {(['Following', 'For You', 'Explore', 'Communities'] as HomeTab[]).map((tab) => {
                 const active = homeTab === tab;
-
+ 
                 return (
                   <button
                     key={tab}
@@ -1035,7 +1004,7 @@ export default function DiscoveryApp() {
                     }`}
                   >
                     {tab}
-
+ 
                     {active && (
                       <span className="absolute bottom-0 left-0 w-full h-[3px] rounded-full bg-gradient-to-r from-[#FF1493] to-[#8B2CFF]" />
                     )}
@@ -1044,9 +1013,7 @@ export default function DiscoveryApp() {
               })}
             </div>
           </div>
-                })}
-              </div>
-
+ 
               {/* Stories Row: Dashed Pink "Create" + Real User Stories Only */}
               <section className="pb-3 border-b border-[#071D49]/10">
                 <div className="flex items-start gap-4 overflow-x-auto">
@@ -1067,7 +1034,7 @@ export default function DiscoveryApp() {
                     </div>
                     <span className="text-xs font-semibold text-[#071D49]">Create</span>
                   </button>
-
+ 
                   {stories.length === 0 ? (
                     <div className="self-center text-xs text-[#071D49]/60 py-2">
                       No stories yet. Tap Create to share a real story.
@@ -1103,7 +1070,7 @@ export default function DiscoveryApp() {
                   )}
                 </div>
               </section>
-
+ 
               {/* Communities Drawer when Communities Tab is Selected */}
               {homeTab === 'Communities' && (
                 <section className="bg-white/75 backdrop-blur-xl border border-[#071D49]/12 rounded-3xl p-4 space-y-3 shadow-[0_8px_24px_rgba(7,29,73,0.05)]">
@@ -1125,7 +1092,7 @@ export default function DiscoveryApp() {
                       + New Community
                     </button>
                   </div>
-
+ 
                   {communities.length === 0 ? (
                     <p className="text-xs text-[#071D49]/60 py-1">
                       No communities yet. Create the first community on Discovery.
@@ -1138,7 +1105,7 @@ export default function DiscoveryApp() {
                           (m) => m.community_id === comm.id
                         ).length;
                         const isSelected = selectedCommunityId === comm.id;
-
+ 
                         return (
                           <div
                             key={comm.id}
@@ -1178,13 +1145,13 @@ export default function DiscoveryApp() {
                   )}
                 </section>
               )}
-
+ 
               {dbError && (
                 <div className="rounded-2xl border border-[#ED5B91] bg-white/85 backdrop-blur-md p-4 text-xs text-[#071D49]">
                   <strong>Database Notice:</strong> {dbError}
                 </div>
               )}
-
+ 
               {/* Frosted Glass Feed Cards */}
               {loadingData ? (
                 <div className="bg-white/75 backdrop-blur-xl border border-[#071D49]/10 rounded-3xl p-8 text-center text-sm text-[#071D49]/65">
@@ -1220,7 +1187,7 @@ export default function DiscoveryApp() {
                     );
                     const bodyText = post.body || post.content || '';
                     const subtitleContext = postCommunity?.name || post.tag || 'Discovery';
-
+ 
                     return (
                       <article
                         key={post.id}
@@ -1242,7 +1209,7 @@ export default function DiscoveryApp() {
                               </p>
                             </div>
                           </div>
-
+ 
                           <div className="relative">
                             <button
                               type="button"
@@ -1254,7 +1221,7 @@ export default function DiscoveryApp() {
                             >
                               •••
                             </button>
-
+ 
                             {openMenuPostId === post.id && (
                               <div className="absolute right-0 mt-1 w-40 rounded-2xl bg-white/95 backdrop-blur-xl border border-[#071D49]/12 shadow-lg py-1.5 z-20 text-xs font-semibold text-[#071D49]">
                                 <button
@@ -1289,7 +1256,7 @@ export default function DiscoveryApp() {
                             )}
                           </div>
                         </div>
-
+ 
                         {post.title && (
                           <h3 className="text-base font-bold text-[#071D49]">{post.title}</h3>
                         )}
@@ -1298,7 +1265,7 @@ export default function DiscoveryApp() {
                             {bodyText}
                           </p>
                         )}
-
+ 
                         {post.media_url && (
                           <div className="rounded-2xl overflow-hidden bg-white/60 border border-[#071D49]/10">
                             {post.type === 'video' ? (
@@ -1317,7 +1284,7 @@ export default function DiscoveryApp() {
                             )}
                           </div>
                         )}
-
+ 
                         <div className="pt-2 border-t border-[#071D49]/8 flex items-center justify-between text-xs font-bold text-[#071D49]/75">
                           <div className="flex items-center gap-5">
                             <button
@@ -1330,7 +1297,7 @@ export default function DiscoveryApp() {
                               <span>{isLiked ? '❤️' : '🤍'}</span>
                               <span>{postLikesList.length}</span>
                             </button>
-
+ 
                             <button
                               type="button"
                               onClick={() =>
@@ -1344,7 +1311,7 @@ export default function DiscoveryApp() {
                               <span>{postCommentsList.length}</span>
                             </button>
                           </div>
-
+ 
                           <button
                             type="button"
                             onClick={() => handleToggleSave(post.id)}
@@ -1353,7 +1320,7 @@ export default function DiscoveryApp() {
                             {isSaved ? 'Saved' : 'Save'}
                           </button>
                         </div>
-
+ 
                         {openCommentsPostId === post.id && (
                           <div className="pt-3 border-t border-[#071D49]/8 space-y-2.5">
                             {postCommentsList.length === 0 ? (
@@ -1376,7 +1343,7 @@ export default function DiscoveryApp() {
                                 })}
                               </div>
                             )}
-
+ 
                             <div className="flex items-center gap-2">
                               <input
                                 type="text"
@@ -1402,7 +1369,7 @@ export default function DiscoveryApp() {
               )}
             </>
           )}
-
+ 
           {/* SCREEN 2: DISCOVER */}
           {screen === 'discover' && (
             <div className="space-y-5">
@@ -1425,7 +1392,7 @@ export default function DiscoveryApp() {
                 </div>
                 <DiscoveryAIRobot size="lg" />
               </div>
-
+ 
               <section className="space-y-3">
                 <h3 className="text-base font-extrabold text-[#071D49]">Explore Topics</h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -1455,7 +1422,7 @@ export default function DiscoveryApp() {
                   ))}
                 </div>
               </section>
-
+ 
               <section className="space-y-3">
                 <div className="flex items-center justify-between">
                   <h3 className="text-base font-extrabold text-[#071D49]">Communities</h3>
@@ -1470,7 +1437,7 @@ export default function DiscoveryApp() {
                     + Create Community
                   </button>
                 </div>
-
+ 
                 {communities.length === 0 ? (
                   <div className="rounded-2xl bg-white/75 backdrop-blur-md border border-[#071D49]/10 p-4 text-xs text-[#071D49]/60">
                     No communities yet.
@@ -1512,7 +1479,7 @@ export default function DiscoveryApp() {
               </section>
             </div>
           )}
-
+ 
           {/* SCREEN 3: DISCOVERY AI */}
           {screen === 'ai' && (
             <div className="bg-white/75 backdrop-blur-xl border border-[#071D49]/12 rounded-3xl p-5 space-y-4">
@@ -1525,7 +1492,7 @@ export default function DiscoveryApp() {
                   </p>
                 </div>
               </div>
-
+ 
               {aiMessages.length === 0 && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {[
@@ -1545,7 +1512,7 @@ export default function DiscoveryApp() {
                   ))}
                 </div>
               )}
-
+ 
               <div className="space-y-3 max-h-[360px] overflow-y-auto">
                 {aiMessages.map((msg, i) => (
                   <div
@@ -1567,7 +1534,7 @@ export default function DiscoveryApp() {
                   <p className="text-xs text-[#071D49]/60 animate-pulse">Thinking...</p>
                 )}
               </div>
-
+ 
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -1592,7 +1559,7 @@ export default function DiscoveryApp() {
               </form>
             </div>
           )}
-
+ 
           {/* SCREEN 4: CREATOR STUDIO */}
           {screen === 'studio' && (
             <div className="bg-white/75 backdrop-blur-xl border border-[#071D49]/12 rounded-3xl p-5 space-y-4">
@@ -1611,7 +1578,7 @@ export default function DiscoveryApp() {
                   Video Editor
                 </button>
               </div>
-
+ 
               {!userId ? (
                 <div className="rounded-2xl bg-white/80 p-4 text-xs text-[#071D49] flex items-center justify-between">
                   <span>Sign in to see your real studio counts.</span>
@@ -1647,7 +1614,7 @@ export default function DiscoveryApp() {
                   </div>
                 </div>
               )}
-
+ 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 <button
                   type="button"
@@ -1673,7 +1640,7 @@ export default function DiscoveryApp() {
               </div>
             </div>
           )}
-
+ 
           {/* SCREEN 5: VIDEO EDITOR */}
           {screen === 'editor' && (
             <div className="bg-white/75 backdrop-blur-xl border border-[#071D49]/12 rounded-3xl p-5 space-y-4">
@@ -1695,7 +1662,7 @@ export default function DiscoveryApp() {
               </button>
             </div>
           )}
-
+ 
           {/* SCREEN 6: MONETISATION */}
           {screen === 'monetisation' && (
             <div className="bg-white/75 backdrop-blur-xl border border-[#071D49]/12 rounded-3xl p-5 space-y-4">
@@ -1705,7 +1672,7 @@ export default function DiscoveryApp() {
               </p>
             </div>
           )}
-
+ 
           {/* SCREEN 7: CREATOR WALLET */}
           {screen === 'wallet' && (
             <div className="bg-white/75 backdrop-blur-xl border border-[#071D49]/12 rounded-3xl p-5 space-y-3">
@@ -1714,7 +1681,7 @@ export default function DiscoveryApp() {
               <p className="text-xs text-[#071D49]/60">No earnings yet.</p>
             </div>
           )}
-
+ 
           {/* SCREEN 8: SETTINGS */}
           {screen === 'settings' && (
             <div className="bg-white/75 backdrop-blur-xl border border-[#071D49]/12 rounded-3xl p-5 space-y-4">
@@ -1730,13 +1697,13 @@ export default function DiscoveryApp() {
                   </button>
                 )}
               </div>
-
+ 
               {settingsSavedBanner && (
                 <p className="text-xs font-bold text-[#071D49] bg-[#FCECF3] px-3.5 py-2 rounded-2xl">
                   {settingsSavedBanner}
                 </p>
               )}
-
+ 
               {!userId ? (
                 <button
                   type="button"
@@ -1784,7 +1751,7 @@ export default function DiscoveryApp() {
               )}
             </div>
           )}
-
+ 
           {/* INBOX SCREEN */}
           {screen === 'inbox' && (
             <div className="bg-white/75 backdrop-blur-xl border border-[#071D49]/12 rounded-3xl p-5 space-y-4">
@@ -1817,7 +1784,7 @@ export default function DiscoveryApp() {
                       </button>
                     </div>
                   </form>
-
+ 
                   {messages.length === 0 ? (
                     <p className="text-xs text-[#071D49]/60 text-center py-4">No messages yet.</p>
                   ) : (
@@ -1837,7 +1804,7 @@ export default function DiscoveryApp() {
               )}
             </div>
           )}
-
+ 
           {/* NOTIFICATIONS SCREEN */}
           {screen === 'notifications' && (
             <div className="bg-white/75 backdrop-blur-xl border border-[#071D49]/12 rounded-3xl p-6 text-center space-y-1.5">
@@ -1845,7 +1812,7 @@ export default function DiscoveryApp() {
               <p className="text-xs text-[#071D49]/60">Your notifications will appear here.</p>
             </div>
           )}
-
+ 
           {/* PROFILE SCREEN */}
           {screen === 'profile' && (
             <div className="bg-white/75 backdrop-blur-xl border border-[#071D49]/12 rounded-3xl p-5 space-y-4">
@@ -1886,11 +1853,11 @@ export default function DiscoveryApp() {
                       Settings
                     </button>
                   </div>
-
+ 
                   {currentUserProfile?.bio && (
                     <p className="text-xs text-[#071D49]/80">{currentUserProfile.bio}</p>
                   )}
-
+ 
                   <div className="flex gap-6 pt-2 border-t border-[#071D49]/8 text-xs">
                     <span>
                       <strong className="text-[#071D49]">{myPosts.length}</strong> Posts
@@ -1908,7 +1875,7 @@ export default function DiscoveryApp() {
           )}
         </main>
       </div>
-
+ 
       {/* TRANSPARENT GLASS MOBILE BOTTOM BAR: Home | Discover | + | Inbox | Profile */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/75 backdrop-blur-xl border-t border-[#071D49]/10 shadow-[0_-6px_24px_rgba(7,29,73,0.06)] px-2 py-1.5">
         <div className="flex items-center justify-around">
@@ -1922,7 +1889,7 @@ export default function DiscoveryApp() {
             <span>🏠</span>
             <span>Home</span>
           </button>
-
+ 
           <button
             type="button"
             onClick={() => setScreen('discover')}
@@ -1933,7 +1900,7 @@ export default function DiscoveryApp() {
             <span>🧭</span>
             <span>Discover</span>
           </button>
-
+ 
           <button
             type="button"
             onClick={() => {
@@ -1945,11 +1912,11 @@ export default function DiscoveryApp() {
               setShowComposer(true);
             }}
             aria-label="Create"
-            className="-mt-5 h-13 w-13 rounded-full bg-gradient-to-br from-[#F472B6] to-[#ED5B91] text-white text-2xl font-bold shadow-[0_6px_20px_rgba(237,91,145,0.45)] flex items-center justify-center border-4 border-white/85"
+            className="-mt-5 h-12 w-12 rounded-full bg-gradient-to-br from-[#F472B6] to-[#ED5B91] text-white text-2xl font-bold shadow-[0_6px_20px_rgba(237,91,145,0.45)] flex items-center justify-center border-4 border-white/85"
           >
             +
           </button>
-
+ 
           <button
             type="button"
             onClick={() => setScreen('inbox')}
@@ -1965,7 +1932,7 @@ export default function DiscoveryApp() {
               </span>
             )}
           </button>
-
+ 
           <button
             type="button"
             onClick={() => setScreen('profile')}
@@ -1978,7 +1945,7 @@ export default function DiscoveryApp() {
           </button>
         </div>
       </nav>
-
+ 
       {/* AUTH MODAL */}
       {showAuthModal && (
         <div className="fixed inset-0 z-50 bg-[#071D49]/35 backdrop-blur-sm flex items-center justify-center p-4">
@@ -1993,7 +1960,7 @@ export default function DiscoveryApp() {
                 ✕
               </button>
             </div>
-
+ 
             <div className="flex rounded-full bg-slate-100 p-1 text-xs font-bold">
               <button
                 type="button"
@@ -2014,11 +1981,11 @@ export default function DiscoveryApp() {
                 Create Account
               </button>
             </div>
-
+ 
             {authError && (
               <p className="text-xs text-[#ED5B91] bg-[#FCECF3] p-2.5 rounded-xl">{authError}</p>
             )}
-
+ 
             <form onSubmit={handleAuthSubmit} className="space-y-3">
               {authMode === 'signup' && (
                 <>
@@ -2040,7 +2007,7 @@ export default function DiscoveryApp() {
                   />
                 </>
               )}
-
+ 
               <input
                 type="email"
                 required
@@ -2057,7 +2024,7 @@ export default function DiscoveryApp() {
                 placeholder="Password"
                 className="w-full rounded-2xl border border-[#071D49]/15 px-3.5 py-2 text-sm text-[#071D49]"
               />
-
+ 
               <button
                 type="submit"
                 disabled={authLoading}
@@ -2073,7 +2040,7 @@ export default function DiscoveryApp() {
           </div>
         </div>
       )}
-
+ 
       {/* CREATE POST / STORY MODAL */}
       {showComposer && (
         <div className="fixed inset-0 z-50 bg-[#071D49]/35 backdrop-blur-sm flex items-center justify-center p-4">
@@ -2090,7 +2057,7 @@ export default function DiscoveryApp() {
                 ✕
               </button>
             </div>
-
+ 
             <div className="flex gap-2">
               <button
                 type="button"
@@ -2111,7 +2078,7 @@ export default function DiscoveryApp() {
                 Story
               </button>
             </div>
-
+ 
             <form onSubmit={handleCreateContent} className="space-y-3">
               {composerMode === 'post' && (
                 <div className="flex gap-2">
@@ -2131,7 +2098,7 @@ export default function DiscoveryApp() {
                   ))}
                 </div>
               )}
-
+ 
               {composerMode === 'post' && (
                 <input
                   type="text"
@@ -2141,7 +2108,7 @@ export default function DiscoveryApp() {
                   className="w-full rounded-2xl border border-[#071D49]/15 px-3.5 py-2 text-sm text-[#071D49]"
                 />
               )}
-
+ 
               <textarea
                 rows={4}
                 required={!postMediaUrl.trim()}
@@ -2154,7 +2121,7 @@ export default function DiscoveryApp() {
                 }
                 className="w-full rounded-2xl border border-[#071D49]/15 px-3.5 py-2 text-sm text-[#071D49]"
               />
-
+ 
               <input
                 type="url"
                 value={postMediaUrl}
@@ -2162,7 +2129,7 @@ export default function DiscoveryApp() {
                 placeholder="Image or video URL (https://...)"
                 className="w-full rounded-2xl border border-[#071D49]/15 px-3.5 py-2 text-xs text-[#071D49]"
               />
-
+ 
               {composerMode === 'post' && (
                 <div className="grid grid-cols-2 gap-2">
                   <input
@@ -2186,7 +2153,7 @@ export default function DiscoveryApp() {
                   </select>
                 </div>
               )}
-
+ 
               <button
                 type="submit"
                 disabled={submittingPost}
@@ -2198,7 +2165,7 @@ export default function DiscoveryApp() {
           </div>
         </div>
       )}
-
+ 
       {/* CREATE COMMUNITY MODAL */}
       {showCommunityModal && (
         <div className="fixed inset-0 z-50 bg-[#071D49]/35 backdrop-blur-sm flex items-center justify-center p-4">
@@ -2213,7 +2180,7 @@ export default function DiscoveryApp() {
                 ✕
               </button>
             </div>
-
+ 
             <form onSubmit={handleCreateCommunity} className="space-y-3">
               <input
                 type="text"
@@ -2258,73 +2225,8 @@ export default function DiscoveryApp() {
           </div>
         </div>
       )}
-        {/* MOBILE BOTTOM NAVIGATION */}
-      <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-[#000000]/95 backdrop-blur-xl border-t border-white/10 px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-        <div className="flex items-center justify-around">
-          {/* HOME */}
-          <button
-            type="button"
-            onClick={() => handleMobileNavigation('home')}
-            className={`flex flex-col items-center gap-1 transition-colors ${
-              screen === 'home' && homeTab !== 'Following'
-                ? 'text-white'
-                : 'text-white/50 hover:text-white/80'
-            }`}
-          >
-            <span className="text-xl">⌂</span>
-            <span className="text-[10px] font-medium">Home</span>
-          </button>
-
-          {/* FRIENDS */}
-          <button
-            type="button"
-            onClick={() => handleMobileNavigation('friends')}
-            className={`flex flex-col items-center gap-1 transition-colors ${
-              screen === 'home' && homeTab === 'Following'
-                ? 'text-white'
-                : 'text-white/50 hover:text-white/80'
-            }`}
-          >
-            <span className="text-xl">♧</span>
-            <span className="text-[10px]">Friends</span>
-          </button>
-
-          {/* CREATE */}
-          <button
-            type="button"
-            aria-label="Create"
-            onClick={() => handleMobileNavigation('create')}
-            className="flex items-center justify-center w-12 h-9 rounded-xl bg-gradient-to-r from-[#FF1493] to-[#8B2CFF] shadow-lg shadow-[#FF1493]/20"
-          >
-            <span className="text-2xl font-bold text-white">+</span>
-          </button>
-
-          {/* INBOX */}
-          <button
-            type="button"
-            onClick={() => handleMobileNavigation('inbox')}
-            className={`flex flex-col items-center gap-1 transition-colors ${
-              screen === 'inbox' ? 'text-white' : 'text-white/50 hover:text-white/80'
-            }`}
-          >
-            <span className="text-xl">✉</span>
-            <span className="text-[10px]">Inbox</span>
-          </button>
-
-          {/* PROFILE */}
-          <button
-            type="button"
-            onClick={() => handleMobileNavigation('profile')}
-            className={`flex flex-col items-center gap-1 transition-colors ${
-              screen === 'profile' ? 'text-white' : 'text-white/50 hover:text-white/80'
-            }`}
-          >
-            <span className="text-xl">●</span>
-            <span className="text-[10px]">Profile</span>
-          </button>
-        </div>
-      </nav>
-
+ 
+ 
     </div>
   );
-}
+  }
