@@ -3,25 +3,42 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+  --bg-main: #000000;
+  --bg-secondary: #080808;
+  --bg-card: #111111;
+  --bg-elevated: #171717;
+  --text-main: #ffffff;
+  --text-secondary: #bdbdbd;
+  --text-muted: #777777;
+  --neon-pink: #ff1493;
+  --neon-magenta: #ec008c;
+  --neon-purple: #8b2cff;
+  --neon-violet: #641bff;
+  --border-subtle: #222222;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
-  }
-}
-
+html,
 body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
+  background-color: #000000;
+  color: #ffffff;
+  min-height: 100%;
+  color-scheme: dark;
+}
+
+.discovery-logo-glow {
+  box-shadow:
+    -6px 0 18px rgba(255, 20, 147, 0.65),
+    6px 0 18px rgba(139, 44, 255, 0.65),
+    0 -4px 14px rgba(255, 182, 225, 0.35),
+    0 4px 16px rgba(236, 0, 140, 0.45);
+}
+
+.discovery-neon-pill {
+  background: linear-gradient(135deg, #ff1493 0%, #ec008c 45%, #8b2cff 100%);
+  box-shadow: 0 0 18px rgba(236, 0, 140, 0.45);
+}
+
+.discovery-neon-border {
+  border: 1px solid rgba(255, 20, 147, 0.45);
+  box-shadow: 0 0 16px rgba(139, 44, 255, 0.22);
 }
