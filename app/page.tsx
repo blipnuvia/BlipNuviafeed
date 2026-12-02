@@ -1,4 +1,4 @@
-                                                                                                                                                                                                                                                                                                                                                'use client';
+'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
@@ -8,85 +8,139 @@ const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 const supabase =
   supabaseUrl && supabaseAnonKey ? createClient(supabaseUrl, supabaseAnonKey) : null;
 
-type PostType = 'video' | 'photo' | 'text';
-type NavTab = 'home' | 'discover' | 'inbox' | 'profile';
-type ScreenOverlay = 'none' | 'ai' | 'studio' | 'wallet' | 'settings';
-type FeedSubTab = 'For You' | 'Following' | 'Explore';
-type ProfileTab = 'Posts' | 'Saved';
-type SettingKey = 'Account' | 'Privacy & Security' | 'Notifications';
+type Screen =
+  | 'home'
+  | 'discover'
+  | 'ai'
+  | 'studio'
+  | 'editor'
+  | 'monetisation'
+  | 'wallet'
+  | 'settings'
+  | 'inbox'
+  | 'notifications'
+  | 'profile';
 
-interface PostItem {
-  id: number | string;
+type HomeTab = 'For You' | 'Following' | 'Communities' | 'Explore';
+
+interface Profile {
+  id: string;
+  full_name: string | null;
+  handle: string | null;
+  bio: string | null;
   created_at?: string;
-  type: PostType;
-  content: string;
-  media_url?: string | null;
-  author_id?: string | null;
-  author: string;
-  handle: string;
-  likes: number;
-  commentsCount: number;
 }
 
-interface StoryItem {
-  id: number | string;
-  caption: string;
-  media_url?: string | null;
+interface Community {
+  id: number;
+  creator_id: string;
+  name: string;
+  slug: string;
+  category: string;
+  description: string | null;
+  rules: string | null;
+  is_private: boolean;
   created_at: string;
 }
 
+interface CommunityMember {
+  id: number;
+  community_id: number;
+  user_id: string;
+  role: string;
+  created_at: string;
+}
+
+interface Post {
+  id: number;
+  user_id: string | null;
+  author_id: string | null;
+  tag: string | null;
+  title: string | null;
+  body: string | null;
+  content: string | null;
+  type: string | null;
+  media_url: string | null;
+  community_id: number | null;
+  created_at: string;
+}
+
+interface PostLike {
+  post_id: number;
+  user_id: string;
+  created_at?: string;
+}
+
 interface CommentItem {
-  id: number | string;
-  post_id: number | string;
+  id: number;
+  post_id: number;
+  author_id: string;
   body: string;
   created_at: string;
 }
 
-interface DirectMessageItem {
-  id: number | string;
+interface FollowItem {
+  id: number;
+  follower_id: string;
+  following_id: string;
+  created_at: string;
+}
+
+interface SavedPost {
+  id: number;
+  user_id: string;
+  post_id: number;
+  created_at: string;
+}
+
+interface StoryItem {
+  id: number;
+  author_id: string;
+  caption: string;
+  media_url: string | null;
+  created_at: string;
+}
+
+interface MessageItem {
+  id: number;
+  sender_id: string;
   recipient_handle: string;
   body: string;
   created_at: string;
 }
 
-interface AiMessage {
-  id: string;
-  role: 'user' | 'assistant';
-  text: string;
-}
-
 const GLASS_CARD =
-  'bg-white/[0.12] backdrop-blur-2xl border border-white/25 shadow-[0_10px_34px_rgba(8,5,24,0.45),inset_0_1px_0_rgba(255,255,255,0.35)]';
-const GLASS_PILL =
-  'bg-white/[0.13] hover:bg-white/[0.2] backdrop-blur-xl border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]';
-const NEON_PINK_BTN =
-  'bg-gradient-to-r from-[#FF1E7A] via-[#ED5B91] to-[#C92D70] text-white border border-white/35 shadow-[0_6px_24px_rgba(237,91,145,0.55),inset_0_1px_1px_rgba(255,255,255,0.55)]';
+  'bg-white/75 backdrop-blur-xl border border-[#071D49]/12 shadow-[0_10px_30px_rgba(7,29,73,0.06),inset_0_1px_0_rgba(255,255,255,0.9)]';
 
-function DiscoveryMark() {
+const GLASS_PILL =
+  'bg-white/70 hover:bg-white/95 backdrop-blur-md border border-[#071D49]/15 text-[#071D49] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]';
+
+const PINK_GLOW_BTN =
+  'bg-gradient-to-r from-[#ED5B91] to-[#D9437B] text-white border border-white/60 shadow-[0_6px_22px_rgba(237,91,145,0.38)]';
+
+const NAVY_GLOW_BTN =
+  'bg-gradient-to-r from-[#071D49] to-[#113173] text-white border border-white/40 shadow-[0_6px_20px_rgba(7,29,73,0.22)]';
+
+function DiscoveryLogo({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="flex items-center gap-3">
-      <div className="relative h-12 w-12 rounded-[16px] p-[1.5px] bg-gradient-to-br from-[#FF2A85] via-[#B833FF] to-[#38BDF8] shadow-[0_0_22px_rgba(255,30,122,0.55),0_0_32px_rgba(124,58,237,0.35)] shrink-0">
-        <div className="h-full w-full rounded-[14.5px] bg-[#140a26]/95 flex items-center justify-center relative overflow-hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_25%,rgba(255,42,133,0.28),transparent_65%)]" />
+    <div className="flex items-center gap-2.5 select-none">
+      <div className="relative h-11 w-11 rounded-2xl p-[1.5px] bg-gradient-to-br from-[#ED5B91] via-[#F79AB9] to-[#071D49] shadow-[0_6px_20px_rgba(237,91,145,0.32)]">
+        <div className="h-full w-full rounded-[14.5px] bg-white/90 backdrop-blur-md flex items-center justify-center relative overflow-hidden">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_72%_25%,rgba(237,91,145,0.22),transparent_65%)]" />
           <svg
             viewBox="0 0 64 64"
-            className="relative z-10 h-9 w-9 overflow-visible"
+            className="relative z-10 h-7 w-7 overflow-visible"
             role="img"
-            aria-label="Discovery futuristic ribbon logo"
+            aria-label="Discovery futuristic glowing ribbon logo"
           >
             <defs>
-              <linearGradient id="discRibbonMain" x1="12%" y1="8%" x2="92%" y2="88%">
-                <stop offset="0%" stopColor="#FF2E88" />
-                <stop offset="52%" stopColor="#E11D8A" />
-                <stop offset="100%" stopColor="#8B5CF6" />
+              <linearGradient id="discPinkNavyRibbon" x1="10%" y1="10%" x2="90%" y2="90%">
+                <stop offset="0%" stopColor="#ED5B91" />
+                <stop offset="55%" stopColor="#D63B76" />
+                <stop offset="100%" stopColor="#071D49" />
               </linearGradient>
-              <linearGradient id="discWhiteFold" x1="15%" y1="100%" x2="75%" y2="55%">
-                <stop offset="0%" stopColor="#FFFFFF" />
-                <stop offset="70%" stopColor="#F5F3FF" />
-                <stop offset="100%" stopColor="#E9D5FF" />
-              </linearGradient>
-              <filter id="discNeonGlow" x="-30%" y="-30%" width="160%" height="160%">
-                <feGaussianBlur stdDeviation="2.1" result="blur" />
+              <filter id="discPinkGlow" x="-35%" y="-35%" width="170%" height="170%">
+                <feGaussianBlur stdDeviation="2.4" result="blur" />
                 <feMerge>
                   <feMergeNode in="blur" />
                   <feMergeNode in="SourceGraphic" />
@@ -95,312 +149,607 @@ function DiscoveryMark() {
             </defs>
 
             <path
-              d="M17 11.5C17 8.4 20.4 6.5 23 8.1L51.5 25.8C56.8 29.1 56.8 36.9 51.5 40.2L29.5 53.9C25.2 56.6 19.8 53.4 20.1 48.3L20.6 39.5L36.8 32L21.2 24.5L21 15.5C20.9 13.8 19.2 12.6 17 11.5Z"
-              fill="url(#discRibbonMain)"
-              filter="url(#discNeonGlow)"
-            />
-
-            <path
-              d="M13.5 44.5C12.2 50.8 17.5 56.4 23.9 55.2C27.4 54.5 29.8 51.6 29.9 48.1L30 42.5L13.5 44.5Z"
-              fill="url(#discWhiteFold)"
-            />
-
-            <path
-              d="M27.5 23.2L40.8 32L27.5 40.8V23.2Z"
-              fill="#0B0518"
-              stroke="#FF5CA8"
-              strokeWidth="0.9"
+              d="M16 11 H31 C45.5 11 53 19.5 53 32 C53 44.5 45.5 53 31 53 H16 C13.8 53 12 51.2 12 49 V15 C12 12.8 13.8 11 16 11 Z"
+              fill="none"
+              stroke="url(#discPinkNavyRibbon)"
+              strokeWidth="6.2"
+              strokeLinecap="round"
               strokeLinejoin="round"
+              filter="url(#discPinkGlow)"
+            />
+            <path
+              d="M21.5 20.5 H30.5 C38.8 20.5 43.2 25.2 43.2 32 C43.2 38.8 38.8 43.5 30.5 43.5 H21.5 Z"
+              fill="#ED5B91"
+              fillOpacity="0.18"
+              stroke="#071D49"
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
+            <circle
+              cx="49"
+              cy="15"
+              r="3"
+              fill="#ED5B91"
+              filter="url(#discPinkGlow)"
             />
           </svg>
         </div>
       </div>
 
-      <div className="min-w-0">
-        <div className="flex items-center gap-1.5">
-          <h1 className="text-[19px] font-black tracking-[-0.03em] leading-none bg-gradient-to-r from-white via-white to-pink-200 bg-clip-text text-transparent">
-            Discovery
-          </h1>
-          <span className="h-1.5 w-1.5 rounded-full bg-[#FF2E88] shadow-[0_0_8px_#FF2E88]" />
+      {!compact && (
+        <div className="flex flex-col leading-none">
+          <div className="flex items-center gap-1.5">
+            <span className="text-[19px] font-extrabold tracking-tight text-[#071D49]">
+              Discovery
+            </span>
+            <span className="h-2 w-2 rounded-full bg-[#ED5B91] shadow-[0_0_10px_rgba(237,91,145,0.85)]" />
+          </div>
+          <span className="mt-0.5 text-[10px] font-semibold tracking-wide text-[#071D49]/65">
+            Discover · Connect · Belong
+          </span>
         </div>
-        <p className="text-[11px] text-white/80 font-medium tracking-[0.02em] mt-1 truncate">
-          Discover · Connect · Belong
-        </p>
+      )}
+    </div>
+  );
+}
+
+function DiscoveryAIRobot({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
+  const dims =
+    size === 'lg' ? 'h-20 w-20' : size === 'sm' ? 'h-10 w-10' : 'h-14 w-14';
+  return (
+    <div
+      className={`${dims} rounded-2xl p-[1.5px] bg-gradient-to-br from-[#ED5B91] via-[#F48FB5] to-[#071D49] shadow-[0_8px_24px_rgba(237,91,145,0.28)] flex-shrink-0`}
+    >
+      <div className="h-full w-full rounded-[14.5px] bg-white/90 backdrop-blur-md flex items-center justify-center relative overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_20%,rgba(237,91,145,0.2),transparent_65%)]" />
+        <svg
+          viewBox="0 0 64 64"
+          className="relative z-10 h-4/5 w-4/5 overflow-visible"
+          aria-label="Discovery AI Futuristic Robot Assistant"
+        >
+          <defs>
+            <filter id="aiPulseGlow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="1.8" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          {/* Futuristic Antenna */}
+          <line
+            x1="32"
+            y1="6"
+            x2="32"
+            y2="14"
+            stroke="#071D49"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <circle
+            cx="32"
+            cy="5"
+            r="3.8"
+            fill="#ED5B91"
+            filter="url(#aiPulseGlow)"
+          />
+
+          {/* Glowing Glass Ear Pods */}
+          <rect x="6" y="25" width="6" height="14" rx="3" fill="#ED5B91" />
+          <rect x="52" y="25" width="6" height="14" rx="3" fill="#ED5B91" />
+
+          {/* Robot Shell */}
+          <rect x="12" y="15" width="40" height="32" rx="12" fill="#071D49" />
+          <rect x="17" y="21" width="30" height="17" rx="8" fill="#FFFFFF" />
+
+          {/* Glowing Eyes */}
+          <circle cx="25.5" cy="29.5" r="3.2" fill="#071D49" />
+          <circle cx="38.5" cy="29.5" r="3.2" fill="#071D49" />
+          <circle cx="26.6" cy="28.3" r="1.3" fill="#ED5B91" filter="url(#aiPulseGlow)" />
+          <circle cx="39.6" cy="28.3" r="1.3" fill="#ED5B91" filter="url(#aiPulseGlow)" />
+
+          {/* Smile */}
+          <path
+            d="M27 41 Q32 44.5 37 41"
+            fill="none"
+            stroke="#ED5B91"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+        </svg>
       </div>
     </div>
   );
 }
 
-export default function DiscoveryLaunchPage() {
+function getInitials(name?: string | null, handle?: string | null) {
+  const source = (name || handle || 'D').trim();
+  const parts = source.split(/\s+/);
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+  return source.slice(0, 2).toUpperCase();
+}
+
+function formatTimeAgo(dateStr: string) {
+  const diffSec = Math.max(1, Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000));
+  if (diffSec < 60) return `${diffSec}s ago`;
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h ago`;
+  const diffDay = Math.floor(diffHr / 24);
+  return `${diffDay}d ago`;
+}
+
+export default function DiscoveryApp() {
+  const [screen, setScreen] = useState<Screen>('home');
+  const [homeTab, setHomeTab] = useState<HomeTab>('For You');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Auth & User State
   const [userId, setUserId] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
-  const [accountName, setAccountName] = useState('');
-  const [accountHandle, setAccountHandle] = useState('');
-  const [accountBio, setAccountBio] = useState('');
-
-  const [authOpen, setAuthOpen] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
-  const [authBusy, setAuthBusy] = useState(false);
-  const [authMsg, setAuthMsg] = useState<string | null>(null);
+  const [authFullName, setAuthFullName] = useState('');
+  const [authHandle, setAuthHandle] = useState('');
+  const [authError, setAuthError] = useState('');
+  const [authLoading, setAuthLoading] = useState(false);
 
-  const [navTab, setNavTab] = useState<NavTab>('home');
-  const [overlay, setOverlay] = useState<ScreenOverlay>('none');
-  const [feedSubTab, setFeedSubTab] = useState<FeedSubTab>('For You');
-  const [profileTab, setProfileTab] = useState<ProfileTab>('Posts');
-
-  const [posts, setPosts] = useState<PostItem[]>([]);
+  // Real Database Records
+  const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [likes, setLikes] = useState<PostLike[]>([]);
+  const [comments, setComments] = useState<CommentItem[]>([]);
+  const [follows, setFollows] = useState<FollowItem[]>([]);
+  const [savedPosts, setSavedPosts] = useState<SavedPost[]>([]);
   const [stories, setStories] = useState<StoryItem[]>([]);
-  const [messages, setMessages] = useState<DirectMessageItem[]>([]);
-  const [followingAuthorIds, setFollowingAuthorIds] = useState<Record<string, boolean>>({});
-  const [loadingPosts, setLoadingPosts] = useState(true);
-  const [dbError, setDbError] = useState<string | null>(null);
+  const [messages, setMessages] = useState<MessageItem[]>([]);
+  const [communities, setCommunities] = useState<Community[]>([]);
+  const [communityMembers, setCommunityMembers] = useState<CommunityMember[]>([]);
+  const [loadingData, setLoadingData] = useState(true);
+  const [dbError, setDbError] = useState('');
 
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [searchText, setSearchText] = useState('');
-  const [likedIds, setLikedIds] = useState<Record<string, boolean>>({});
-  const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
-  const [followingCount, setFollowingCount] = useState(0);
-  const [followersCount, setFollowersCount] = useState(0);
+  // Post Composer
+  const [showComposer, setShowComposer] = useState(false);
+  const [postTitle, setPostTitle] = useState('');
+  const [postBody, setPostBody] = useState('');
+  const [postTag, setPostTag] = useState('General');
+  const [postType, setPostType] = useState<'text' | 'photo' | 'video'>('text');
+  const [postMediaUrl, setPostMediaUrl] = useState('');
+  const [postCommunityId, setPostCommunityId] = useState<string>('');
+  const [submittingPost, setSubmittingPost] = useState(false);
 
-  const [aiMessages, setAiMessages] = useState<AiMessage[]>([]);
+  // Community Creation
+  const [showCommunityModal, setShowCommunityModal] = useState(false);
+  const [commName, setCommName] = useState('');
+  const [commCategory, setCommCategory] = useState('Technology');
+  const [commDesc, setCommDesc] = useState('');
+  const [commRules, setCommRules] = useState('');
+  const [selectedCommunityId, setSelectedCommunityId] = useState<number | null>(null);
+
+  // Comments
+  const [openCommentsPostId, setOpenCommentsPostId] = useState<number | null>(null);
+  const [commentText, setCommentText] = useState('');
+
+  // Messages
+  const [msgRecipientHandle, setMsgRecipientHandle] = useState('');
+  const [msgBody, setMsgBody] = useState('');
+
+  // Profile / Settings Edit
+  const [editFullName, setEditFullName] = useState('');
+  const [editHandle, setEditHandle] = useState('');
+  const [editBio, setEditBio] = useState('');
+  const [settingsSavedBanner, setSettingsSavedBanner] = useState('');
+
+  // Discovery AI State
+  const [aiMessages, setAiMessages] = useState<{ role: 'user' | 'assistant'; text: string }[]>([]);
   const [aiInput, setAiInput] = useState('');
-  const [aiBusy, setAiBusy] = useState(false);
-  const [aiError, setAiError] = useState<string | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
 
-  const [activeCommentPost, setActiveCommentPost] = useState<PostItem | null>(null);
-  const [postComments, setPostComments] = useState<CommentItem[]>([]);
-  const [commentDraft, setCommentDraft] = useState('');
-  const [commentBusy, setCommentBusy] = useState(false);
-
-  const [recipientHandle, setRecipientHandle] = useState('');
-  const [messageDraft, setMessageDraft] = useState('');
-  const [messageBusy, setMessageBusy] = useState(false);
-  const [messageStatus, setMessageStatus] = useState<string | null>(null);
-
-  const [storyOpen, setStoryOpen] = useState(false);
-  const [storyCaption, setStoryCaption] = useState('');
-  const [storyMediaUrl, setStoryMediaUrl] = useState('');
-  const [storyBusy, setStoryBusy] = useState(false);
-
-  const [activeSetting, setActiveSetting] = useState<SettingKey | null>('Account');
-  const [privateAccount, setPrivateAccount] = useState(false);
-  const [pushAlerts, setPushAlerts] = useState(true);
-  const [settingsMsg, setSettingsMsg] = useState<string | null>(null);
-
-  const [createOpen, setCreateOpen] = useState(false);
-  const [newType, setNewType] = useState<PostType>('photo');
-  const [newContent, setNewContent] = useState('');
-  const [newMediaUrl, setNewMediaUrl] = useState('');
-  const [posting, setPosting] = useState(false);
-  const [feedback, setFeedback] = useState<string | null>(null);
-
-  const loadAllLiveData = async (currentUserId: string | null) => {
-    if (!supabase) {
-      setLoadingPosts(false);
-      setDbError('Supabase environment variables are missing.');
-      return;
-    }
-
-    setLoadingPosts(true);
-    setDbError(null);
-
-    const profileMap: Record<string, { name: string; handle: string }> = {};
-    const { data: profileRows } = await supabase
-      .from('profiles')
-      .select('id, full_name, username, handle');
-    if (Array.isArray(profileRows)) {
-      for (const p of profileRows as any[]) {
-        if (p.id) {
-          const rawH = p.handle || p.username || '';
-          profileMap[p.id] = {
-            name: p.full_name || rawH || 'Member',
-            handle: rawH ? (rawH.startsWith('@') ? rawH : `@${rawH}`) : '@member',
-          };
-        }
-      }
-    }
-
-    const { data: postRows, error: postsErr } = await supabase
-      .from('posts')
-      .select('id, created_at, type, content, media_url, author_id')
-      .order('created_at', { ascending: false });
-
-    if (postsErr) {
-      setDbError(postsErr.message);
-      setLoadingPosts(false);
-      return;
-    }
-
-    const likeCounts: Record<string, number> = {};
-    const userLikedMap: Record<string, boolean> = {};
-    const { data: likeRows } = await supabase.from('post_likes').select('post_id, user_id');
-    if (Array.isArray(likeRows)) {
-      for (const row of likeRows as any[]) {
-        if (row.post_id != null) {
-          const k = String(row.post_id);
-          likeCounts[k] = (likeCounts[k] || 0) + 1;
-          if (currentUserId && row.user_id === currentUserId) {
-            userLikedMap[k] = true;
-          }
-        }
-      }
-    }
-
-    const commentCounts: Record<string, number> = {};
-    const { data: commentRows } = await supabase.from('comments').select('post_id');
-    if (Array.isArray(commentRows)) {
-      for (const row of commentRows as any[]) {
-        if (row.post_id != null) {
-          const k = String(row.post_id);
-          commentCounts[k] = (commentCounts[k] || 0) + 1;
-        }
-      }
-    }
-
-    const { data: storyRows } = await supabase
-      .from('stories')
-      .select('id, caption, media_url, created_at')
-      .order('created_at', { ascending: false });
-    setStories(Array.isArray(storyRows) ? (storyRows as StoryItem[]) : []);
-
-    if (currentUserId) {
-      const savedMap: Record<string, boolean> = {};
-      const { data: savedRows } = await supabase
-        .from('saved_posts')
-        .select('post_id')
-        .eq('user_id', currentUserId);
-      if (Array.isArray(savedRows)) {
-        for (const s of savedRows as any[]) {
-          if (s.post_id != null) savedMap[String(s.post_id)] = true;
-        }
-      }
-      setSavedIds(savedMap);
-
-      const { data: followingRows } = await supabase
-        .from('follows')
-        .select('following_id')
-        .eq('follower_id', currentUserId);
-      const followMap: Record<string, boolean> = {};
-      if (Array.isArray(followingRows)) {
-        for (const f of followingRows as any[]) {
-          if (f.following_id) followMap[f.following_id] = true;
-        }
-      }
-      setFollowingAuthorIds(followMap);
-      setFollowingCount(Object.keys(followMap).length);
-
-      const { count: followersTotal } = await supabase
-        .from('follows')
-        .select('*', { count: 'exact', head: true })
-        .eq('following_id', currentUserId);
-      setFollowersCount(typeof followersTotal === 'number' ? followersTotal : 0);
-
-      const { data: msgRows } = await supabase
-        .from('messages')
-        .select('id, recipient_handle, body, created_at')
-        .eq('sender_id', currentUserId)
-        .order('created_at', { ascending: false });
-      setMessages(Array.isArray(msgRows) ? (msgRows as DirectMessageItem[]) : []);
-    } else {
-      setSavedIds({});
-      setFollowingAuthorIds({});
-      setFollowingCount(0);
-      setFollowersCount(0);
-      setMessages([]);
-    }
-
-    const mapped: PostItem[] = (postRows || []).map((row: any) => {
-      const authorProfile = row.author_id ? profileMap[row.author_id] : null;
-      return {
-        id: row.id,
-        created_at: row.created_at,
-        type: (['video', 'photo', 'text'].includes(row.type) ? row.type : 'photo') as PostType,
-        content: row.content || '',
-        media_url: row.media_url || null,
-        author_id: row.author_id || null,
-        author: authorProfile?.name || 'Member',
-        handle: authorProfile?.handle || '@member',
-        likes: likeCounts[String(row.id)] || 0,
-        commentsCount: commentCounts[String(row.id)] || 0,
-      };
+  const profileMap = useMemo(() => {
+    const map: Record<string, Profile> = {};
+    profiles.forEach((p) => {
+      map[p.id] = p;
     });
+    return map;
+  }, [profiles]);
 
-    setPosts(mapped);
-    setLikedIds(userLikedMap);
-    setLoadingPosts(false);
-  };
+  const communityMap = useMemo(() => {
+    const map: Record<number, Community> = {};
+    communities.forEach((c) => {
+      map[c.id] = c;
+    });
+    return map;
+  }, [communities]);
 
-  const loadProfileForUser = async (uid: string, email?: string | null) => {
-    if (!supabase) return;
-    const { data } = await supabase
-      .from('profiles')
-      .select('full_name, username, handle, bio')
-      .eq('id', uid)
-      .maybeSingle();
+  const currentUserProfile = userId ? profileMap[userId] || null : null;
 
-    if (data) {
-      const displayName = (data as any).full_name || email?.split('@')[0] || '';
-      const rawHandle = (data as any).handle || (data as any).username || email?.split('@')[0] || '';
-      setAccountName(displayName);
-      setAccountHandle(rawHandle ? (rawHandle.startsWith('@') ? rawHandle : `@${rawHandle}`) : '');
-      setAccountBio((data as any).bio || '');
-    } else if (email) {
-      const base = email.split('@')[0];
-      setAccountName(base);
-      setAccountHandle(`@${base}`);
+  async function loadAllData(activeUid?: string | null) {
+    if (!supabase) {
+      setDbError('Supabase environment variables are not configured.');
+      setLoadingData(false);
+      return;
     }
-  };
+
+    setLoadingData(true);
+    setDbError('');
+
+    try {
+      const [
+        profilesRes,
+        postsRes,
+        likesRes,
+        commentsRes,
+        followsRes,
+        savedRes,
+        storiesRes,
+        communitiesRes,
+        membersRes,
+      ] = await Promise.all([
+        supabase.from('profiles').select('*').order('created_at', { ascending: false }),
+        supabase.from('posts').select('*').order('created_at', { ascending: false }),
+        supabase.from('post_likes').select('*'),
+        supabase.from('comments').select('*').order('created_at', { ascending: true }),
+        supabase.from('follows').select('*'),
+        supabase.from('saved_posts').select('*'),
+        supabase.from('stories').select('*').order('created_at', { ascending: false }),
+        supabase.from('communities').select('*').order('created_at', { ascending: false }),
+        supabase.from('community_members').select('*'),
+      ]);
+
+      if (postsRes.error) {
+        setDbError(postsRes.error.message);
+      }
+
+      if (profilesRes.data) setProfiles(profilesRes.data);
+      if (postsRes.data) setPosts(postsRes.data);
+      if (likesRes.data) setLikes(likesRes.data);
+      if (commentsRes.data) setComments(commentsRes.data);
+      if (followsRes.data) setFollows(followsRes.data);
+      if (savedRes.data) setSavedPosts(savedRes.data);
+      if (storiesRes.data) setStories(storiesRes.data);
+      if (communitiesRes.data) setCommunities(communitiesRes.data);
+      if (membersRes.data) setCommunityMembers(membersRes.data);
+
+      const uid = activeUid !== undefined ? activeUid : userId;
+      if (uid) {
+        const msgRes = await supabase
+          .from('messages')
+          .select('*')
+          .order('created_at', { ascending: false });
+        if (msgRes.data) setMessages(msgRes.data);
+      } else {
+        setMessages([]);
+      }
+    } catch (err: unknown) {
+      setDbError(err instanceof Error ? err.message : 'Failed to load Discovery data.');
+    } finally {
+      setLoadingData(false);
+    }
+  }
 
   useEffect(() => {
     if (!supabase) {
-      setLoadingPosts(false);
+      setLoadingData(false);
       return;
     }
 
-    let mounted = true;
     supabase.auth.getSession().then(({ data }) => {
-      if (!mounted) return;
       const sessionUser = data.session?.user || null;
       setUserId(sessionUser?.id || null);
       setUserEmail(sessionUser?.email || null);
-      if (sessionUser) {
-        loadProfileForUser(sessionUser.id, sessionUser.email);
-      }
-      loadAllLiveData(sessionUser?.id || null);
+      loadAllData(sessionUser?.id || null);
     });
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       const sessionUser = session?.user || null;
       setUserId(sessionUser?.id || null);
       setUserEmail(sessionUser?.email || null);
-      if (sessionUser) {
-        loadProfileForUser(sessionUser.id, sessionUser.email);
-      } else {
-        setAccountName('');
-        setAccountHandle('');
-        setAccountBio('');
-      }
-      loadAllLiveData(sessionUser?.id || null);
+      loadAllData(sessionUser?.id || null);
     });
 
     return () => {
-      mounted = false;
       listener.subscription.unsubscribe();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleAskLiveAi = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const prompt = aiInput.trim();
-    if (!prompt || aiBusy) return;
+  useEffect(() => {
+    if (currentUserProfile) {
+      setEditFullName(currentUserProfile.full_name || '');
+      setEditHandle(currentUserProfile.handle || '');
+      setEditBio(currentUserProfile.bio || '');
+    }
+  }, [currentUserProfile]);
 
-    const userMsg: AiMessage = { id: `u-${Date.now()}`, role: 'user', text: prompt };
-    setAiMessages((prev) => [...prev, userMsg]);
-    setAiInput('');
-    setAiBusy(true);
-    setAiError(null);
+  async function handleAuthSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!supabase) return;
+    setAuthError('');
+    setAuthLoading(true);
+
+    try {
+      if (authMode === 'signup') {
+        const cleanHandle = authHandle
+          .trim()
+          .replace(/^@/, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9_]/g, '');
+
+        const { data, error } = await supabase.auth.signUp({
+          email: authEmail.trim(),
+          password: authPassword,
+        });
+        if (error) throw error;
+
+        if (data.user) {
+          await supabase.from('profiles').upsert({
+            id: data.user.id,
+            full_name: authFullName.trim() || authEmail.split('@')[0],
+            handle: cleanHandle || `user_${data.user.id.slice(0, 6)}`,
+            bio: '',
+          });
+        }
+        setShowAuthModal(false);
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: authEmail.trim(),
+          password: authPassword,
+        });
+        if (error) throw error;
+        setShowAuthModal(false);
+      }
+    } catch (err: unknown) {
+      setAuthError(err instanceof Error ? err.message : 'Authentication failed.');
+    } finally {
+      setAuthLoading(false);
+    }
+  }
+
+  async function handleSignOut() {
+    if (!supabase) return;
+    await supabase.auth.signOut();
+    setScreen('home');
+  }
+
+  async function handleCreatePost(e: React.FormEvent) {
+    e.preventDefault();
+    if (!supabase || !userId) {
+      setShowAuthModal(true);
+      return;
+    }
+    const text = postBody.trim();
+    if (!text && !postTitle.trim()) return;
+
+    setSubmittingPost(true);
+    try {
+      const commId = postCommunityId ? Number(postCommunityId) : null;
+      const { error } = await supabase.from('posts').insert({
+        user_id: userId,
+        author_id: userId,
+        tag: postTag.trim() || 'General',
+        title: postTitle.trim() || null,
+        body: text,
+        content: text,
+        type: postType,
+        media_url: postMediaUrl.trim() || null,
+        community_id: commId,
+      });
+      if (error) throw error;
+
+      setPostTitle('');
+      setPostBody('');
+      setPostMediaUrl('');
+      setPostCommunityId('');
+      setShowComposer(false);
+      await loadAllData(userId);
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : 'Could not publish post.');
+    } finally {
+      setSubmittingPost(false);
+    }
+  }
+
+  async function handleToggleLike(postId: number) {
+    if (!supabase || !userId) {
+      setShowAuthModal(true);
+      return;
+    }
+    const existing = likes.find((l) => l.post_id === postId && l.user_id === userId);
+    if (existing) {
+      await supabase
+        .from('post_likes')
+        .delete()
+        .eq('post_id', postId)
+        .eq('user_id', userId);
+    } else {
+      await supabase.from('post_likes').insert({ post_id: postId, user_id: userId });
+    }
+    await loadAllData(userId);
+  }
+
+  async function handleToggleSave(postId: number) {
+    if (!supabase || !userId) {
+      setShowAuthModal(true);
+      return;
+    }
+    const existing = savedPosts.find((s) => s.post_id === postId && s.user_id === userId);
+    if (existing) {
+      await supabase.from('saved_posts').delete().eq('id', existing.id);
+    } else {
+      await supabase.from('saved_posts').insert({ post_id: postId, user_id: userId });
+    }
+    await loadAllData(userId);
+  }
+
+  async function handleAddComment(postId: number) {
+    if (!supabase || !userId) {
+      setShowAuthModal(true);
+      return;
+    }
+    const body = commentText.trim();
+    if (!body) return;
+
+    await supabase.from('comments').insert({
+      post_id: postId,
+      author_id: userId,
+      body,
+    });
+    setCommentText('');
+    await loadAllData(userId);
+  }
+
+  async function handleToggleFollow(targetUserId: string) {
+    if (!supabase || !userId) {
+      setShowAuthModal(true);
+      return;
+    }
+    if (targetUserId === userId) return;
+
+    const existing = follows.find(
+      (f) => f.follower_id === userId && f.following_id === targetUserId
+    );
+    if (existing) {
+      await supabase.from('follows').delete().eq('id', existing.id);
+    } else {
+      await supabase.from('follows').insert({
+        follower_id: userId,
+        following_id: targetUserId,
+      });
+    }
+    await loadAllData(userId);
+  }
+
+  async function handleCreateCommunity(e: React.FormEvent) {
+    e.preventDefault();
+    if (!supabase || !userId) {
+      setShowAuthModal(true);
+      return;
+    }
+    const name = commName.trim();
+    if (!name) return;
+
+    const slug = `${name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '')}-${Date.now().toString().slice(-4)}`;
+
+    const { data, error } = await supabase
+      .from('communities')
+      .insert({
+        creator_id: userId,
+        name,
+        slug,
+        category: commCategory,
+        description: commDesc.trim() || null,
+        rules: commRules.trim() || null,
+        is_private: false,
+      })
+      .select()
+      .single();
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    if (data) {
+      await supabase.from('community_members').insert({
+        community_id: data.id,
+        user_id: userId,
+        role: 'admin',
+      });
+    }
+
+    setCommName('');
+    setCommDesc('');
+    setCommRules('');
+    setShowCommunityModal(false);
+    await loadAllData(userId);
+  }
+
+  async function handleToggleJoinCommunity(communityId: number) {
+    if (!supabase || !userId) {
+      setShowAuthModal(true);
+      return;
+    }
+    const existing = communityMembers.find(
+      (m) => m.community_id === communityId && m.user_id === userId
+    );
+    if (existing) {
+      await supabase.from('community_members').delete().eq('id', existing.id);
+    } else {
+      await supabase.from('community_members').insert({
+        community_id: communityId,
+        user_id: userId,
+        role: 'member',
+      });
+    }
+    await loadAllData(userId);
+  }
+
+  async function handleSendMessage(e: React.FormEvent) {
+    e.preventDefault();
+    if (!supabase || !userId) {
+      setShowAuthModal(true);
+      return;
+    }
+    const handle = msgRecipientHandle.trim().replace(/^@/, '');
+    const body = msgBody.trim();
+    if (!handle || !body) return;
+
+    const { error } = await supabase.from('messages').insert({
+      sender_id: userId,
+      recipient_handle: handle,
+      body,
+    });
+    if (error) {
+      alert(error.message);
+      return;
+    }
+    setMsgBody('');
+    await loadAllData(userId);
+  }
+
+  async function handleSaveSettings(e: React.FormEvent) {
+    e.preventDefault();
+    if (!supabase || !userId) return;
+
+    const cleanHandle = editHandle
+      .trim()
+      .replace(/^@/, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9_]/g, '');
+
+    const { error } = await supabase.from('profiles').upsert({
+      id: userId,
+      full_name: editFullName.trim() || null,
+      handle: cleanHandle || null,
+      bio: editBio.trim() || null,
+    });
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    setSettingsSavedBanner('Profile settings saved.');
+    setTimeout(() => setSettingsSavedBanner(''), 3000);
+    await loadAllData(userId);
+  }
+
+  async function handleAskAI(promptOverride?: string) {
+    const prompt = (promptOverride ?? aiInput).trim();
+    if (!prompt || aiLoading) return;
+
+    setAiMessages((prev) => [...prev, { role: 'user', text: prompt }]);
+    if (!promptOverride) setAiInput('');
+    setAiLoading(true);
 
     try {
       const res = await fetch('/api/ai', {
@@ -410,1264 +759,1479 @@ export default function DiscoveryLaunchPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data?.error || 'AI request failed.');
+        setAiMessages((prev) => [
+          ...prev,
+          {
+            role: 'assistant',
+            text: data?.error || 'Discovery AI is temporarily unavailable. Please try again shortly.',
+          },
+        ]);
+      } else {
+        setAiMessages((prev) => [
+          ...prev,
+          { role: 'assistant', text: data.reply || 'No response generated.' },
+        ]);
       }
+    } catch {
       setAiMessages((prev) => [
         ...prev,
-        { id: `a-${Date.now()}`, role: 'assistant', text: data.reply },
+        { role: 'assistant', text: 'Network error reaching Discovery AI.' },
       ]);
-    } catch (err: any) {
-      setAiError(err?.message || 'Unable to reach Discovery AI.');
     } finally {
-      setAiBusy(false);
+      setAiLoading(false);
     }
-  };
+  }
 
-  const handleAuthSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!supabase) {
-      setAuthMsg('Supabase is not configured.');
-      return;
-    }
-    setAuthBusy(true);
-    setAuthMsg(null);
-
-    try {
-      if (authMode === 'signup') {
-        const { data, error } = await supabase.auth.signUp({
-          email: authEmail.trim(),
-          password: authPassword,
-        });
-        if (error) throw error;
-        if (data.user) {
-          const baseHandle = authEmail.trim().split('@')[0] || 'member';
-          await supabase.from('profiles').upsert({
-            id: data.user.id,
-            full_name: baseHandle,
-            handle: `@${baseHandle}`,
-          });
-        }
-        setAuthMsg('Account created. Check your email if confirmation is enabled.');
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({
-          email: authEmail.trim(),
-          password: authPassword,
-        });
-        if (error) throw error;
-        setAuthEmail('');
-        setAuthPassword('');
-        setAuthOpen(false);
-      }
-    } catch (err: any) {
-      setAuthMsg(err.message || 'Authentication failed.');
-    } finally {
-      setAuthBusy(false);
-    }
-  };
-
-  const handleSignOut = async () => {
-    if (!supabase) return;
-    await supabase.auth.signOut();
-    setSettingsMsg('Signed out.');
-  };
-
-  const handleSaveAccount = async () => {
-    if (!supabase || !userId) {
-      setAuthOpen(true);
-      return;
-    }
-    const cleanHandle = accountHandle.startsWith('@') ? accountHandle : `@${accountHandle}`;
-    setAccountHandle(cleanHandle);
-
-    const { error } = await supabase.from('profiles').upsert({
-      id: userId,
-      full_name: accountName.trim(),
-      handle: cleanHandle.trim(),
-      bio: accountBio.trim(),
-    });
-    if (error) {
-      setSettingsMsg(error.message);
-      return;
-    }
-    setSettingsMsg('Profile saved.');
-    loadAllLiveData(userId);
-    setTimeout(() => setSettingsMsg(null), 2500);
-  };
-
-  const toggleFollowAuthor = async (authorId?: string | null) => {
-    if (!authorId || authorId === userId) return;
-    if (!supabase || !userId) {
-      setAuthOpen(true);
-      return;
-    }
-    const isFollowing = !!followingAuthorIds[authorId];
-    if (isFollowing) {
-      await supabase
-        .from('follows')
-        .delete()
-        .eq('follower_id', userId)
-        .eq('following_id', authorId);
-      setFollowingAuthorIds((prev) => {
-        const next = { ...prev };
-        delete next[authorId];
-        return next;
-      });
-      setFollowingCount((c) => Math.max(0, c - 1));
-    } else {
-      await supabase.from('follows').insert([{ follower_id: userId, following_id: authorId }]);
-      setFollowingAuthorIds((prev) => ({ ...prev, [authorId]: true }));
-      setFollowingCount((c) => c + 1);
-    }
-  };
-
-  const toggleLike = async (post: PostItem) => {
-    if (!supabase || !userId) {
-      setAuthOpen(true);
-      return;
-    }
-    const key = String(post.id);
-    const wasLiked = !!likedIds[key];
-    const nextLiked = !wasLiked;
-
-    setLikedIds((prev) => ({ ...prev, [key]: nextLiked }));
-    setPosts((prev) =>
-      prev.map((p) =>
-        String(p.id) === key ? { ...p, likes: Math.max(0, p.likes + (nextLiked ? 1 : -1)) } : p
-      )
+  const followingIds = useMemo(() => {
+    if (!userId) return new Set<string>();
+    return new Set(
+      follows.filter((f) => f.follower_id === userId).map((f) => f.following_id)
     );
+  }, [follows, userId]);
 
-    if (typeof post.id === 'number') {
-      if (nextLiked) {
-        await supabase.from('post_likes').insert([{ post_id: post.id, user_id: userId }]);
-      } else {
-        await supabase
-          .from('post_likes')
-          .delete()
-          .eq('post_id', post.id)
-          .eq('user_id', userId);
-      }
-    }
-  };
-
-  const toggleSave = async (post: PostItem) => {
-    if (!supabase || !userId) {
-      setAuthOpen(true);
-      return;
-    }
-    const key = String(post.id);
-    const nextSaved = !savedIds[key];
-    setSavedIds((prev) => ({ ...prev, [key]: nextSaved }));
-
-    if (typeof post.id === 'number') {
-      if (nextSaved) {
-        await supabase.from('saved_posts').insert([{ post_id: post.id, user_id: userId }]);
-      } else {
-        await supabase
-          .from('saved_posts')
-          .delete()
-          .eq('post_id', post.id)
-          .eq('user_id', userId);
-      }
-    }
-  };
-
-  const openCommentsModal = async (post: PostItem) => {
-    setActiveCommentPost(post);
-    setCommentDraft('');
-    setPostComments([]);
-    if (supabase && typeof post.id === 'number') {
-      const { data } = await supabase
-        .from('comments')
-        .select('id, post_id, body, created_at')
-        .eq('post_id', post.id)
-        .order('created_at', { ascending: true });
-      if (Array.isArray(data)) {
-        setPostComments(data as CommentItem[]);
-      }
-    }
-  };
-
-  const handleAddComment = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!activeCommentPost || !commentDraft.trim()) return;
-    if (!userId || !supabase) {
-      setAuthOpen(true);
-      return;
-    }
-
-    setCommentBusy(true);
-    const bodyText = commentDraft.trim();
-    const { data, error } = await supabase
-      .from('comments')
-      .insert([
-        {
-          post_id: activeCommentPost.id,
-          author_id: userId,
-          body: bodyText,
-        },
-      ])
-      .select('id, post_id, body, created_at')
-      .single();
-
-    if (!error && data) {
-      setPostComments((prev) => [...prev, data as CommentItem]);
-      setPosts((prev) =>
-        prev.map((p) =>
-          String(p.id) === String(activeCommentPost.id)
-            ? { ...p, commentsCount: p.commentsCount + 1 }
-            : p
-        )
-      );
-      setCommentDraft('');
-    }
-    setCommentBusy(false);
-  };
-
-  const handlePublishPost = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newContent.trim()) return;
-    if (!supabase || !userId) {
-      setCreateOpen(false);
-      setAuthOpen(true);
-      return;
-    }
-
-    setPosting(true);
-    setFeedback(null);
-
-    const payload = {
-      type: newType,
-      content: newContent.trim(),
-      media_url: newType === 'text' ? null : newMediaUrl.trim() || null,
-      author_id: userId,
-    };
-
-    try {
-      const { error } = await supabase.from('posts').insert([payload]);
-      if (error) throw new Error(error.message);
-
-      setNewContent('');
-      setNewMediaUrl('');
-      setCreateOpen(false);
-      await loadAllLiveData(userId);
-    } catch (err: any) {
-      setFeedback(err.message || 'Failed to publish.');
-    } finally {
-      setPosting(false);
-    }
-  };
-
-  const handlePublishStory = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!storyCaption.trim()) return;
-    if (!supabase || !userId) {
-      setStoryOpen(false);
-      setAuthOpen(true);
-      return;
-    }
-
-    setStoryBusy(true);
-    const { error } = await supabase.from('stories').insert([
-      {
-        author_id: userId,
-        caption: storyCaption.trim(),
-        media_url: storyMediaUrl.trim() || null,
-      },
-    ]);
-    setStoryBusy(false);
-
-    if (!error) {
-      setStoryCaption('');
-      setStoryMediaUrl('');
-      setStoryOpen(false);
-      await loadAllLiveData(userId);
-    }
-  };
-
-  const handleSendMessage = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!recipientHandle.trim() || !messageDraft.trim()) return;
-    if (!supabase || !userId) {
-      setAuthOpen(true);
-      return;
-    }
-
-    setMessageBusy(true);
-    setMessageStatus(null);
-    const cleanRecipient = recipientHandle.trim().startsWith('@')
-      ? recipientHandle.trim()
-      : `@${recipientHandle.trim()}`;
-
-    const { data, error } = await supabase
-      .from('messages')
-      .insert([
-        {
-          sender_id: userId,
-          recipient_handle: cleanRecipient,
-          body: messageDraft.trim(),
-        },
-      ])
-      .select('id, recipient_handle, body, created_at')
-      .single();
-
-    setMessageBusy(false);
-    if (error) {
-      setMessageStatus(error.message);
-      return;
-    }
-    if (data) {
-      setMessages((prev) => [data as DirectMessageItem, ...prev]);
-      setMessageDraft('');
-    }
-  };
-
-  const totalLiveLikes = useMemo(
-    () => posts.reduce((sum, p) => sum + p.likes, 0),
-    [posts]
-  );
+  const joinedCommunityIds = useMemo(() => {
+    if (!userId) return new Set<number>();
+    return new Set(
+      communityMembers.filter((m) => m.user_id === userId).map((m) => m.community_id)
+    );
+  }, [communityMembers, userId]);
 
   const filteredPosts = useMemo(() => {
-    let base = posts;
-    if (feedSubTab === 'Following') {
-      base = base.filter((p) => p.author_id && !!followingAuthorIds[p.author_id]);
-    }
-    if (!searchText.trim()) return base;
-    const q = searchText.toLowerCase();
-    return base.filter(
-      (p) =>
-        p.content.toLowerCase().includes(q) ||
-        p.author.toLowerCase().includes(q) ||
-        p.handle.toLowerCase().includes(q)
-    );
-  }, [posts, feedSubTab, followingAuthorIds, searchText]);
+    let list = [...posts];
 
-  const discoverResults = useMemo(() => {
-    if (!searchText.trim()) return posts;
-    const q = searchText.toLowerCase();
-    return posts.filter(
-      (p) =>
-        p.content.toLowerCase().includes(q) ||
-        p.author.toLowerCase().includes(q) ||
-        p.handle.toLowerCase().includes(q)
-    );
-  }, [posts, searchText]);
-
-  const myProfilePosts = useMemo(() => {
-    if (profileTab === 'Saved') {
-      return posts.filter((p) => !!savedIds[String(p.id)]);
+    if (homeTab === 'Following') {
+      list = list.filter((p) => {
+        const author = p.author_id || p.user_id || '';
+        return followingIds.has(author);
+      });
+    } else if (homeTab === 'Communities') {
+      list = list.filter((p) => p.community_id !== null);
+      if (selectedCommunityId !== null) {
+        list = list.filter((p) => p.community_id === selectedCommunityId);
+      }
+    } else if (homeTab === 'Explore') {
+      list = list.filter((p) => Boolean(p.media_url) || Boolean(p.tag));
     }
-    return userId ? posts.filter((p) => p.author_id === userId) : [];
-  }, [posts, profileTab, savedIds, userId]);
+
+    const q = searchQuery.trim().toLowerCase();
+    if (q) {
+      list = list.filter((p) => {
+        const author = profileMap[p.author_id || p.user_id || ''];
+        const comm = p.community_id ? communityMap[p.community_id] : null;
+        return (
+          (p.title || '').toLowerCase().includes(q) ||
+          (p.body || p.content || '').toLowerCase().includes(q) ||
+          (p.tag || '').toLowerCase().includes(q) ||
+          (author?.full_name || '').toLowerCase().includes(q) ||
+          (author?.handle || '').toLowerCase().includes(q) ||
+          (comm?.name || '').toLowerCase().includes(q)
+        );
+      });
+    }
+
+    return list;
+  }, [
+    posts,
+    homeTab,
+    followingIds,
+    selectedCommunityId,
+    searchQuery,
+    profileMap,
+    communityMap,
+  ]);
+
+  const myPosts = useMemo(
+    () => posts.filter((p) => (p.author_id || p.user_id) === userId),
+    [posts, userId]
+  );
+
+  const myFollowersCount = useMemo(
+    () => (userId ? follows.filter((f) => f.following_id === userId).length : 0),
+    [follows, userId]
+  );
+
+  const myFollowingCount = useMemo(
+    () => (userId ? follows.filter((f) => f.follower_id === userId).length : 0),
+    [follows, userId]
+  );
+
+  const myTotalLikesReceived = useMemo(() => {
+    const myPostIds = new Set(myPosts.map((p) => p.id));
+    return likes.filter((l) => myPostIds.has(l.post_id)).length;
+  }, [myPosts, likes]);
+
+  const unreadInboxCount = useMemo(() => {
+    if (!currentUserProfile?.handle) return 0;
+    return messages.filter(
+      (m) =>
+        m.recipient_handle.toLowerCase() === currentUserProfile.handle?.toLowerCase() &&
+        m.sender_id !== userId
+    ).length;
+  }, [messages, currentUserProfile, userId]);
 
   return (
-    <div className="min-h-screen relative overflow-x-hidden text-white pb-28 bg-[#120b24]">
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute -top-24 -left-16 h-96 w-96 rounded-full bg-[#9b2c9b]/45 blur-[110px]" />
-        <div className="absolute top-1/4 -right-20 h-96 w-96 rounded-full bg-[#3b2896]/55 blur-[120px]" />
-        <div className="absolute bottom-16 left-1/4 h-96 w-96 rounded-full bg-[#c92d70]/35 blur-[115px]" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#1a0f33]/55 via-[#140c29]/45 to-[#0d071c]/80" />
-      </div>
-
-      <div className="relative z-10 max-w-md mx-auto min-h-screen">
-        {overlay !== 'none' ? (
-          <div className="px-4 pt-4 space-y-4">
-            <div className="flex items-center justify-between">
-              <button
-                type="button"
-                onClick={() => setOverlay(overlay === 'wallet' ? 'studio' : 'none')}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold ${GLASS_PILL}`}
-              >
-                ← Back
-              </button>
-
-              <h1 className="text-base font-extrabold tracking-tight capitalize">
-                {overlay === 'ai'
-                  ? 'Discovery AI'
-                  : overlay === 'studio'
-                  ? 'Creator Studio'
-                  : overlay}
-              </h1>
-
-              <button
-                type="button"
-                onClick={() => setAuthOpen(true)}
-                className={`px-3 py-1 rounded-full text-[11px] font-bold ${GLASS_PILL}`}
-              >
-                {userId ? 'Account' : 'Sign In'}
-              </button>
-            </div>
-
-            {overlay === 'ai' && (
-              <div className="space-y-3">
-                <div className={`rounded-[28px] p-4 space-y-3 min-h-[280px] max-h-[60vh] overflow-y-auto ${GLASS_CARD}`}>
-                  {aiMessages.length === 0 ? (
-                    <p className="text-xs text-white/75 text-center py-12">
-                      Ask Discovery AI anything—your prompt is sent live to the AI model.
-                    </p>
-                  ) : (
-                    aiMessages.map((m) => (
-                      <div
-                        key={m.id}
-                        className={`flex flex-col max-w-[85%] ${
-                          m.role === 'user' ? 'ml-auto items-end' : 'mr-auto items-start'
-                        }`}
-                      >
-                        <div
-                          className={`px-3.5 py-2.5 rounded-2xl text-xs whitespace-pre-line leading-relaxed ${
-                            m.role === 'user'
-                              ? NEON_PINK_BTN
-                              : 'bg-white/[0.14] border border-white/20 text-white'
-                          }`}
-                        >
-                          {m.text}
-                        </div>
-                      </div>
-                    ))
-                  )}
-                  {aiBusy && (
-                    <p className="text-xs text-pink-200 animate-pulse">Discovery AI is thinking...</p>
-                  )}
-                </div>
-
-                {aiError && <p className="text-xs font-bold text-pink-300 px-1">{aiError}</p>}
-
-                <form
-                  onSubmit={handleAskLiveAi}
-                  className={`flex items-center gap-2 p-2 rounded-full ${GLASS_CARD}`}
-                >
-                  <input
-                    type="text"
-                    value={aiInput}
-                    onChange={(e) => setAiInput(e.target.value)}
-                    placeholder="Ask Discovery AI..."
-                    className="flex-1 bg-transparent px-3 py-1.5 text-xs text-white placeholder:text-white/55 focus:outline-none"
-                  />
-                  <button
-                    type="submit"
-                    disabled={aiBusy}
-                    className={`h-9 w-9 rounded-full flex items-center justify-center font-bold disabled:opacity-50 ${NEON_PINK_BTN}`}
-                  >
-                    ➤
-                  </button>
-                </form>
-              </div>
-            )}
-
-            {overlay === 'studio' && (
-              <div className="space-y-4">
-                <div className={`rounded-[28px] p-4 space-y-3 ${GLASS_CARD}`}>
-                  <div>
-                    <p className="font-extrabold text-base">
-                      {accountName || userEmail || 'Sign in to view studio'}
-                    </p>
-                    <p className="text-xs text-white/70">{accountHandle || '@guest'}</p>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                    <div className="p-2.5 rounded-2xl bg-white/[0.08] border border-white/15">
-                      <p className="font-extrabold">{totalLiveLikes}</p>
-                      <p className="text-[10px] text-white/65">Likes</p>
-                    </div>
-                    <div className="p-2.5 rounded-2xl bg-white/[0.08] border border-white/15">
-                      <p className="font-extrabold">{followersCount}</p>
-                      <p className="text-[10px] text-white/65">Followers</p>
-                    </div>
-                    <div className="p-2.5 rounded-2xl bg-white/[0.08] border border-white/15">
-                      <p className="font-extrabold">{myProfilePosts.length}</p>
-                      <p className="text-[10px] text-white/65">Posts</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className={`rounded-[28px] p-4 flex items-center justify-between ${NEON_PINK_BTN}`}>
-                  <div>
-                    <p className="text-xs font-semibold text-white/90">Settled Balance</p>
-                    <p className="text-2xl font-extrabold">₦0.00</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setOverlay('wallet')}
-                    className="px-4 py-2 rounded-full bg-white text-[#C92D70] text-xs font-extrabold shadow"
-                  >
-                    Wallet →
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {overlay === 'wallet' && (
-              <div className={`rounded-[28px] p-4 space-y-2 ${NEON_PINK_BTN}`}>
-                <p className="text-xs font-semibold text-white/90">Wallet Balance</p>
-                <p className="text-2xl font-extrabold">₦0.00</p>
-                <p className="text-[11px] text-white/85">No payouts recorded yet.</p>
-              </div>
-            )}
-
-            {overlay === 'settings' && (
-              <div className="space-y-3">
-                <div className={`rounded-[28px] p-4 space-y-2 ${GLASS_CARD}`}>
-                  {(
-                    [
-                      { key: 'Account', sub: accountHandle || 'Not signed in' },
-                      { key: 'Privacy & Security', sub: privateAccount ? 'Private' : 'Public' },
-                      { key: 'Notifications', sub: pushAlerts ? 'Enabled' : 'Muted' },
-                    ] as { key: SettingKey; sub: string }[]
-                  ).map((item) => {
-                    const isSelected = activeSetting === item.key;
-                    return (
-                      <button
-                        key={item.key}
-                        type="button"
-                        onClick={() => setActiveSetting(isSelected ? null : item.key)}
-                        className={`w-full flex items-center justify-between px-3 py-2.5 rounded-2xl text-left transition ${
-                          isSelected ? 'bg-white/[0.16] border border-white/30' : 'hover:bg-white/[0.08]'
-                        }`}
-                      >
-                        <div>
-                          <p className="text-xs font-bold">{item.key}</p>
-                          <p className="text-[11px] text-white/65">{item.sub}</p>
-                        </div>
-                        <span className="text-xs text-pink-200 font-bold">
-                          {isSelected ? '▼' : '>'}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {activeSetting === 'Account' && (
-                  <div className={`rounded-[24px] p-4 space-y-2.5 ${GLASS_CARD}`}>
-                    <p className="text-xs font-extrabold text-pink-200">Account Details</p>
-                    <input
-                      type="text"
-                      value={accountName}
-                      onChange={(e) => setAccountName(e.target.value)}
-                      placeholder="Display name"
-                      className="w-full rounded-xl bg-white/[0.1] border border-white/25 px-3 py-2 text-xs text-white focus:outline-none"
-                    />
-                    <input
-                      type="text"
-                      value={accountHandle}
-                      onChange={(e) => setAccountHandle(e.target.value)}
-                      placeholder="@handle"
-                      className="w-full rounded-xl bg-white/[0.1] border border-white/25 px-3 py-2 text-xs text-white focus:outline-none"
-                    />
-                    <input
-                      type="text"
-                      value={accountBio}
-                      onChange={(e) => setAccountBio(e.target.value)}
-                      placeholder="Bio"
-                      className="w-full rounded-xl bg-white/[0.1] border border-white/25 px-3 py-2 text-xs text-white focus:outline-none"
-                    />
-                    <div className="flex items-center justify-between pt-1">
-                      <button
-                        type="button"
-                        onClick={handleSaveAccount}
-                        className={`px-4 py-2 rounded-xl text-xs font-bold ${NEON_PINK_BTN}`}
-                      >
-                        Save Profile
-                      </button>
-                      {userId ? (
-                        <button
-                          type="button"
-                          onClick={handleSignOut}
-                          className={`px-3 py-2 rounded-xl text-xs font-bold ${GLASS_PILL}`}
-                        >
-                          Sign Out
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setAuthOpen(true)}
-                          className={`px-3 py-2 rounded-xl text-xs font-bold ${GLASS_PILL}`}
-                        >
-                          Sign In
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {activeSetting === 'Privacy & Security' && (
-                  <div className={`rounded-[24px] p-4 flex items-center justify-between ${GLASS_CARD}`}>
-                    <span className="text-xs font-bold">Private Profile</span>
-                    <button
-                      type="button"
-                      onClick={() => setPrivateAccount((v) => !v)}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold ${
-                        privateAccount ? NEON_PINK_BTN : GLASS_PILL
-                      }`}
-                    >
-                      {privateAccount ? 'On' : 'Off'}
-                    </button>
-                  </div>
-                )}
-
-                {activeSetting === 'Notifications' && (
-                  <div className={`rounded-[24px] p-4 flex items-center justify-between ${GLASS_CARD}`}>
-                    <span className="text-xs font-bold">Notifications</span>
-                    <button
-                      type="button"
-                      onClick={() => setPushAlerts((v) => !v)}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold ${
-                        pushAlerts ? NEON_PINK_BTN : GLASS_PILL
-                      }`}
-                    >
-                      {pushAlerts ? 'On' : 'Off'}
-                    </button>
-                  </div>
-                )}
-
-                {settingsMsg && <p className="text-xs font-bold text-pink-200 px-1">{settingsMsg}</p>}
-              </div>
-            )}
-          </div>
-        ) : (
-          <>
-            {navTab === 'home' && (
-              <div className="px-4 pt-4 space-y-4">
-                <div className="flex items-center justify-between gap-2">
-                  <DiscoveryMark />
-
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => setOverlay('ai')}
-                      className={`px-2.5 py-1.5 rounded-full text-xs font-bold ${GLASS_PILL}`}
-                    >
-                      ✨ AI
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setOverlay('studio')}
-                      className={`px-2.5 py-1.5 rounded-full text-xs font-bold ${GLASS_PILL}`}
-                    >
-                      Studio
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => (userId ? setNavTab('profile') : setAuthOpen(true))}
-                      className={`px-2.5 py-1.5 rounded-full text-xs font-bold ${GLASS_PILL}`}
-                    >
-                      {userId ? 'Profile' : 'Sign In'}
-                    </button>
-                  </div>
-                </div>
-
-                <div className={`flex items-center gap-2 px-4 py-2.5 rounded-full ${GLASS_CARD}`}>
-                  <span className="text-sm">🔍</span>
-                  <input
-                    type="text"
-                    value={searchText}
-                    onChange={(e) => setSearchText(e.target.value)}
-                    placeholder="Search Discovery posts or @handles..."
-                    className="w-full bg-transparent text-xs text-white focus:outline-none placeholder:text-white/60"
-                  />
-                  {(searchText || searchOpen) && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSearchText('');
-                        setSearchOpen(false);
-                      }}
-                      className="text-xs font-bold text-white/75"
-                    >
-                      ✕
-                    </button>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-                  {(['For You', 'Following', 'Explore'] as FeedSubTab[]).map((tab) => (
-                    <button
-                      key={tab}
-                      type="button"
-                      onClick={() => {
-                        setFeedSubTab(tab);
-                        if (tab === 'Explore') setNavTab('discover');
-                      }}
-                      className={`px-4 py-1.5 rounded-full text-xs font-bold shrink-0 transition ${
-                        feedSubTab === tab ? NEON_PINK_BTN : GLASS_PILL
-                      }`}
-                    >
-                      {tab}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="flex items-center gap-3 overflow-x-auto no-scrollbar py-0.5">
-                  <button
-                    type="button"
-                    onClick={() => (userId ? setStoryOpen(true) : setAuthOpen(true))}
-                    className="flex flex-col items-center gap-1 shrink-0"
-                  >
-                    <div className="h-14 w-14 rounded-full bg-white/[0.1] border border-dashed border-white/50 flex items-center justify-center text-2xl text-[#FF4D94] font-light">
-                      +
-                    </div>
-                    <span className="text-[11px] font-semibold text-white/90">Add Story</span>
-                  </button>
-
-                  {stories.map((st) => (
-                    <div key={st.id} className="flex flex-col items-center gap-1 shrink-0 max-w-[68px]">
-                      <div className="p-[2.5px] rounded-full bg-gradient-to-tr from-[#FF1E7A] via-[#ED5B91] to-[#C92D70]">
-                        {st.media_url ? (
-                          <img
-                            src={st.media_url}
-                            alt={st.caption}
-                            className="h-[52px] w-[52px] rounded-full object-cover border-2 border-[#160d2b]"
-                          />
-                        ) : (
-                          <div className="h-[52px] w-[52px] rounded-full bg-[#1a1030] flex items-center justify-center text-xs font-bold">
-                            ★
-                          </div>
-                        )}
-                      </div>
-                      <span className="text-[11px] font-semibold text-white/90 truncate w-full text-center">
-                        {st.caption}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="space-y-4">
-                  {loadingPosts ? (
-                    <div className={`rounded-[30px] p-5 text-center text-xs text-white/75 ${GLASS_CARD}`}>
-                      Loading posts...
-                    </div>
-                  ) : dbError ? (
-                    <div className={`rounded-[30px] p-5 text-center text-xs text-pink-200 ${GLASS_CARD}`}>
-                      {dbError}
-                    </div>
-                  ) : filteredPosts.length === 0 ? (
-                    <div className={`rounded-[30px] p-6 text-center space-y-2 ${GLASS_CARD}`}>
-                      <p className="text-sm font-bold">
-                        {searchText.trim() ? 'No matching posts found' : 'No posts yet'}
-                      </p>
-                      {!searchText.trim() && (
-                        <button
-                          type="button"
-                          onClick={() => (userId ? setCreateOpen(true) : setAuthOpen(true))}
-                          className={`px-4 py-2 rounded-full text-xs font-bold ${NEON_PINK_BTN}`}
-                        >
-                          {userId ? 'Create First Post' : 'Sign In to Post'}
-                        </button>
-                      )}
-                    </div>
-                  ) : (
-                    filteredPosts.map((post) => {
-                      const liked = !!likedIds[String(post.id)];
-                      const saved = !!savedIds[String(post.id)];
-                      const canFollow = !!post.author_id && post.author_id !== userId;
-                      const isFollowing = !!(post.author_id && followingAuthorIds[post.author_id]);
-
-                      return (
-                        <article
-                          key={post.id}
-                          className={`rounded-[30px] p-4 space-y-3 ${GLASS_CARD}`}
-                        >
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <p className="font-bold text-sm">{post.author}</p>
-                              <p className="text-[11px] text-white/65">{post.handle}</p>
-                            </div>
-                            {canFollow ? (
-                              <button
-                                type="button"
-                                onClick={() => toggleFollowAuthor(post.author_id)}
-                                className={`px-3 py-1 rounded-full text-[11px] font-bold ${
-                                  isFollowing ? GLASS_PILL : NEON_PINK_BTN
-                                }`}
-                              >
-                                {isFollowing ? 'Following' : 'Follow'}
-                              </button>
-                            ) : (
-                              <span className="text-[11px] text-white/60 uppercase">{post.type}</span>
-                            )}
-                          </div>
-
-                          <p className="text-sm whitespace-pre-line leading-snug text-white/95">
-                            {post.content}
-                          </p>
-
-                          {post.media_url && (
-                            <div className="relative rounded-2xl overflow-hidden aspect-[4/4.2] border border-white/20">
-                              <img
-                                src={post.media_url}
-                                alt={post.content}
-                                className="h-full w-full object-cover"
-                              />
-                            </div>
-                          )}
-
-                          <div className="flex items-center justify-between pt-0.5 px-1 text-xs font-bold text-white/90">
-                            <div className="flex items-center gap-4">
-                              <button
-                                type="button"
-                                onClick={() => toggleLike(post)}
-                                className={liked ? 'text-[#FF4D94]' : 'text-white/90'}
-                              >
-                                {liked ? '♥' : '♡'} {post.likes}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => openCommentsModal(post)}
-                                className="text-white/90"
-                              >
-                                💬 {post.commentsCount}
-                              </button>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => toggleSave(post)}
-                              className={saved ? 'text-[#FF4D94]' : 'text-white/90'}
-                            >
-                              {saved ? 'Saved' : 'Save'}
-                            </button>
-                          </div>
-                        </article>
-                      );
-                    })
-                  )}
-                </div>
-              </div>
-            )}
-
-            {navTab === 'discover' && (
-              <div className="px-4 pt-4 space-y-4">
-                <div className="flex items-center justify-between">
-                  <DiscoveryMark />
-                  <button
-                    type="button"
-                    onClick={() => setOverlay('ai')}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold ${NEON_PINK_BTN}`}
-                  >
-                    ✨ Discovery AI
-                  </button>
-                </div>
-
-                <div className={`flex items-center gap-2 px-4 py-2.5 rounded-full ${GLASS_CARD}`}>
-                  <span>🔍</span>
-                  <input
-                    type="text"
-                    value={searchText}
-                    onChange={(e) => setSearchText(e.target.value)}
-                    placeholder="Search live posts and creators..."
-                    className="w-full bg-transparent text-sm text-white focus:outline-none placeholder:text-white/60"
-                  />
-                  {searchText && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchText('')}
-                      className="text-xs font-bold text-white/75"
-                    >
-                      ✕
-                    </button>
-                  )}
-                </div>
-
-                {discoverResults.length === 0 ? (
-                  <p className="text-xs text-white/65 text-center py-8">
-                    No matching posts in database.
-                  </p>
-                ) : (
-                  <div className="space-y-2.5">
-                    {discoverResults.map((p) => (
-                      <div key={p.id} className={`p-3.5 rounded-2xl text-xs ${GLASS_CARD}`}>
-                        <p className="font-bold text-pink-200 mb-1">
-                          {p.author} ({p.handle})
-                        </p>
-                        <p>{p.content}</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {navTab === 'inbox' && (
-              <div className="px-4 pt-4 space-y-4">
-                <h1 className="text-xl font-extrabold">Inbox</h1>
-
-                <form
-                  onSubmit={handleSendMessage}
-                  className={`rounded-[28px] p-4 space-y-2.5 ${GLASS_CARD}`}
-                >
-                  <input
-                    type="text"
-                    required
-                    value={recipientHandle}
-                    onChange={(e) => setRecipientHandle(e.target.value)}
-                    placeholder="Recipient @handle"
-                    className="w-full rounded-xl bg-white/[0.1] border border-white/25 px-3 py-2 text-xs text-white placeholder:text-white/55 focus:outline-none"
-                  />
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      required
-                      value={messageDraft}
-                      onChange={(e) => setMessageDraft(e.target.value)}
-                      placeholder={userId ? 'Write a message...' : 'Sign in to send messages...'}
-                      className="flex-1 rounded-xl bg-white/[0.1] border border-white/25 px-3 py-2 text-xs text-white placeholder:text-white/55 focus:outline-none"
-                    />
-                    <button
-                      type="submit"
-                      disabled={messageBusy}
-                      className={`px-4 py-2 rounded-xl text-xs font-bold ${NEON_PINK_BTN}`}
-                    >
-                      Send
-                    </button>
-                  </div>
-                  {messageStatus && <p className="text-xs text-pink-200">{messageStatus}</p>}
-                </form>
-
-                {messages.length === 0 ? (
-                  <p className="text-xs text-white/65 text-center py-8">No messages yet.</p>
-                ) : (
-                  <div className="space-y-2.5">
-                    {messages.map((m) => (
-                      <div key={m.id} className={`p-3.5 rounded-2xl text-xs ${GLASS_CARD}`}>
-                        <p className="font-bold text-pink-200">To {m.recipient_handle}</p>
-                        <p className="mt-1">{m.body}</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {navTab === 'profile' && (
-              <div className="px-4 pt-4 space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h1 className="text-lg font-extrabold">
-                      {accountName || userEmail || 'Guest'}
-                    </h1>
-                    <p className="text-xs text-white/70">{accountHandle || '@guest'}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setOverlay('settings')}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold ${GLASS_PILL}`}
-                  >
-                    Settings
-                  </button>
-                </div>
-
-                {accountBio && <p className="text-xs text-white/85">{accountBio}</p>}
-
-                <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                  <div className={`p-2.5 rounded-2xl ${GLASS_CARD}`}>
-                    <p className="font-extrabold">{followingCount}</p>
-                    <p className="text-white/70">Following</p>
-                  </div>
-                  <div className={`p-2.5 rounded-2xl ${GLASS_CARD}`}>
-                    <p className="font-extrabold">{followersCount}</p>
-                    <p className="text-white/70">Followers</p>
-                  </div>
-                  <div className={`p-2.5 rounded-2xl ${GLASS_CARD}`}>
-                    <p className="font-extrabold">{myProfilePosts.length}</p>
-                    <p className="text-white/70">{profileTab}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setOverlay('studio')}
-                    className={`flex-1 py-2 rounded-full text-xs font-bold ${NEON_PINK_BTN}`}
-                  >
-                    Creator Studio
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => (userId ? setCreateOpen(true) : setAuthOpen(true))}
-                    className={`flex-1 py-2 rounded-full text-xs font-bold ${GLASS_PILL}`}
-                  >
-                    {userId ? 'New Post' : 'Sign In'}
-                  </button>
-                </div>
-
-                <div className="flex gap-4 border-b border-white/15 text-xs font-bold">
-                  {(['Posts', 'Saved'] as ProfileTab[]).map((t) => (
-                    <button
-                      key={t}
-                      type="button"
-                      onClick={() => setProfileTab(t)}
-                      className={`pb-2 ${
-                        profileTab === t
-                          ? 'text-[#FF4D94] border-b-2 border-[#ED5B91]'
-                          : 'text-white/65'
-                      }`}
-                    >
-                      {t}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="space-y-2.5">
-                  {myProfilePosts.length === 0 ? (
-                    <p className="text-xs text-white/65 py-6 text-center">
-                      No {profileTab.toLowerCase()} items yet.
-                    </p>
-                  ) : (
-                    myProfilePosts.map((p) => (
-                      <div key={p.id} className={`p-3.5 rounded-2xl text-xs ${GLASS_CARD}`}>
-                        {p.content}
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-            )}
-          </>
-        )}
-
-        <nav className="fixed bottom-3 inset-x-0 z-40 px-3">
-          <div
-            className={`max-w-md mx-auto rounded-[32px] px-4 py-2 flex items-center justify-between ${GLASS_CARD}`}
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top_right,rgba(237,91,145,0.12),transparent_42%),radial-gradient(circle_at_top_left,rgba(7,29,73,0.08),transparent_45%),#FFFFFF] text-[#071D49] pb-24 md:pb-8">
+      {/* FROSTED GLASS TOP NAVIGATION BAR */}
+      <header className="sticky top-0 z-30 bg-white/75 backdrop-blur-xl border-b border-[#071D49]/10 shadow-[0_4px_20px_rgba(7,29,73,0.04)]">
+        <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setScreen('home');
+              setSelectedCommunityId(null);
+            }}
+            className="text-left focus:outline-none"
           >
-            <button
-              type="button"
-              onClick={() => {
-                setOverlay('none');
-                setNavTab('home');
-              }}
-              className={`flex flex-col items-center gap-0.5 text-[11px] font-bold ${
-                overlay === 'none' && navTab === 'home' ? 'text-[#FF4D94]' : 'text-white/80'
-              }`}
-            >
-              <span className="text-base">🏠</span>
-              <span>Home</span>
-            </button>
+            <DiscoveryLogo />
+          </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                setOverlay('none');
-                setNavTab('discover');
-              }}
-              className={`flex flex-col items-center gap-0.5 text-[11px] font-bold ${
-                overlay === 'none' && navTab === 'discover' ? 'text-[#FF4D94]' : 'text-white/80'
-              }`}
-            >
-              <span className="text-base">🧭</span>
-              <span>Discover</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => (userId ? setCreateOpen(true) : setAuthOpen(true))}
-              className={`-mt-4 h-14 w-14 rounded-full text-2xl font-light flex items-center justify-center active:scale-95 transition ${NEON_PINK_BTN}`}
-              aria-label="Create Post"
-            >
-              +
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setOverlay('none');
-                setNavTab('inbox');
-              }}
-              className={`flex flex-col items-center gap-0.5 text-[11px] font-bold ${
-                overlay === 'none' && navTab === 'inbox' ? 'text-[#FF4D94]' : 'text-white/80'
-              }`}
-            >
-              <span className="text-base">💬</span>
-              <span>Inbox</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setOverlay('none');
-                setNavTab('profile');
-              }}
-              className={`flex flex-col items-center gap-0.5 text-[11px] font-bold ${
-                overlay === 'none' && navTab === 'profile' ? 'text-[#FF4D94]' : 'text-white/80'
-              }`}
-            >
-              <span className="text-base">👤</span>
-              <span>Profile</span>
-            </button>
+          {/* Desktop Search Bar */}
+          <div className="hidden md:flex flex-1 max-w-md mx-4">
+            <div className="relative w-full">
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search Discovery posts, people, or communities..."
+                className="w-full rounded-full bg-white/75 backdrop-blur-md border border-[#071D49]/15 pl-10 pr-4 py-2 text-sm text-[#071D49] placeholder:text-[#071D49]/45 focus:outline-none focus:border-[#ED5B91] focus:bg-white/95"
+              />
+              <span className="absolute left-3.5 top-2.5 text-[#071D49]/50 text-sm">🔍</span>
+            </div>
           </div>
-        </nav>
 
-        {createOpen && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-end justify-center p-4">
-            <form
-              onSubmit={handlePublishPost}
-              className="w-full max-w-md rounded-[32px] bg-[#1a1030]/95 backdrop-blur-2xl border border-white/25 p-5 space-y-3.5 shadow-2xl"
+          {/* Right Action Icons */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setScreen('ai')}
+              className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition ${
+                screen === 'ai' ? PINK_GLOW_BTN : GLASS_PILL
+              }`}
             >
-              <div className="flex items-center justify-between">
-                <h2 className="font-extrabold text-base">Create Post</h2>
-                <button
-                  type="button"
-                  onClick={() => setCreateOpen(false)}
-                  className="text-sm font-bold text-white/75"
-                >
-                  ✕
-                </button>
-              </div>
+              <span>✨</span>
+              <span>AI</span>
+            </button>
 
-              <div className="grid grid-cols-3 gap-2">
-                {(['photo', 'video', 'text'] as PostType[]).map((t) => (
+            <button
+              type="button"
+              onClick={() => setScreen('studio')}
+              className={`hidden sm:inline-flex px-3 py-1.5 rounded-full text-xs font-bold transition ${
+                screen === 'studio' ? NAVY_GLOW_BTN : GLASS_PILL
+              }`}
+            >
+              Studio
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setScreen('notifications')}
+              aria-label="Notifications"
+              className={`relative h-9 w-9 rounded-full flex items-center justify-center text-sm ${GLASS_PILL}`}
+            >
+              🔔
+              {unreadInboxCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#ED5B91] text-white text-[10px] font-bold flex items-center justify-center shadow-[0_0_10px_rgba(237,91,145,0.75)]">
+                  {unreadInboxCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setScreen('inbox')}
+              aria-label="Messages"
+              className={`h-9 w-9 rounded-full flex items-center justify-center text-sm ${GLASS_PILL}`}
+            >
+              ✉️
+            </button>
+
+            {userId ? (
+              <button
+                type="button"
+                onClick={() => setScreen('profile')}
+                className="h-9 w-9 rounded-full bg-[#071D49] text-white text-xs font-bold flex items-center justify-center border-2 border-[#ED5B91] shadow-[0_0_12px_rgba(237,91,145,0.4)]"
+                title={currentUserProfile?.full_name || 'Your Profile'}
+              >
+                {getInitials(currentUserProfile?.full_name, currentUserProfile?.handle)}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode('signin');
+                  setShowAuthModal(true);
+                }}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold ${NAVY_GLOW_BTN}`}
+              >
+                Sign In
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Mobile Search Bar */}
+        {screen === 'home' && (
+          <div className="md:hidden px-4 pb-3">
+            <div className="relative">
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search Discovery..."
+                className="w-full rounded-full bg-white/80 backdrop-blur-md border border-[#071D49]/15 pl-9 pr-4 py-2 text-sm text-[#071D49] placeholder:text-[#071D49]/45 focus:outline-none focus:border-[#ED5B91] focus:bg-white"
+              />
+              <span className="absolute left-3 top-2.5 text-[#071D49]/50 text-xs">🔍</span>
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* MAIN WORKSPACE */}
+      <div className="max-w-5xl mx-auto px-4 pt-4 grid grid-cols-1 md:grid-cols-12 gap-6">
+        {/* Desktop Left Glass Sidebar */}
+        <aside className="hidden md:flex md:col-span-3 flex-col gap-1.5 sticky top-20 self-start">
+          {(
+            [
+              { id: 'home', label: 'Home', icon: '🏠' },
+              { id: 'discover', label: 'Discover', icon: '🧭' },
+              { id: 'ai', label: 'Discovery AI', icon: '🤖' },
+              { id: 'studio', label: 'Creator Studio', icon: '📊' },
+              { id: 'editor', label: 'Video Editor', icon: '🎬' },
+              { id: 'monetisation', label: 'Monetisation', icon: '💎' },
+              { id: 'wallet', label: 'Creator Wallet', icon: '👛' },
+              { id: 'settings', label: 'Settings', icon: '⚙️' },
+            ] as { id: Screen; label: string; icon: string }[]
+          ).map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setScreen(item.id)}
+              className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-semibold transition ${
+                screen === item.id
+                  ? NAVY_GLOW_BTN
+                  : 'bg-white/55 hover:bg-white/85 backdrop-blur-md border border-[#071D49]/10 text-[#071D49]'
+              }`}
+            >
+              <span>{item.icon}</span>
+              <span>{item.label}</span>
+            </button>
+          ))}
+
+          <button
+            type="button"
+            onClick={() => {
+              if (!userId) setShowAuthModal(true);
+              else setShowComposer(true);
+            }}
+            className={`mt-3 w-full py-3 rounded-full text-sm font-bold transition ${PINK_GLOW_BTN}`}
+          >
+            + Create Post
+          </button>
+        </aside>
+
+        {/* CENTER CONTENT COLUMN */}
+        <main className="md:col-span-9 space-y-5">
+          {/* SCREEN 1: HOME */}
+          {screen === 'home' && (
+            <>
+              {/* Feed Tabs: For You | Following | Communities | Explore */}
+              <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                {(['For You', 'Following', 'Communities', 'Explore'] as HomeTab[]).map((tab) => (
                   <button
-                    key={t}
+                    key={tab}
                     type="button"
-                    onClick={() => setNewType(t)}
-                    className={`py-2 rounded-xl text-xs font-bold capitalize ${
-                      newType === t ? NEON_PINK_BTN : GLASS_PILL
+                    onClick={() => {
+                      setHomeTab(tab);
+                      if (tab !== 'Communities') setSelectedCommunityId(null);
+                    }}
+                    className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition ${
+                      homeTab === tab ? PINK_GLOW_BTN : GLASS_PILL
                     }`}
                   >
-                    {t}
+                    {tab}
                   </button>
                 ))}
               </div>
 
-              <textarea
-                rows={3}
-                required
-                value={newContent}
-                onChange={(e) => setNewContent(e.target.value)}
-                placeholder="Write a post..."
-                className="w-full rounded-2xl bg-white/[0.1] border border-white/25 p-3 text-sm text-white placeholder:text-white/55 focus:outline-none focus:border-[#ED5B91]"
-              />
+              {/* Glass Stories Row (Real user stories only, no fake users) */}
+              <section className={`${GLASS_CARD} rounded-2xl p-3.5`}>
+                <div className="flex items-center gap-3 overflow-x-auto">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!userId) setShowAuthModal(true);
+                      else setShowComposer(true);
+                    }}
+                    className="flex flex-col items-center gap-1.5 flex-shrink-0"
+                  >
+                    <div className="h-14 w-14 rounded-full border-2 border-dashed border-[#ED5B91] bg-white/75 backdrop-blur-md flex items-center justify-center text-[#ED5B91] text-xl font-bold shadow-[0_0_14px_rgba(237,91,145,0.22)]">
+                      +
+                    </div>
+                    <span className="text-[11px] font-semibold text-[#071D49]">Create</span>
+                  </button>
 
-              {newType !== 'text' && (
-                <input
-                  type="url"
-                  value={newMediaUrl}
-                  onChange={(e) => setNewMediaUrl(e.target.value)}
-                  placeholder="Media URL (optional)"
-                  className="w-full rounded-2xl bg-white/[0.1] border border-white/25 px-3.5 py-2.5 text-sm text-white placeholder:text-white/55 focus:outline-none focus:border-[#ED5B91]"
-                />
+                  {stories.length === 0 ? (
+                    <div className="text-xs text-[#071D49]/65 pl-2">
+                      No active stories yet. Real user stories will appear here when posted.
+                    </div>
+                  ) : (
+                    stories.map((story) => {
+                      const author = profileMap[story.author_id];
+                      return (
+                        <div
+                          key={story.id}
+                          className="flex flex-col items-center gap-1.5 flex-shrink-0 max-w-[72px]"
+                        >
+                          <div className="h-14 w-14 rounded-full p-[2px] bg-gradient-to-tr from-[#ED5B91] to-[#071D49] shadow-[0_4px_14px_rgba(237,91,145,0.28)]">
+                            <div className="h-full w-full rounded-full bg-white/90 flex items-center justify-center text-xs font-bold text-[#071D49]">
+                              {getInitials(author?.full_name, author?.handle)}
+                            </div>
+                          </div>
+                          <span className="text-[11px] font-medium text-[#071D49] truncate w-full text-center">
+                            {author?.full_name || author?.handle || 'Member'}
+                          </span>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </section>
+
+              {/* Communities Bar when Communities Tab is active */}
+              {homeTab === 'Communities' && (
+                <section className={`${GLASS_CARD} rounded-2xl p-4 space-y-3`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <h2 className="text-sm font-extrabold text-[#071D49]">
+                        Discovery Communities
+                      </h2>
+                      <p className="text-xs text-[#071D49]/65">
+                        Join real topic spaces or launch your own community.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!userId) setShowAuthModal(true);
+                        else setShowCommunityModal(true);
+                      }}
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold ${PINK_GLOW_BTN}`}
+                    >
+                      + New Community
+                    </button>
+                  </div>
+
+                  {communities.length === 0 ? (
+                    <p className="text-xs text-[#071D49]/65 py-2">
+                      No communities created yet. Be the first to create a real community on Discovery.
+                    </p>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {communities.map((comm) => {
+                        const isJoined = joinedCommunityIds.has(comm.id);
+                        const memberCount = communityMembers.filter(
+                          (m) => m.community_id === comm.id
+                        ).length;
+                        const isSelected = selectedCommunityId === comm.id;
+
+                        return (
+                          <div
+                            key={comm.id}
+                            className={`rounded-2xl p-3.5 bg-white/80 backdrop-blur-md border transition ${
+                              isSelected
+                                ? 'border-[#ED5B91] ring-2 ring-[#ED5B91]/25'
+                                : 'border-[#071D49]/12'
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setSelectedCommunityId(isSelected ? null : comm.id)
+                                }
+                                className="text-left"
+                              >
+                                <span className="inline-block px-2 py-0.5 rounded-full bg-[#071D49]/8 text-[#071D49] text-[10px] font-bold">
+                                  {comm.category}
+                                </span>
+                                <h3 className="mt-1 text-sm font-bold text-[#071D49]">
+                                  {comm.name}
+                                </h3>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleToggleJoinCommunity(comm.id)}
+                                className={`px-3 py-1 rounded-full text-xs font-bold ${
+                                  isJoined ? GLASS_PILL : NAVY_GLOW_BTN
+                                }`}
+                              >
+                                {isJoined ? 'Joined' : 'Join'}
+                              </button>
+                            </div>
+                            {comm.description && (
+                              <p className="mt-1.5 text-xs text-[#071D49]/75 line-clamp-2">
+                                {comm.description}
+                              </p>
+                            )}
+                            <div className="mt-2 flex items-center justify-between text-[11px] text-[#071D49]/60">
+                              <span>
+                                {memberCount} {memberCount === 1 ? 'member' : 'members'}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setSelectedCommunityId(isSelected ? null : comm.id)
+                                }
+                                className="font-semibold text-[#ED5B91]"
+                              >
+                                {isSelected ? 'Show all posts' : 'Filter feed →'}
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </section>
               )}
 
-              {feedback && <p className="text-xs font-bold text-pink-300">{feedback}</p>}
-
-              <button
-                type="submit"
-                disabled={posting}
-                className={`w-full py-3 rounded-2xl font-bold text-sm disabled:opacity-60 ${NEON_PINK_BTN}`}
-              >
-                {posting ? 'Publishing...' : 'Publish'}
-              </button>
-            </form>
-          </div>
-        )}
-
-        {storyOpen && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-end justify-center p-4">
-            <form
-              onSubmit={handlePublishStory}
-              className="w-full max-w-md rounded-[32px] bg-[#1a1030]/95 backdrop-blur-2xl border border-white/25 p-5 space-y-3.5 shadow-2xl"
-            >
-              <div className="flex items-center justify-between">
-                <h2 className="font-extrabold text-base">Add Story</h2>
+              {/* Glass Composer Bar */}
+              <div className={`${GLASS_CARD} rounded-2xl p-3.5 flex items-center justify-between gap-3`}>
                 <button
                   type="button"
-                  onClick={() => setStoryOpen(false)}
-                  className="text-sm font-bold text-white/75"
+                  onClick={() => {
+                    if (!userId) setShowAuthModal(true);
+                    else setShowComposer(true);
+                  }}
+                  className="flex-1 text-left text-sm text-[#071D49]/60 bg-white/80 hover:bg-white border border-[#071D49]/12 rounded-full px-4 py-2.5 transition"
                 >
-                  ✕
+                  Share an idea, photo link, video, or community update...
                 </button>
-              </div>
-
-              <input
-                type="text"
-                required
-                value={storyCaption}
-                onChange={(e) => setStoryCaption(e.target.value)}
-                placeholder="Story caption"
-                className="w-full rounded-2xl bg-white/[0.1] border border-white/25 px-3.5 py-2.5 text-sm text-white placeholder:text-white/55 focus:outline-none"
-              />
-              <input
-                type="url"
-                value={storyMediaUrl}
-                onChange={(e) => setStoryMediaUrl(e.target.value)}
-                placeholder="Image URL (optional)"
-                className="w-full rounded-2xl bg-white/[0.1] border border-white/25 px-3.5 py-2.5 text-sm text-white placeholder:text-white/55 focus:outline-none"
-              />
-
-              <button
-                type="submit"
-                disabled={storyBusy}
-                className={`w-full py-3 rounded-2xl font-bold text-sm disabled:opacity-60 ${NEON_PINK_BTN}`}
-              >
-                {storyBusy ? 'Saving...' : 'Share Story'}
-              </button>
-            </form>
-          </div>
-        )}
-
-        {activeCommentPost && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-end justify-center p-4">
-            <div className="w-full max-w-md rounded-[32px] bg-[#1a1030]/95 backdrop-blur-2xl border border-white/25 p-5 space-y-3 shadow-2xl">
-              <div className="flex items-center justify-between">
-                <h2 className="font-extrabold text-sm">Comments</h2>
                 <button
                   type="button"
-                  onClick={() => setActiveCommentPost(null)}
-                  className="text-xs font-bold text-white/75"
-                >
-                  Close
-                </button>
-              </div>
-
-              <div className="max-h-48 overflow-y-auto space-y-2">
-                {postComments.length === 0 ? (
-                  <p className="text-xs text-white/60 py-4 text-center">No comments yet.</p>
-                ) : (
-                  postComments.map((c) => (
-                    <div
-                      key={c.id}
-                      className="p-2.5 rounded-xl bg-white/[0.08] border border-white/15 text-xs"
-                    >
-                      {c.body}
-                    </div>
-                  ))
-                )}
-              </div>
-
-              <form onSubmit={handleAddComment} className="flex items-center gap-2">
-                <input
-                  type="text"
-                  value={commentDraft}
-                  onChange={(e) => setCommentDraft(e.target.value)}
-                  placeholder={userId ? 'Add a comment...' : 'Sign in to comment...'}
-                  className="flex-1 rounded-full bg-white/[0.1] border border-white/25 px-3.5 py-2 text-xs text-white placeholder:text-white/55 focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  disabled={commentBusy}
-                  className={`px-4 py-2 rounded-full text-xs font-bold ${NEON_PINK_BTN}`}
+                  onClick={() => {
+                    if (!userId) setShowAuthModal(true);
+                    else setShowComposer(true);
+                  }}
+                  className={`px-4 py-2.5 rounded-full text-xs font-bold ${NAVY_GLOW_BTN}`}
                 >
                   Post
                 </button>
+              </div>
+
+              {dbError && (
+                <div className="rounded-2xl border border-[#ED5B91] bg-white/85 backdrop-blur-md p-4 text-xs text-[#071D49]">
+                  <strong>Database Notice:</strong> {dbError}
+                </div>
+              )}
+
+              {/* Mixed Content Feed */}
+              {loadingData ? (
+                <div className={`${GLASS_CARD} rounded-2xl p-8 text-center text-sm text-[#071D49]/70`}>
+                  Loading real Discovery posts...
+                </div>
+              ) : filteredPosts.length === 0 ? (
+                <div className={`${GLASS_CARD} rounded-2xl p-8 text-center space-y-2`}>
+                  <p className="text-base font-bold text-[#071D49]">No posts yet.</p>
+                  <p className="text-xs text-[#071D49]/65 max-w-md mx-auto">
+                    {homeTab === 'Following'
+                      ? 'Follow creators or members to see their real posts here.'
+                      : homeTab === 'Communities'
+                      ? 'No community posts yet. Create a community and publish the first post.'
+                      : 'Discovery only displays genuine registered posts. Sign in to publish the first post.'}
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {filteredPosts.map((post) => {
+                    const authorUid = post.author_id || post.user_id || '';
+                    const author = profileMap[authorUid];
+                    const postCommunity = post.community_id
+                      ? communityMap[post.community_id]
+                      : null;
+                    const postLikesList = likes.filter((l) => l.post_id === post.id);
+                    const isLiked = Boolean(
+                      userId && postLikesList.some((l) => l.user_id === userId)
+                    );
+                    const postCommentsList = comments.filter((c) => c.post_id === post.id);
+                    const isSaved = Boolean(
+                      userId &&
+                        savedPosts.some((s) => s.post_id === post.id && s.user_id === userId)
+                    );
+                    const isFollowingAuthor = Boolean(userId && followingIds.has(authorUid));
+                    const bodyText = post.body || post.content || '';
+
+                    return (
+                      <article
+                        key={post.id}
+                        className={`${GLASS_CARD} rounded-2xl p-4 space-y-3`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-3">
+                            <div className="h-10 w-10 rounded-full bg-[#071D49] text-white text-xs font-bold flex items-center justify-center border border-[#ED5B91]/50">
+                              {getInitials(author?.full_name, author?.handle)}
+                            </div>
+                            <div>
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="text-sm font-bold text-[#071D49]">
+                                  {author?.full_name || 'Discovery Member'}
+                                </span>
+                                {author?.handle && (
+                                  <span className="text-xs text-[#071D49]/55">
+                                    @{author.handle}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-2 text-[11px] text-[#071D49]/60">
+                                <span>{formatTimeAgo(post.created_at)}</span>
+                                {postCommunity && (
+                                  <span className="px-2 py-0.5 rounded-full bg-[#ED5B91]/15 text-[#ED5B91] font-semibold">
+                                    {postCommunity.name}
+                                  </span>
+                                )}
+                                {post.tag && !postCommunity && (
+                                  <span className="px-2 py-0.5 rounded-full bg-white/80 border border-[#071D49]/10 text-[#071D49] font-medium">
+                                    #{post.tag}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          {authorUid && authorUid !== userId && (
+                            <button
+                              type="button"
+                              onClick={() => handleToggleFollow(authorUid)}
+                              className={`px-3 py-1 rounded-full text-xs font-bold transition ${
+                                isFollowingAuthor ? GLASS_PILL : NAVY_GLOW_BTN
+                              }`}
+                            >
+                              {isFollowingAuthor ? 'Following' : 'Follow'}
+                            </button>
+                          )}
+                        </div>
+
+                        {post.title && (
+                          <h3 className="text-base font-bold text-[#071D49]">{post.title}</h3>
+                        )}
+                        {bodyText && (
+                          <p className="text-sm text-[#071D49]/85 whitespace-pre-line leading-relaxed">
+                            {bodyText}
+                          </p>
+                        )}
+
+                        {post.media_url && (
+                          <div className="rounded-xl overflow-hidden border border-[#071D49]/12 bg-white/60">
+                            {post.type === 'video' ? (
+                              <video
+                                src={post.media_url}
+                                controls
+                                className="w-full max-h-96 object-cover"
+                              />
+                            ) : (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={post.media_url}
+                                alt={post.title || 'Discovery post media'}
+                                className="w-full max-h-96 object-cover"
+                              />
+                            )}
+                          </div>
+                        )}
+
+                        <div className="pt-2 border-t border-[#071D49]/10 flex items-center justify-between text-xs font-semibold text-[#071D49]/75">
+                          <div className="flex items-center gap-5">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleLike(post.id)}
+                              className={`flex items-center gap-1.5 transition ${
+                                isLiked ? 'text-[#ED5B91] font-bold' : 'hover:text-[#071D49]'
+                              }`}
+                            >
+                              <span>{isLiked ? '❤️' : '🤍'}</span>
+                              <span>{postLikesList.length}</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setOpenCommentsPostId(
+                                  openCommentsPostId === post.id ? null : post.id
+                                )
+                              }
+                              className="flex items-center gap-1.5 hover:text-[#071D49]"
+                            >
+                              <span>💬</span>
+                              <span>{postCommentsList.length}</span>
+                            </button>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => handleToggleSave(post.id)}
+                            className={`flex items-center gap-1 ${
+                              isSaved ? 'text-[#ED5B91] font-bold' : 'hover:text-[#071D49]'
+                            }`}
+                          >
+                            <span>{isSaved ? '🔖 Saved' : '📑 Save'}</span>
+                          </button>
+                        </div>
+
+                        {openCommentsPostId === post.id && (
+                          <div className="pt-3 border-t border-[#071D49]/10 space-y-3">
+                            {postCommentsList.length === 0 ? (
+                              <p className="text-xs text-[#071D49]/55">No comments yet.</p>
+                            ) : (
+                              <div className="space-y-2">
+                                {postCommentsList.map((c) => {
+                                  const cAuthor = profileMap[c.author_id];
+                                  return (
+                                    <div
+                                      key={c.id}
+                                      className="rounded-xl bg-white/80 border border-[#071D49]/10 px-3 py-2 text-xs"
+                                    >
+                                      <span className="font-bold text-[#071D49] mr-1.5">
+                                        {cAuthor?.full_name || cAuthor?.handle || 'Member'}:
+                                      </span>
+                                      <span className="text-[#071D49]/80">{c.body}</span>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
+
+                            <div className="flex items-center gap-2">
+                              <input
+                                type="text"
+                                value={commentText}
+                                onChange={(e) => setCommentText(e.target.value)}
+                                placeholder="Write a comment..."
+                                className="flex-1 rounded-full bg-white/85 border border-[#071D49]/15 px-3.5 py-2 text-xs text-[#071D49] focus:outline-none focus:border-[#ED5B91]"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => handleAddComment(post.id)}
+                                className={`px-3.5 py-2 rounded-full text-xs font-bold ${NAVY_GLOW_BTN}`}
+                              >
+                                Send
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </>
+          )}
+
+          {/* SCREEN 2: DISCOVER */}
+          {screen === 'discover' && (
+            <div className="space-y-5">
+              <div className="rounded-2xl bg-gradient-to-r from-[#071D49] via-[#102E6B] to-[#ED5B91] text-white p-5 flex items-center justify-between gap-4 shadow-[0_12px_28px_rgba(7,29,73,0.18)]">
+                <div className="space-y-2">
+                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-wider">
+                    Discovery AI
+                  </span>
+                  <h2 className="text-lg font-extrabold">Ask, Create, Explore</h2>
+                  <p className="text-xs text-white/90 max-w-md">
+                    Brainstorm post ideas, draft scripts, and explore topics with your futuristic Discovery assistant.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setScreen('ai')}
+                    className={`mt-1 px-4 py-2 rounded-full text-xs font-bold ${PINK_GLOW_BTN}`}
+                  >
+                    Chat Now →
+                  </button>
+                </div>
+                <DiscoveryAIRobot size="lg" />
+              </div>
+
+              <section className="space-y-3">
+                <h3 className="text-base font-extrabold text-[#071D49]">Explore Topics</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {[
+                    { name: 'Technology', desc: 'Software, AI & innovation' },
+                    { name: 'Lifestyle', desc: 'Daily routines & culture' },
+                    { name: 'Education', desc: 'Courses, skills & tutorials' },
+                    { name: 'Creativity', desc: 'Design, art & storytelling' },
+                    { name: 'Business', desc: 'Startups, trade & leadership' },
+                    { name: 'Communities', desc: 'Groups & shared interests' },
+                  ].map((topic) => (
+                    <button
+                      key={topic.name}
+                      type="button"
+                      onClick={() => {
+                        if (topic.name === 'Communities') {
+                          setHomeTab('Communities');
+                        } else {
+                          setSearchQuery(topic.name);
+                          setHomeTab('For You');
+                        }
+                        setScreen('home');
+                      }}
+                      className={`${GLASS_CARD} text-left p-4 rounded-2xl hover:border-[#ED5B91] transition`}
+                    >
+                      <p className="text-sm font-bold text-[#071D49]">{topic.name}</p>
+                      <p className="mt-1 text-xs text-[#071D49]/65">{topic.desc}</p>
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              <section className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-base font-extrabold text-[#071D49]">Communities</h3>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!userId) setShowAuthModal(true);
+                      else setShowCommunityModal(true);
+                    }}
+                    className="text-xs font-bold text-[#ED5B91]"
+                  >
+                    + Create Community
+                  </button>
+                </div>
+
+                {communities.length === 0 ? (
+                  <div className={`${GLASS_CARD} rounded-2xl p-5 text-xs text-[#071D49]/65`}>
+                    No communities yet. Create the first real community for your topic or audience.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {communities.map((comm) => {
+                      const isJoined = joinedCommunityIds.has(comm.id);
+                      const count = communityMembers.filter(
+                        (m) => m.community_id === comm.id
+                      ).length;
+                      return (
+                        <div
+                          key={comm.id}
+                          className={`${GLASS_CARD} rounded-2xl p-4 flex items-center justify-between gap-3`}
+                        >
+                          <div>
+                            <p className="text-sm font-bold text-[#071D49]">{comm.name}</p>
+                            <p className="text-xs text-[#071D49]/65">
+                              {comm.category} · {count} {count === 1 ? 'member' : 'members'}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleJoinCommunity(comm.id)}
+                            className={`px-3.5 py-1.5 rounded-full text-xs font-bold ${
+                              isJoined ? GLASS_PILL : NAVY_GLOW_BTN
+                            }`}
+                          >
+                            {isJoined ? 'Joined' : 'Join'}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+
+              <section className="space-y-3">
+                <h3 className="text-base font-extrabold text-[#071D49]">People & Creators</h3>
+                {profiles.length === 0 ? (
+                  <div className={`${GLASS_CARD} rounded-2xl p-5 text-xs text-[#071D49]/65`}>
+                    No registered profiles yet.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {profiles.map((prof) => {
+                      const isFollowing = followingIds.has(prof.id);
+                      return (
+                        <div
+                          key={prof.id}
+                          className={`${GLASS_CARD} rounded-2xl p-4 flex items-center justify-between gap-3`}
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="h-10 w-10 rounded-full bg-[#071D49] text-white text-xs font-bold flex items-center justify-center flex-shrink-0 border border-[#ED5B91]/50">
+                              {getInitials(prof.full_name, prof.handle)}
+                            </div>
+                            <div className="truncate">
+                              <p className="text-sm font-bold text-[#071D49] truncate">
+                                {prof.full_name || 'Discovery Member'}
+                              </p>
+                              <p className="text-xs text-[#071D49]/60 truncate">
+                                {prof.handle ? `@${prof.handle}` : 'Member'}
+                              </p>
+                            </div>
+                          </div>
+                          {prof.id !== userId && (
+                            <button
+                              type="button"
+                              onClick={() => handleToggleFollow(prof.id)}
+                              className={`px-3 py-1.5 rounded-full text-xs font-bold flex-shrink-0 ${
+                                isFollowing ? GLASS_PILL : NAVY_GLOW_BTN
+                              }`}
+                            >
+                              {isFollowing ? 'Following' : 'Follow'}
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            </div>
+          )}
+
+          {/* SCREEN 3: DISCOVERY AI */}
+          {screen === 'ai' && (
+            <div className={`${GLASS_CARD} rounded-2xl p-5 space-y-4`}>
+              <div className="flex items-center gap-3.5 border-b border-[#071D49]/10 pb-4">
+                <DiscoveryAIRobot size="md" />
+                <div>
+                  <h2 className="text-base font-extrabold text-[#071D49]">Discovery AI</h2>
+                  <p className="text-xs text-[#071D49]/65">
+                    Hello{currentUserProfile?.full_name ? ` ${currentUserProfile.full_name}` : ''}! How can I help you create or learn today?
+                  </p>
+                </div>
+              </div>
+
+              {aiMessages.length === 0 && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {[
+                    'Get content ideas for my Discovery profile',
+                    'Write a short video script about technology',
+                    'Help me write a welcoming post for my community',
+                    'Explain how creators build engaged audiences',
+                  ].map((suggestion) => (
+                    <button
+                      key={suggestion}
+                      type="button"
+                      onClick={() => handleAskAI(suggestion)}
+                      className={`${GLASS_PILL} text-left p-3 rounded-xl text-xs font-semibold transition`}
+                    >
+                      ✨ {suggestion}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="space-y-3 max-h-[380px] overflow-y-auto pr-1">
+                {aiMessages.map((msg, idx) => (
+                  <div
+                    key={idx}
+                    className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                  >
+                    <div
+                      className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm whitespace-pre-line ${
+                        msg.role === 'user'
+                          ? NAVY_GLOW_BTN
+                          : 'bg-white/85 backdrop-blur-md border border-[#071D49]/12 text-[#071D49]'
+                      }`}
+                    >
+                      {msg.text}
+                    </div>
+                  </div>
+                ))}
+                {aiLoading && (
+                  <div className="text-xs text-[#071D49]/65 animate-pulse">
+                    Discovery AI is thinking...
+                  </div>
+                )}
+              </div>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleAskAI();
+                }}
+                className="flex items-center gap-2 pt-2 border-t border-[#071D49]/10"
+              >
+                <input
+                  type="text"
+                  value={aiInput}
+                  onChange={(e) => setAiInput(e.target.value)}
+                  placeholder="Ask Discovery AI..."
+                  className="flex-1 rounded-full bg-white/85 backdrop-blur-md border border-[#071D49]/15 px-4 py-2.5 text-sm text-[#071D49] focus:outline-none focus:border-[#ED5B91]"
+                />
+                <button
+                  type="submit"
+                  disabled={aiLoading}
+                  className={`px-5 py-2.5 rounded-full text-xs font-bold disabled:opacity-50 ${PINK_GLOW_BTN}`}
+                >
+                  Send
+                </button>
               </form>
             </div>
-          </div>
-        )}
+          )}
 
-        {authOpen && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4">
-            <form
-              onSubmit={handleAuthSubmit}
-              className="w-full max-w-sm rounded-[32px] bg-[#1a1030]/95 backdrop-blur-2xl border border-white/25 p-5 space-y-3 shadow-2xl"
-            >
-              <div className="flex items-center justify-between">
-                <h2 className="font-extrabold text-base">
-                  {authMode === 'signin' ? 'Sign In' : 'Create Account'}
-                </h2>
+          {/* SCREEN 4: CREATOR STUDIO */}
+          {screen === 'studio' && (
+            <div className={`${GLASS_CARD} rounded-2xl p-5 space-y-4`}>
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-lg font-extrabold text-[#071D49]">Creator Studio</h2>
+                  <p className="text-xs text-[#071D49]/65">
+                    Real-time metrics calculated directly from your recorded Discovery activity.
+                  </p>
+                </div>
                 <button
                   type="button"
-                  onClick={() => setAuthOpen(false)}
-                  className="text-xs font-bold text-white/75"
+                  onClick={() => setScreen('editor')}
+                  className={`px-3.5 py-2 rounded-full text-xs font-bold ${NAVY_GLOW_BTN}`}
                 >
-                  Close
+                  Open Video Editor
                 </button>
               </div>
+
+              {!userId ? (
+                <div className="rounded-xl bg-white/75 border border-[#071D49]/10 p-4 text-xs text-[#071D49]/75 flex items-center justify-between">
+                  <span>Sign in to view your real Creator Studio statistics.</span>
+                  <button
+                    type="button"
+                    onClick={() => setShowAuthModal(true)}
+                    className={`px-3.5 py-1.5 rounded-full font-bold ${NAVY_GLOW_BTN}`}
+                  >
+                    Sign In
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="rounded-xl bg-white/80 border border-[#071D49]/12 p-3.5">
+                    <p className="text-[11px] font-semibold text-[#071D49]/60">Published Posts</p>
+                    <p className="mt-1 text-xl font-extrabold text-[#071D49]">{myPosts.length}</p>
+                  </div>
+                  <div className="rounded-xl bg-white/80 border border-[#071D49]/12 p-3.5">
+                    <p className="text-[11px] font-semibold text-[#071D49]/60">Followers</p>
+                    <p className="mt-1 text-xl font-extrabold text-[#071D49]">
+                      {myFollowersCount}
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-white/80 border border-[#071D49]/12 p-3.5">
+                    <p className="text-[11px] font-semibold text-[#071D49]/60">Likes Received</p>
+                    <p className="mt-1 text-xl font-extrabold text-[#ED5B91]">
+                      {myTotalLikesReceived}
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-white/80 border border-[#071D49]/12 p-3.5">
+                    <p className="text-[11px] font-semibold text-[#071D49]/60">Verified Earnings</p>
+                    <p className="mt-1 text-xl font-extrabold text-[#071D49]">$0.00</p>
+                  </div>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setScreen('editor')}
+                  className={`${GLASS_PILL} p-3 rounded-xl text-xs font-bold`}
+                >
+                  🎬 Video Editor
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setScreen('ai')}
+                  className={`${GLASS_PILL} p-3 rounded-xl text-xs font-bold`}
+                >
+                  🤖 Discovery AI
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setScreen('monetisation')}
+                  className={`${GLASS_PILL} p-3 rounded-xl text-xs font-bold`}
+                >
+                  💎 Monetisation
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setScreen('wallet')}
+                  className={`${GLASS_PILL} p-3 rounded-xl text-xs font-bold`}
+                >
+                  👛 Creator Wallet
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* SCREEN 5: VIDEO EDITOR */}
+          {screen === 'editor' && (
+            <div className={`${GLASS_CARD} rounded-2xl p-5 space-y-4`}>
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-lg font-extrabold text-[#071D49]">Video Editor</h2>
+                  <p className="text-xs text-[#071D49]/65">
+                    Publish hosted video posts to Discovery while full timeline tools are built.
+                  </p>
+                </div>
+                <span className="px-2.5 py-1 rounded-full bg-[#ED5B91]/15 text-[#ED5B91] text-[11px] font-bold">
+                  Phase 6 Suite Planned
+                </span>
+              </div>
+
+              <div className="rounded-xl border border-dashed border-[#071D49]/25 bg-white/65 p-6 text-center space-y-2">
+                <p className="text-sm font-bold text-[#071D49]">
+                  Timeline Trimming, Overlays & Export Pipeline
+                </p>
+                <p className="text-xs text-[#071D49]/65 max-w-md mx-auto">
+                  Multi-track trimming, text overlays, filters, and licensed audio mixing will be enabled once Supabase Storage media buckets are configured in Phase 4–6.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPostType('video');
+                    if (!userId) setShowAuthModal(true);
+                    else setShowComposer(true);
+                  }}
+                  className={`mt-2 px-4 py-2 rounded-full text-xs font-bold ${NAVY_GLOW_BTN}`}
+                >
+                  Publish Video Post via URL
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* SCREEN 6: MONETISATION */}
+          {screen === 'monetisation' && (
+            <div className={`${GLASS_CARD} rounded-2xl p-5 space-y-4`}>
+              <div className="rounded-2xl bg-gradient-to-r from-[#071D49] to-[#ED5B91] text-white p-5">
+                <span className="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-[10px] font-bold uppercase">
+                  Roadmap & Eligibility
+                </span>
+                <h2 className="mt-2 text-lg font-extrabold">Turn Your Creativity Into Income</h2>
+                <p className="mt-1 text-xs text-white/90">
+                  Planned creator revenue programs below are in pre-launch preparation. No payouts or earnings are active until verified payment systems and eligibility rules launch.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {[
+                  {
+                    title: 'Advertising Revenue',
+                    desc: 'Earn from eligible views once creator threshold requirements open.',
+                  },
+                  {
+                    title: 'Virtual Gifts',
+                    desc: 'Receive supporter appreciation during live sessions and posts.',
+                  },
+                  {
+                    title: 'Subscriptions',
+                    desc: 'Offer recurring member-only content and community perks.',
+                  },
+                  {
+                    title: 'Brand Partnerships',
+                    desc: 'Connect transparently with verified businesses and sponsors.',
+                  },
+                  {
+                    title: 'Digital Products',
+                    desc: 'Sell courses, guides, templates, and creative assets.',
+                  },
+                  {
+                    title: 'Live Streaming',
+                    desc: 'Host interactive real-time broadcasts for your audience.',
+                  },
+                ].map((method) => (
+                  <div
+                    key={method.title}
+                    className="rounded-xl border border-[#071D49]/12 p-4 bg-white/75"
+                  >
+                    <div className="flex items-center justify-between">
+                      <p className="text-sm font-bold text-[#071D49]">{method.title}</p>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#071D49]/10 text-[#071D49]">
+                        Planned
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-[#071D49]/70">{method.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* SCREEN 7: CREATOR WALLET */}
+          {screen === 'wallet' && (
+            <div className={`${GLASS_CARD} rounded-2xl p-5 space-y-4`}>
+              <div className="rounded-2xl bg-gradient-to-r from-[#071D49] to-[#133475] text-white p-5">
+                <p className="text-xs text-white/80">Verified Available Balance</p>
+                <p className="mt-1 text-3xl font-extrabold">$0.00</p>
+                <p className="mt-2 text-[11px] text-white/75">
+                  Withdrawals remain disabled until verified payout providers and creator eligibility are active.
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-[#071D49]/12 bg-white/75 p-6 text-center space-y-1">
+                <p className="text-sm font-bold text-[#071D49]">No earnings yet.</p>
+                <p className="text-xs text-[#071D49]/65">
+                  Verified transactions and payout records will appear here once monetisation goes live.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* SCREEN 8: SETTINGS */}
+          {screen === 'settings' && (
+            <div className={`${GLASS_CARD} rounded-2xl p-5 space-y-5`}>
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-lg font-extrabold text-[#071D49]">Settings</h2>
+                  <p className="text-xs text-[#071D49]/65">
+                    Manage your real Discovery profile and account preferences.
+                  </p>
+                </div>
+                {userId && (
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="px-3.5 py-1.5 rounded-full border border-[#ED5B91] text-[#ED5B91] bg-white/80 text-xs font-bold"
+                  >
+                    Sign Out
+                  </button>
+                )}
+              </div>
+
+              {settingsSavedBanner && (
+                <div className="rounded-xl bg-white/90 border border-[#ED5B91] px-4 py-2.5 text-xs font-semibold text-[#071D49]">
+                  {settingsSavedBanner}
+                </div>
+              )}
+
+              {!userId ? (
+                <div className="rounded-xl bg-white/75 border border-[#071D49]/10 p-5 text-center space-y-2">
+                  <p className="text-sm font-bold text-[#071D49]">Not signed in</p>
+                  <p className="text-xs text-[#071D49]/65">
+                    Sign in to edit your profile name, @handle, and bio.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setShowAuthModal(true)}
+                    className={`px-4 py-2 rounded-full text-xs font-bold ${NAVY_GLOW_BTN}`}
+                  >
+                    Sign In / Create Account
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleSaveSettings} className="space-y-3">
+                  <div>
+                    <label className="block text-xs font-bold text-[#071D49] mb-1">
+                      Account Email
+                    </label>
+                    <input
+                      type="text"
+                      disabled
+                      value={userEmail || ''}
+                      className="w-full rounded-xl bg-white/60 border border-[#071D49]/12 px-3.5 py-2 text-xs text-[#071D49]/60"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#071D49] mb-1">
+                      Full Name
+                    </label>
+                    <input
+                      type="text"
+                      value={editFullName}
+                      onChange={(e) => setEditFullName(e.target.value)}
+                      placeholder="Your real name"
+                      className="w-full rounded-xl bg-white/85 border border-[#071D49]/15 px-3.5 py-2 text-sm text-[#071D49]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#071D49] mb-1">
+                      Handle (@username)
+                    </label>
+                    <input
+                      type="text"
+                      value={editHandle}
+                      onChange={(e) => setEditHandle(e.target.value)}
+                      placeholder="yourhandle"
+                      className="w-full rounded-xl bg-white/85 border border-[#071D49]/15 px-3.5 py-2 text-sm text-[#071D49]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#071D49] mb-1">Bio</label>
+                    <textarea
+                      rows={3}
+                      value={editBio}
+                      onChange={(e) => setEditBio(e.target.value)}
+                      placeholder="Tell the Discovery community who you are..."
+                      className="w-full rounded-xl bg-white/85 border border-[#071D49]/15 px-3.5 py-2 text-sm text-[#071D49]"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className={`px-5 py-2.5 rounded-full text-xs font-bold ${NAVY_GLOW_BTN}`}
+                  >
+                    Save Profile Settings
+                  </button>
+                </form>
+              )}
+            </div>
+          )}
+
+          {/* INBOX / MESSAGES SCREEN */}
+          {screen === 'inbox' && (
+            <div className={`${GLASS_CARD} rounded-2xl p-5 space-y-4`}>
+              <h2 className="text-lg font-extrabold text-[#071D49]">Messages</h2>
+              {!userId ? (
+                <p className="text-xs text-[#071D49]/65">Sign in to send and view messages.</p>
+              ) : (
+                <>
+                  <form
+                    onSubmit={handleSendMessage}
+                    className="space-y-2.5 border-b border-[#071D49]/10 pb-4"
+                  >
+                    <input
+                      type="text"
+                      value={msgRecipientHandle}
+                      onChange={(e) => setMsgRecipientHandle(e.target.value)}
+                      placeholder="Recipient @handle"
+                      className="w-full rounded-xl bg-white/85 border border-[#071D49]/15 px-3.5 py-2 text-xs text-[#071D49]"
+                    />
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={msgBody}
+                        onChange={(e) => setMsgBody(e.target.value)}
+                        placeholder="Write a direct message..."
+                        className="flex-1 rounded-full bg-white/85 border border-[#071D49]/15 px-4 py-2 text-xs text-[#071D49]"
+                      />
+                      <button
+                        type="submit"
+                        className={`px-4 py-2 rounded-full text-xs font-bold ${NAVY_GLOW_BTN}`}
+                      >
+                        Send
+                      </button>
+                    </div>
+                  </form>
+
+                  {messages.length === 0 ? (
+                    <p className="text-xs text-[#071D49]/65 py-4 text-center">No messages yet.</p>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {messages.map((m) => (
+                        <div
+                          key={m.id}
+                          className="rounded-xl bg-white/80 border border-[#071D49]/10 p-3 text-xs space-y-1"
+                        >
+                          <div className="flex justify-between text-[11px] text-[#071D49]/60">
+                            <span className="font-bold text-[#071D49]">
+                              To @{m.recipient_handle}
+                            </span>
+                            <span>{formatTimeAgo(m.created_at)}</span>
+                          </div>
+                          <p className="text-[#071D49]/85">{m.body}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+
+          {/* NOTIFICATIONS SCREEN */}
+          {screen === 'notifications' && (
+            <div className={`${GLASS_CARD} rounded-2xl p-6 text-center space-y-2`}>
+              <h2 className="text-lg font-extrabold text-[#071D49]">Notifications</h2>
+              <p className="text-xs text-[#071D49]/65">
+                Your notifications will appear here as likes, comments, follows, and community updates occur.
+              </p>
+            </div>
+          )}
+
+          {/* USER PROFILE SCREEN */}
+          {screen === 'profile' && (
+            <div className={`${GLASS_CARD} rounded-2xl p-5 space-y-4`}>
+              {!userId ? (
+                <div className="text-center py-6 space-y-2">
+                  <p className="text-sm font-bold text-[#071D49]">Sign in to view your profile</p>
+                  <button
+                    type="button"
+                    onClick={() => setShowAuthModal(true)}
+                    className={`px-4 py-2 rounded-full text-xs font-bold ${NAVY_GLOW_BTN}`}
+                  >
+                    Sign In
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3.5">
+                      <div className="h-14 w-14 rounded-full bg-[#071D49] text-white text-base font-extrabold flex items-center justify-center border-2 border-[#ED5B91]">
+                        {getInitials(currentUserProfile?.full_name, currentUserProfile?.handle)}
+                      </div>
+                      <div>
+                        <h2 className="text-base font-extrabold text-[#071D49]">
+                          {currentUserProfile?.full_name || 'Discovery Member'}
+                        </h2>
+                        <p className="text-xs text-[#071D49]/60">
+                          {currentUserProfile?.handle
+                            ? `@${currentUserProfile.handle}`
+                            : userEmail}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setScreen('settings')}
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold ${GLASS_PILL}`}
+                    >
+                      Edit Profile
+                    </button>
+                  </div>
+
+                  {currentUserProfile?.bio && (
+                    <p className="text-xs text-[#071D49]/80">{currentUserProfile.bio}</p>
+                  )}
+
+                  <div className="flex items-center gap-6 pt-2 border-t border-[#071D49]/10 text-xs">
+                    <div>
+                      <span className="font-extrabold text-[#071D49]">{myPosts.length}</span>{' '}
+                      <span className="text-[#071D49]/60">Posts</span>
+                    </div>
+                    <div>
+                      <span className="font-extrabold text-[#071D49]">{myFollowersCount}</span>{' '}
+                      <span className="text-[#071D49]/60">Followers</span>
+                    </div>
+                    <div>
+                      <span className="font-extrabold text-[#071D49]">{myFollowingCount}</span>{' '}
+                      <span className="text-[#071D49]/60">Following</span>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+        </main>
+      </div>
+
+      {/* TRANSPARENT GLASS MOBILE BOTTOM NAVIGATION BAR */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/75 backdrop-blur-xl border-t border-[#071D49]/12 shadow-[0_-6px_24px_rgba(7,29,73,0.08)] px-2 py-1.5">
+        <div className="flex items-center justify-around">
+          <button
+            type="button"
+            onClick={() => setScreen('home')}
+            className={`flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] font-bold ${
+              screen === 'home' ? 'text-[#ED5B91]' : 'text-[#071D49]/65'
+            }`}
+          >
+            <span>🏠</span>
+            <span>Home</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setScreen('discover')}
+            className={`flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] font-bold ${
+              screen === 'discover' ? 'text-[#ED5B91]' : 'text-[#071D49]/65'
+            }`}
+          >
+            <span>🧭</span>
+            <span>Discover</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (!userId) setShowAuthModal(true);
+              else setShowComposer(true);
+            }}
+            aria-label="Create Post"
+            className={`-mt-5 h-12 w-12 rounded-full text-2xl font-bold flex items-center justify-center border-4 border-white/85 ${PINK_GLOW_BTN}`}
+          >
+            +
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setScreen('studio')}
+            className={`flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] font-bold ${
+              screen === 'studio' ? 'text-[#ED5B91]' : 'text-[#071D49]/65'
+            }`}
+          >
+            <span>📊</span>
+            <span>Studio</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setScreen('settings')}
+            className={`flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] font-bold ${
+              screen === 'settings' || screen === 'profile'
+                ? 'text-[#ED5B91]'
+                : 'text-[#071D49]/65'
+            }`}
+          >
+            <span>⚙️</span>
+            <span>Settings</span>
+          </button>
+        </div>
+      </nav>
+
+      {/* AUTH MODAL */}
+      {showAuthModal && (
+        <div className="fixed inset-0 z-50 bg-[#071D49]/35 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className={`${GLASS_CARD} bg-white/90 rounded-2xl max-w-sm w-full p-5 space-y-4`}>
+            <div className="flex items-center justify-between">
+              <DiscoveryLogo compact />
+              <button
+                type="button"
+                onClick={() => setShowAuthModal(false)}
+                className="text-[#071D49]/60 hover:text-[#071D49] text-sm font-bold"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="flex rounded-full bg-white/75 border border-[#071D49]/12 p-1 text-xs font-bold">
+              <button
+                type="button"
+                onClick={() => setAuthMode('signin')}
+                className={`flex-1 py-1.5 rounded-full ${
+                  authMode === 'signin' ? NAVY_GLOW_BTN : 'text-[#071D49]/70'
+                }`}
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                onClick={() => setAuthMode('signup')}
+                className={`flex-1 py-1.5 rounded-full ${
+                  authMode === 'signup' ? NAVY_GLOW_BTN : 'text-[#071D49]/70'
+                }`}
+              >
+                Join Discovery
+              </button>
+            </div>
+
+            {authError && (
+              <p className="text-xs text-[#ED5B91] bg-[#ED5B91]/10 p-2.5 rounded-xl">
+                {authError}
+              </p>
+            )}
+
+            <form onSubmit={handleAuthSubmit} className="space-y-3">
+              {authMode === 'signup' && (
+                <>
+                  <input
+                    type="text"
+                    required
+                    value={authFullName}
+                    onChange={(e) => setAuthFullName(e.target.value)}
+                    placeholder="Full Name"
+                    className="w-full rounded-xl bg-white/85 border border-[#071D49]/15 px-3.5 py-2 text-sm text-[#071D49]"
+                  />
+                  <input
+                    type="text"
+                    required
+                    value={authHandle}
+                    onChange={(e) => setAuthHandle(e.target.value)}
+                    placeholder="Handle (e.g. yourname)"
+                    className="w-full rounded-xl bg-white/85 border border-[#071D49]/15 px-3.5 py-2 text-sm text-[#071D49]"
+                  />
+                </>
+              )}
 
               <input
                 type="email"
@@ -1675,44 +2239,188 @@ export default function DiscoveryLaunchPage() {
                 value={authEmail}
                 onChange={(e) => setAuthEmail(e.target.value)}
                 placeholder="Email address"
-                className="w-full rounded-xl bg-white/[0.1] border border-white/25 px-3 py-2 text-xs text-white placeholder:text-white/55 focus:outline-none"
+                className="w-full rounded-xl bg-white/85 border border-[#071D49]/15 px-3.5 py-2 text-sm text-[#071D49]"
               />
               <input
                 type="password"
                 required
-                minLength={6}
                 value={authPassword}
                 onChange={(e) => setAuthPassword(e.target.value)}
-                placeholder="Password (min 6 chars)"
-                className="w-full rounded-xl bg-white/[0.1] border border-white/25 px-3 py-2 text-xs text-white placeholder:text-white/55 focus:outline-none"
+                placeholder="Password"
+                className="w-full rounded-xl bg-white/85 border border-[#071D49]/15 px-3.5 py-2 text-sm text-[#071D49]"
               />
-
-              {authMsg && <p className="text-xs font-bold text-pink-300">{authMsg}</p>}
 
               <button
                 type="submit"
-                disabled={authBusy}
-                className={`w-full py-2.5 rounded-xl text-xs font-extrabold ${NEON_PINK_BTN}`}
+                disabled={authLoading}
+                className={`w-full py-2.5 rounded-full text-xs font-bold disabled:opacity-50 ${NAVY_GLOW_BTN}`}
               >
-                {authBusy ? 'Please wait...' : authMode === 'signin' ? 'Sign In' : 'Sign Up'}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthMode(authMode === 'signin' ? 'signup' : 'signin');
-                  setAuthMsg(null);
-                }}
-                className="w-full text-[11px] font-bold text-pink-200"
-              >
-                {authMode === 'signin'
-                  ? 'Need an account? Sign up'
-                  : 'Already have an account? Sign in'}
+                {authLoading
+                  ? 'Please wait...'
+                  : authMode === 'signin'
+                  ? 'Sign In'
+                  : 'Create Account'}
               </button>
             </form>
           </div>
-        )}
-      </div>
+        </div>
+      )}
+
+      {/* CREATE POST MODAL */}
+      {showComposer && (
+        <div className="fixed inset-0 z-50 bg-[#071D49]/35 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className={`${GLASS_CARD} bg-white/90 rounded-2xl max-w-md w-full p-5 space-y-4`}>
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-extrabold text-[#071D49]">Create Discovery Post</h3>
+              <button
+                type="button"
+                onClick={() => setShowComposer(false)}
+                className="text-[#071D49]/60 hover:text-[#071D49] text-sm font-bold"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleCreatePost} className="space-y-3">
+              <div className="flex gap-2">
+                {(['text', 'photo', 'video'] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setPostType(t)}
+                    className={`px-3 py-1 rounded-full text-xs font-bold capitalize ${
+                      postType === t ? NAVY_GLOW_BTN : GLASS_PILL
+                    }`}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+
+              <input
+                type="text"
+                value={postTitle}
+                onChange={(e) => setPostTitle(e.target.value)}
+                placeholder="Headline / Title (optional)"
+                className="w-full rounded-xl bg-white/85 border border-[#071D49]/15 px-3.5 py-2 text-sm text-[#071D49]"
+              />
+
+              <textarea
+                rows={4}
+                required
+                value={postBody}
+                onChange={(e) => setPostBody(e.target.value)}
+                placeholder="What would you like to share with Discovery?"
+                className="w-full rounded-xl bg-white/85 border border-[#071D49]/15 px-3.5 py-2 text-sm text-[#071D49]"
+              />
+
+              {(postType === 'photo' || postType === 'video') && (
+                <input
+                  type="url"
+                  value={postMediaUrl}
+                  onChange={(e) => setPostMediaUrl(e.target.value)}
+                  placeholder={`Direct ${postType} URL (https://...)`}
+                  className="w-full rounded-xl bg-white/85 border border-[#071D49]/15 px-3.5 py-2 text-xs text-[#071D49]"
+                />
+              )}
+
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  value={postTag}
+                  onChange={(e) => setPostTag(e.target.value)}
+                  placeholder="Topic tag (e.g. Technology)"
+                  className="rounded-xl bg-white/85 border border-[#071D49]/15 px-3 py-2 text-xs text-[#071D49]"
+                />
+                <select
+                  value={postCommunityId}
+                  onChange={(e) => setPostCommunityId(e.target.value)}
+                  className="rounded-xl bg-white/85 border border-[#071D49]/15 px-3 py-2 text-xs text-[#071D49]"
+                >
+                  <option value="">Public Feed (No Community)</option>
+                  {communities.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      Community: {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <button
+                type="submit"
+                disabled={submittingPost}
+                className={`w-full py-2.5 rounded-full text-xs font-bold disabled:opacity-50 ${PINK_GLOW_BTN}`}
+              >
+                {submittingPost ? 'Publishing...' : 'Publish Post'}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* CREATE COMMUNITY MODAL */}
+      {showCommunityModal && (
+        <div className="fixed inset-0 z-50 bg-[#071D49]/35 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className={`${GLASS_CARD} bg-white/90 rounded-2xl max-w-md w-full p-5 space-y-4`}>
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-extrabold text-[#071D49]">Create a Community</h3>
+              <button
+                type="button"
+                onClick={() => setShowCommunityModal(false)}
+                className="text-[#071D49]/60 hover:text-[#071D49] text-sm font-bold"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateCommunity} className="space-y-3">
+              <input
+                type="text"
+                required
+                value={commName}
+                onChange={(e) => setCommName(e.target.value)}
+                placeholder="Community Name"
+                className="w-full rounded-xl bg-white/85 border border-[#071D49]/15 px-3.5 py-2 text-sm text-[#071D49]"
+              />
+
+              <select
+                value={commCategory}
+                onChange={(e) => setCommCategory(e.target.value)}
+                className="w-full rounded-xl bg-white/85 border border-[#071D49]/15 px-3.5 py-2 text-sm text-[#071D49]"
+              >
+                <option value="Technology">Technology</option>
+                <option value="Lifestyle">Lifestyle</option>
+                <option value="Education">Education</option>
+                <option value="Creativity">Creativity</option>
+                <option value="Business">Business</option>
+              </select>
+
+              <textarea
+                rows={3}
+                value={commDesc}
+                onChange={(e) => setCommDesc(e.target.value)}
+                placeholder="What is this community about?"
+                className="w-full rounded-xl bg-white/85 border border-[#071D49]/15 px-3.5 py-2 text-sm text-[#071D49]"
+              />
+
+              <textarea
+                rows={2}
+                value={commRules}
+                onChange={(e) => setCommRules(e.target.value)}
+                placeholder="Community guidelines / rules (optional)"
+                className="w-full rounded-xl bg-white/85 border border-[#071D49]/15 px-3.5 py-2 text-xs text-[#071D49]"
+              />
+
+              <button
+                type="submit"
+                className={`w-full py-2.5 rounded-full text-xs font-bold ${NAVY_GLOW_BTN}`}
+              >
+                Launch Community
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
