@@ -1,12 +1,10 @@
+
 import './globals.css';
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
-
-const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
   title: 'Discovery',
-description: 'Discover · Connect · Belong',
+  description: 'Discover · Connect · Belong',
   openGraph: {
     images: [
       {
@@ -31,7 +29,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={`${inter.className} bg-[#000000] text-white antialiased selection:bg-[#FF1493]/30 selection:text-white`}>{children}</body>
+      <body className="bg-[#000000] text-white antialiased selection:bg-[#FF1493]/30 selection:text-white">
+        {children}
+      </body>
     </html>
   );
 }
