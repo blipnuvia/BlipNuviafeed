@@ -1,6 +1,6 @@
 'use client';
  
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { Search } from 'lucide-react';
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
@@ -244,6 +244,7 @@ function formatTimeAgo(dateStr: string) {
 }
  
 export default function DiscoveryApp() {
+  const swipeStartX = useRef<number | null>(null);
   const [screen, setScreen] = useState<Screen>('home');
   const [homeTab, setHomeTab] = useState<HomeTab>('For You');
   const [searchQuery, setSearchQuery] = useState('');
@@ -977,12 +978,41 @@ export default function DiscoveryApp() {
         </aside>
  
         {/* PRIMARY SCREEN AREA */}
-        <main className="md:col-span-9 space-y-5">
+        <main
+          className="md:col-span-9 space-y-5 touch-pan-y"
+          onTouchStart={(event) => {
+            const target = event.target as HTMLElement;
+            if (target.closest('button, input, textarea, video, a, [data-no-swipe]')) {
+              swipeStartX.current = null;
+              return;
+            }
+            swipeStartX.current = event.touches[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(event) => {
+            const startX = swipeStartX.current;
+            swipeStartX.current = null;
+            if (startX === null) return;
+            const endX = event.changedTouches[0]?.clientX;
+            if (typeof endX !== 'number') return;
+            const distance = endX - startX;
+            if (Math.abs(distance) < 85) return;
+            const swipeScreens: Screen[] = [
+              'home', 'discover', 'ai', 'studio', 'editor',
+              'monetisation', 'wallet', 'settings', 'inbox', 'notifications', 'profile'
+            ];
+            const currentIndex = swipeScreens.indexOf(screen);
+            if (currentIndex === -1) return;
+            const nextIndex = distance < 0
+              ? Math.min(currentIndex + 1, swipeScreens.length - 1)
+              : Math.max(currentIndex - 1, 0);
+            if (nextIndex !== currentIndex) setScreen(swipeScreens[nextIndex]);
+          }}
+        >
           {/* SCREEN 1: HOME */}
           {screen === 'home' && (
             <>
                         {/* DISCOVERY FEED TABS */}
-          <div className="sticky top-0 z-30 bg-[#000000]/90 backdrop-blur-xl border-b border-white/10">
+          <div className="sticky top-[64px] z-20 bg-[#000000]/95 backdrop-blur-xl border-b border-white/10">
             <div className="flex items-center justify-center gap-5 sm:gap-8 overflow-x-auto scrollbar-hide px-3">
               {(['Following', 'For You', 'Explore', 'Communities'] as HomeTab[]).map((tab) => {
                 const active = homeTab === tab;
@@ -1876,7 +1906,7 @@ export default function DiscoveryApp() {
         </main>
       </div>
  
-      {/* TRANSPARENT GLASS MOBILE BOTTOM BAR: Home | Discover | + | Inbox | Profile */}
+      {/* TRANSPARENT GLASS MOBILE BOTTOM BAR: Home | Discover | Create | Inbox | Alerts | Profile */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/75 backdrop-blur-xl border-t border-[#071D49]/10 shadow-[0_-6px_24px_rgba(7,29,73,0.06)] px-2 py-1.5">
         <div className="flex items-center justify-around">
           <button
@@ -1931,6 +1961,17 @@ export default function DiscoveryApp() {
                 {unreadInboxCount}
               </span>
             )}
+          </button>
+ 
+          <button
+            type="button"
+            onClick={() => setScreen('notifications')}
+            className={`flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-bold ${
+              screen === 'notifications' ? 'text-[#ED5B91]' : 'text-[#071D49]/65'
+            }`}
+          >
+            <span>🔔</span>
+            <span>Alerts</span>
           </button>
  
           <button
@@ -2229,4 +2270,4 @@ export default function DiscoveryApp() {
  
     </div>
   );
-  }
+           }
