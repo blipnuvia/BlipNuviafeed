@@ -3,10 +3,16 @@ import { NextRequest, NextResponse } from 'next/server';
 export const runtime = 'edge';
 export const maxDuration = 20;
 
-const GEMINI_MODELS = [
+const TEXT_MODELS = [
   'gemini-3.5-flash-lite',
   'gemini-3-flash-preview',
   'gemini-2.5-flash',
+];
+
+const MULTIMODAL_MODELS = [
+  'gemini-2.5-flash',
+  'gemini-3-flash-preview',
+  'gemini-3.5-flash-lite',
 ];
 
 async function callGemini(
@@ -46,7 +52,7 @@ async function callGemini(
     text:
       prompt ||
       (audioBase64
-        ? 'Listen to the attached voice recording and reply briefly and helpfully.'
+        ? 'Transcribe or understand the spoken words in the attached voice recording and reply directly and helpfully.'
         : 'Analyze the attached image and reply briefly and helpfully.'),
   });
 
@@ -63,7 +69,7 @@ async function callGemini(
           systemInstruction: {
             parts: [
               {
-                text: 'You are DISCOVERY AI, a fast, helpful, concise assistant inside the DISCOVERY social and creator platform. Keep replies crisp and direct.',
+                text: 'You are DISCOVERY AI, a fast, helpful, concise multimodal assistant inside the DISCOVERY social and creator platform. You CAN directly hear and understand attached voice recordings/audio and see attached images. Never claim you cannot listen to audio when audio is attached. Keep replies crisp and direct.',
               },
             ],
           },
@@ -121,11 +127,12 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    const models = audioBase64 || imageBase64 ? MULTIMODAL_MODELS : TEXT_MODELS;
     let lastError = 'Gemini is busy right now. Please try again in a moment.';
 
-    for (let i = 0; i < GEMINI_MODELS.length; i++) {
-      const model = GEMINI_MODELS[i];
-      const timeoutMs = i === 0 ? 4500 : 10000;
+    for (let i = 0; i < models.length; i++) {
+      const model = models[i];
+      const timeoutMs = i === 0 ? 6000 : 12000;
       try {
         const { res, data } = await callGemini(
           model,
