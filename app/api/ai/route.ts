@@ -3,7 +3,11 @@ import { NextRequest, NextResponse } from 'next/server';
 export const runtime = 'edge';
 export const maxDuration = 20;
 
-const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+const GEMINI_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3-flash-preview',
+  'gemini-2.5-flash',
+];
 
 async function callGemini(
   model: string,
@@ -12,10 +16,11 @@ async function callGemini(
   imageBase64?: string,
   imageMimeType?: string,
   audioBase64?: string,
-  audioMimeType?: string
+  audioMimeType?: string,
+  timeoutMs = 5000
 ) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12000);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   const parts: Array<Record<string, unknown>> = [];
 
@@ -118,7 +123,9 @@ export async function POST(req: NextRequest) {
 
     let lastError = 'Gemini is busy right now. Please try again in a moment.';
 
-    for (const model of GEMINI_MODELS) {
+    for (let i = 0; i < GEMINI_MODELS.length; i++) {
+      const model = GEMINI_MODELS[i];
+      const timeoutMs = i === 0 ? 4500 : 10000;
       try {
         const { res, data } = await callGemini(
           model,
@@ -127,7 +134,8 @@ export async function POST(req: NextRequest) {
           imageBase64,
           imageMimeType,
           audioBase64,
-          audioMimeType
+          audioMimeType,
+          timeoutMs
         );
 
         if (res.ok) {
