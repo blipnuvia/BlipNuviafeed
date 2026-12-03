@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-export const maxDuration = 25;
+export const runtime = 'edge';
+export const maxDuration = 20;
 
-const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
 
 async function callGemini(
   model: string,
@@ -14,7 +15,7 @@ async function callGemini(
   audioMimeType?: string
 ) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 20000);
+  const timer = setTimeout(() => controller.abort(), 12000);
 
   const parts: Array<Record<string, unknown>> = [];
 
@@ -40,8 +41,8 @@ async function callGemini(
     text:
       prompt ||
       (audioBase64
-        ? 'Listen to the attached voice recording and respond helpfully.'
-        : 'Analyze the attached image and respond helpfully.'),
+        ? 'Listen to the attached voice recording and reply briefly and helpfully.'
+        : 'Analyze the attached image and reply briefly and helpfully.'),
   });
 
   try {
@@ -57,7 +58,7 @@ async function callGemini(
           systemInstruction: {
             parts: [
               {
-                text: 'You are DISCOVERY AI, a helpful, concise assistant inside the DISCOVERY social and creator platform.',
+                text: 'You are DISCOVERY AI, a fast, helpful, concise assistant inside the DISCOVERY social and creator platform. Keep replies crisp and direct.',
               },
             ],
           },
@@ -68,8 +69,11 @@ async function callGemini(
             },
           ],
           generationConfig: {
-            maxOutputTokens: 500,
-            temperature: 0.7,
+            maxOutputTokens: 250,
+            temperature: 0.6,
+            thinkingConfig: {
+              thinkingBudget: 0,
+            },
           },
         }),
       }
