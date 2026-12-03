@@ -1,32 +1,74 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 
-export const maxDuration = 15;
+export const maxDuration = 25;
 
-const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
 
-async function callGemini(model: string, apiKey: string, prompt: string) {
+async function callGemini(
+  model: string,
+  apiKey: string,
+  prompt: string,
+  imageBase64?: string,
+  imageMimeType?: string,
+  audioBase64?: string,
+  audioMimeType?: string
+) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 13000);
+  const timer = setTimeout(() => controller.abort(), 20000);
+
+  const parts: Array<Record<string, unknown>> = [];
+
+  if (imageBase64) {
+    parts.push({
+      inlineData: {
+        mimeType: imageMimeType || 'image/jpeg',
+        data: imageBase64,
+      },
+    });
+  }
+
+  if (audioBase64) {
+    parts.push({
+      inlineData: {
+        mimeType: audioMimeType || 'audio/webm',
+        data: audioBase64,
+      },
+    });
+  }
+
+  parts.push({
+    text:
+      prompt ||
+      (audioBase64
+        ? 'Listen to the attached voice recording and respond helpfully.'
+        : 'Analyze the attached image and respond helpfully.'),
+  });
 
   try {
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
+        apiKey
+      )}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: controller.signal,
         body: JSON.stringify({
+          systemInstruction: {
+            parts: [
+              {
+                text: 'You are DISCOVERY AI, a helpful, concise assistant inside the DISCOVERY social and creator platform.',
+              },
+            ],
+          },
           contents: [
             {
-              parts: [
-                {
-                  text: `You are Discovery AI, a helpful, concise assistant inside the Discovery social and creator app.\n\nUser: ${prompt}`,
-                },
-              ],
+              role: 'user',
+              parts,
             },
           ],
           generationConfig: {
-            maxOutputTokens: 350,
+            maxOutputTokens: 500,
             temperature: 0.7,
           },
         }),
@@ -40,14 +82,20 @@ async function callGemini(model: string, apiKey: string, prompt: string) {
   }
 }
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const prompt = String(body?.prompt || '').trim();
+    const imageBase64 = typeof body?.imageBase64 === 'string' ? body.imageBase64 : undefined;
+    const imageMimeType =
+      typeof body?.imageMimeType === 'string' ? body.imageMimeType : undefined;
+    const audioBase64 = typeof body?.audioBase64 === 'string' ? body.audioBase64 : undefined;
+    const audioMimeType =
+      typeof body?.audioMimeType === 'string' ? body.audioMimeType : undefined;
 
-    if (!prompt) {
+    if (!prompt && !imageBase64 && !audioBase64) {
       return NextResponse.json(
-        { error: 'Please enter a message.' },
+        { error: 'Please enter a message, upload an image, or record voice.' },
         { status: 400 }
       );
     }
@@ -60,8 +108,7 @@ export async function POST(req: Request) {
 
     if (!geminiKey) {
       return NextResponse.json({
-        reply:
-          'Add GEMINI_API_KEY in Vercel → Settings → Environment Variables, then redeploy.',
+        reply: 'Add GEMINI_API_KEY in Vercel → Settings → Environment Variables, then redeploy.',
       });
     }
 
@@ -69,37 +116,36 @@ export async function POST(req: Request) {
 
     for (const model of GEMINI_MODELS) {
       try {
-        const { res, data } = await callGemini(model, geminiKey, prompt);
+        const { res, data } = await callGemini(
+          model,
+          geminiKey,
+          prompt,
+          imageBase64,
+          imageMimeType,
+          audioBase64,
+          audioMimeType
+        );
 
         if (res.ok) {
           const reply =
-            data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
-          if (reply) {
-            return NextResponse.json({ reply });
-          }
-        } else {
-          lastError =
-            data?.error?.message || `Gemini API error (${res.status}).`;
-          if (res.status === 503 || res.status === 429 || res.status === 404) {
-            continue;
-          }
-          return NextResponse.json({ reply: lastError });
+            data?.candidates?.[0]?.content?.parts
+              ?.map((p: { text?: string }) => p?.text || '')
+              .join('')
+              .trim() || 'No response generated.';
+          return NextResponse.json({ reply });
         }
+
+        lastError = data?.error?.message || lastError;
       } catch (err: unknown) {
-        lastError =
-          err instanceof Error && err.name === 'AbortError'
-            ? 'The request took too long to respond. Please try again.'
-            : err instanceof Error
-              ? err.message
-              : 'Network error contacting Gemini.';
+        lastError = err instanceof Error ? err.message : lastError;
       }
     }
 
-    return NextResponse.json({ reply: lastError });
+    return NextResponse.json({ error: lastError }, { status: 502 });
   } catch (err: unknown) {
-    const message =
-      err instanceof Error ? err.message : 'Unexpected server error.';
-    return NextResponse.json({ reply: `Error: ${message}` });
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : 'Unexpected server error.' },
+      { status: 500 }
+    );
   }
 }
-
