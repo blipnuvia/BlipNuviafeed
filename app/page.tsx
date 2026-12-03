@@ -333,6 +333,59 @@ export default function DiscoveryApp() {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchCategory, setSearchCategory] = useState<SearchCategory>('Top');
   const [showSearchBar, setShowSearchBar] = useState(false);
+  const [liveSearchLoading, setLiveSearchLoading] = useState(false);
+  const [liveSearchData, setLiveSearchData] = useState<{
+    summary: string;
+    relatedSearches: string[];
+    items: Array<{
+      title: string;
+      snippet: string;
+      category?: string;
+      source?: string;
+      url?: string;
+    }>;
+  } | null>(null);
+
+  useEffect(() => {
+    const q = searchQuery.trim();
+    if (screen !== 'discover' || q.length < 2) {
+      setLiveSearchData(null);
+      setLiveSearchLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setLiveSearchLoading(true);
+      try {
+        const res = await fetch('/api/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({ query: q, tab: searchCategory }),
+        });
+        const data = await res.json();
+        if (res.ok && !controller.signal.aborted) {
+          setLiveSearchData({
+            summary: data.summary || '',
+            relatedSearches: Array.isArray(data.relatedSearches) ? data.relatedSearches : [],
+            items: Array.isArray(data.items) ? data.items : [],
+          });
+        }
+      } catch {
+        // Ignore aborted or transient errors
+      } finally {
+        if (!controller.signal.aborted) {
+          setLiveSearchLoading(false);
+        }
+      }
+    }, 450);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [searchQuery, searchCategory, screen]);
 
   const feedTouchStart = useRef<{ x: number; y: number } | null>(null);
   const homeTabs: HomeTab[] = ['For You', 'Following', 'Explore', 'Communities'];
@@ -1972,7 +2025,7 @@ export default function DiscoveryApp() {
                     setScreen('discover');
                   }
                 }}
-                placeholder="Search people, creators, businesses, posts, videos, photos, communities..."
+                placeholder="Search anything on DISCOVERY or the web..."
                 className="w-full rounded-full bg-[#111111] backdrop-blur-md border border-white/15 pl-9 pr-8 py-2 text-sm text-white placeholder:text-white/45 focus:outline-none focus:border-[#FF1493]"
               />
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/50">
@@ -2369,6 +2422,77 @@ export default function DiscoveryApp() {
                     </div>
                   </section>
                 )}
+
+              {/* TikTok-Style Live Web & AI Search Results */}
+              {searchQuery.trim().length >= 2 && (
+                <section className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-sm font-extrabold text-white flex items-center gap-1.5">
+                      <Sparkles size={15} className="text-[#FF1493]" />
+                      Live Discovery Results for &ldquo;{searchQuery.trim()}&rdquo;
+                    </h3>
+                    {liveSearchLoading && (
+                      <span className="text-xs text-white/60 flex items-center gap-1">
+                        <Loader2 size={13} className="animate-spin" /> Searching...
+                      </span>
+                    )}
+                  </div>
+
+                  {liveSearchData?.summary && (
+                    <div className="rounded-2xl bg-gradient-to-br from-[#1A1325] to-[#111111] border border-[#FF1493]/30 p-4 text-xs text-white/90 leading-relaxed space-y-2.5">
+                      <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#FF1493]">
+                        <Sparkles size={13} /> DISCOVERY AI Overview
+                      </div>
+                      <p>{liveSearchData.summary}</p>
+                      {liveSearchData.relatedSearches.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 pt-1">
+                          {liveSearchData.relatedSearches.map((chip) => (
+                            <button
+                              key={chip}
+                              type="button"
+                              onClick={() => setSearchQuery(chip)}
+                              className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-[#FF1493]/25 text-[11px] text-white font-medium transition"
+                            >
+                              {chip}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {liveSearchData && liveSearchData.items.length > 0 && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {liveSearchData.items.map((item, idx) => (
+                        <a
+                          key={`${item.title}-${idx}`}
+                          href={item.url || '#'}
+                          target={item.url ? '_blank' : undefined}
+                          rel="noopener noreferrer"
+                          className="block rounded-2xl bg-white/90 hover:bg-white p-3.5 text-left transition space-y-1.5"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="px-2 py-0.5 rounded-full bg-[#FCECF3] text-[#ED5B91] text-[10px] font-bold">
+                              {item.category || 'Web'}
+                            </span>
+                            {item.source && (
+                              <span className="text-[10px] text-[#071D49]/55 truncate">
+                                {item.source}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-sm font-bold text-[#071D49] line-clamp-2">
+                            {item.title}
+                          </p>
+                          <p className="text-xs text-[#071D49]/70 line-clamp-2">
+                            {item.snippet}
+                          </p>
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              )}
 
               {/* Topics & Opportunities */}
               {(searchCategory === 'Top' || searchCategory === 'Topics') && (
