@@ -6,13 +6,11 @@ export const maxDuration = 20;
 const TEXT_MODELS = [
   'gemini-3.5-flash-lite',
   'gemini-3-flash-preview',
-  'gemini-2.5-flash',
 ];
 
 const MULTIMODAL_MODELS = [
-  'gemini-2.5-flash',
-  'gemini-3-flash-preview',
   'gemini-3.5-flash-lite',
+  'gemini-3-flash-preview',
 ];
 
 async function callGemini(
@@ -168,3 +166,4 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
