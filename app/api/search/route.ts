@@ -6,8 +6,25 @@ export const maxDuration = 20;
 const SEARCH_MODELS = [
   'gemini-2.5-flash',
   'gemini-3-flash-preview',
-  'gemini-3.5-flash-lite',
 ];
+
+function extractJsonObject(raw: string): Record<string, unknown> | null {
+  const cleaned = raw
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/```$/i, '')
+    .trim();
+
+  const start = cleaned.indexOf('{');
+  const end = cleaned.lastIndexOf('}');
+  if (start === -1 || end === -1 || end <= start) return null;
+
+  try {
+    return JSON.parse(cleaned.slice(start, end + 1));
+  } catch {
+    return null;
+  }
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -36,7 +53,7 @@ export async function POST(req: NextRequest) {
 User search query: "${query}"
 Active filter tab: "${tab}"
 
-Search the live web and return a JSON object with this exact structure (no markdown fences, valid JSON only):
+Search the live web and return ONLY a single valid JSON object with this exact structure (no markdown fences, no extra text):
 {
   "summary": "A concise, helpful 2-3 sentence overview answering or summarizing the topic for the user.",
   "relatedSearches": ["related query 1", "related query 2", "related query 3", "related query 4"],
@@ -50,7 +67,7 @@ Search the live web and return a JSON object with this exact structure (no markd
     }
   ]
 }
-Provide 4 to 6 diverse, up-to-date items relevant to "${query}".`;
+Provide 4 to 6 diverse, up-to-date items relevant to "${query}". Only include real URLs returned by search or omit/leave empty if none are available.`;
 
     let lastError = 'Search is temporarily busy.';
 
@@ -68,7 +85,7 @@ Provide 4 to 6 diverse, up-to-date items relevant to "${query}".`;
               tools: [{ google_search: {} }],
               generationConfig: {
                 temperature: 0.4,
-                maxOutputTokens: 800,
+                maxOutputTokens: 2048,
               },
             }),
           }
@@ -83,31 +100,25 @@ Provide 4 to 6 diverse, up-to-date items relevant to "${query}".`;
               .join('')
               .trim() || '';
 
-          const cleaned = rawText
-            .replace(/^```json\s*/i, '')
-            .replace(/^```\s*/i, '')
-            .replace(/```$/i, '')
-            .trim();
-
-          try {
-            const parsed = JSON.parse(cleaned);
+          const parsed = extractJsonObject(rawText);
+          if (parsed) {
             return NextResponse.json({
-              summary: parsed.summary || '',
+              summary: typeof parsed.summary === 'string' ? parsed.summary : '',
               relatedSearches: Array.isArray(parsed.relatedSearches)
-                ? parsed.relatedSearches
+                ? parsed.relatedSearches.map(String)
                 : [],
               items: Array.isArray(parsed.items) ? parsed.items : [],
             });
-          } catch {
-            return NextResponse.json({
-              summary: rawText,
-              relatedSearches: [],
-              items: [],
-            });
           }
+
+          return NextResponse.json({
+            summary: rawText,
+            relatedSearches: [],
+            items: [],
+          });
         }
 
-        lastError = data?.error?.message || lastError;
+        lastError = data?.error?.message || `Model ${model} failed (${res.status}).`;
       } catch (err: unknown) {
         lastError = err instanceof Error ? err.message : lastError;
       }
