@@ -331,6 +331,7 @@ export default function DiscoveryApp() {
   const [screen, setScreen] = useState<Screen>('home');
   const [homeTab, setHomeTab] = useState<HomeTab>('For You');
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
   const [searchCategory, setSearchCategory] = useState<SearchCategory>('Top');
   const [showSearchBar, setShowSearchBar] = useState(false);
   const [liveSearchLoading, setLiveSearchLoading] = useState(false);
@@ -345,9 +346,16 @@ export default function DiscoveryApp() {
       url?: string;
     }>;
   } | null>(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery.trim());
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
  
   useEffect(() => {
-    const q = searchQuery.trim();
+    const q = debouncedSearchQuery;
     if (screen !== 'discover' || q.length < 2) {
       setLiveSearchData(null);
       setLiveSearchLoading(false);
@@ -355,8 +363,9 @@ export default function DiscoveryApp() {
     }
  
     const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      setLiveSearchLoading(true);
+    setLiveSearchLoading(true);
+
+    (async () => {
       try {
         const res = await fetch('/api/search', {
           method: 'POST',
@@ -366,40 +375,58 @@ export default function DiscoveryApp() {
         });
         const data = await res.json().catch(() => ({}));
         if (!controller.signal.aborted) {
-          if (res.ok) {
+          const rawErrText =
+            typeof data?.error === 'string'
+              ? data.error
+              : typeof data?.summary === 'string'
+              ? data.summary
+              : '';
+          const isQuotaLike =
+            res.status === 429 ||
+            /quota|exceeded|rate[- ]?limit|resource_exhausted|billing/i.test(rawErrText);
+
+          if (res.ok && !isQuotaLike) {
             setLiveSearchData({
               summary: data.summary || '',
               relatedSearches: Array.isArray(data.relatedSearches) ? data.relatedSearches : [],
               items: Array.isArray(data.items) ? data.items : [],
             });
+          } else if (isQuotaLike) {
+            // Suppress raw quota/429 error banners and show matching local items instead
+            setLiveSearchData({
+              summary: '',
+              relatedSearches: [],
+              items: Array.isArray(data.items) ? data.items : [],
+            });
           } else {
             setLiveSearchData({
-              summary: data?.error || `Search error (${res.status})`,
+              summary: '',
               relatedSearches: [],
-              items: [],
+              items: Array.isArray(data.items) ? data.items : [],
             });
           }
         }
       } catch (err: unknown) {
         if (!controller.signal.aborted) {
-          setLiveSearchData({
-            summary: err instanceof Error ? err.message : 'Unable to reach search service.',
-            relatedSearches: [],
-            items: [],
-          });
+          const msg = err instanceof Error ? err.message : '';
+          if (err instanceof DOMException && err.name === 'AbortError') return;
+          if (/quota|exceeded|429|rate[- ]?limit/i.test(msg)) {
+            setLiveSearchData({ summary: '', relatedSearches: [], items: [] });
+          } else {
+            setLiveSearchData({ summary: '', relatedSearches: [], items: [] });
+          }
         }
       } finally {
         if (!controller.signal.aborted) {
           setLiveSearchLoading(false);
         }
       }
-    }, 450);
+    })();
  
     return () => {
-      clearTimeout(timer);
       controller.abort();
     };
-  }, [searchQuery, searchCategory, screen]);
+  }, [debouncedSearchQuery, searchCategory, screen]);
  
   const feedTouchStart = useRef<{ x: number; y: number } | null>(null);
   const homeTabs: HomeTab[] = ['For You', 'Following', 'Explore', 'Communities'];
@@ -1295,11 +1322,15 @@ export default function DiscoveryApp() {
       });
       const data = await res.json();
       if (!res.ok) {
+        const errMsg = typeof data?.error === 'string' ? data.error : '';
+        const friendlyMsg = /quota|exceeded|429|rate[- ]?limit|resource_exhausted/i.test(errMsg)
+          ? 'DISCOVERY AI is currently taking a breather due to free-tier usage limits. Try again in a bit.'
+          : errMsg || 'DISCOVERY AI could not process that request. Please try again.';
         setAiMessages((prev) => [
           ...prev,
           {
             role: 'assistant',
-            text: data?.error || 'DISCOVERY AI could not process that request. Please try again.',
+            text: friendlyMsg,
           },
         ]);
       } else {
@@ -1374,7 +1405,7 @@ export default function DiscoveryApp() {
       list = list.filter((p) => Boolean(p.media_url) || Boolean(p.tag));
     }
  
-    const q = searchQuery.trim().toLowerCase();
+    const q = debouncedSearchQuery.toLowerCase();
     if (q) {
       list = list.filter((p) => {
         const author = profileMap[p.author_id || p.user_id || ''];
@@ -1396,14 +1427,14 @@ export default function DiscoveryApp() {
     homeTab,
     followingIds,
     selectedCommunityId,
-    searchQuery,
+    debouncedSearchQuery,
     profileMap,
     communityMap,
   ]);
  
   // Universal Search Results across Profiles, Businesses, Posts, Videos, Photos, Topics, Communities
   const universalSearchResults = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = debouncedSearchQuery.toLowerCase();
     const matchedProfiles = profiles.filter(
       (pr) =>
         !q ||
@@ -1455,7 +1486,7 @@ export default function DiscoveryApp() {
       communities: matchedCommunities,
       topics: allTopics,
     };
-  }, [searchQuery, profiles, visiblePosts, communities]);
+  }, [debouncedSearchQuery, profiles, visiblePosts, communities]);
  
   // Derived Notifications from Real Database Activity
   const derivedNotifications = useMemo<NotificationItem[]>(() => {
@@ -2435,13 +2466,13 @@ export default function DiscoveryApp() {
                   </section>
                 )}
  
-              {/* TikTok-Style Live Web & AI Search Results */}
-              {searchQuery.trim().length >= 2 && (
+              {/* TikTok-Style Live Discovery Results */}
+              {debouncedSearchQuery.length >= 2 && (
                 <section className="space-y-3">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-extrabold text-white flex items-center gap-1.5">
                       <Sparkles size={15} className="text-[#FF1493]" />
-                      Live Discovery Results for &ldquo;{searchQuery.trim()}&rdquo;
+                      Live Discovery Results for &ldquo;{debouncedSearchQuery}&rdquo;
                     </h3>
                     {liveSearchLoading && (
                       <span className="text-xs text-white/60 flex items-center gap-1">
@@ -4450,4 +4481,3 @@ export default function DiscoveryApp() {
     </div>
   );
 }
-
