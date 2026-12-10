@@ -1,10 +1,9 @@
-
 import './globals.css';
 import type { Metadata } from 'next';
-
+ 
 export const metadata: Metadata = {
-  title: 'Discovery',
-  description: 'Discover · Connect · Belong',
+  title: 'BlipNuvia',
+  description: 'Where every scroll sparks something new.',
   openGraph: {
     images: [
       {
@@ -21,7 +20,7 @@ export const metadata: Metadata = {
     ],
   },
 };
-
+ 
 export default function RootLayout({
   children,
 }: {
@@ -29,7 +28,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="bg-[#000000] text-white antialiased selection:bg-[#FF1493]/30 selection:text-white">
+      <body className="bg-[#000000] text-white antialiased selection:bg-[#00E5FF]/30 selection:text-white">
         {children}
       </body>
     </html>
