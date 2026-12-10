@@ -1,3 +1,4 @@
+// app/page.tsx
  
  
 'use client';
@@ -24,59 +25,33 @@ import {
   Users,
   Video,
   Sparkles,
-  CheckCircle2,
   AlertCircle,
   Loader2,
   Trash2,
-  Edit3,
-  Eye,
   Lock,
-  Globe,
   FileText,
   X,
   Upload,
   Building2,
-  Briefcase,
-  Award,
-  UserCheck,
-  ShieldCheck,
   ChevronRight,
-  BarChart3,
   Film,
-  Gem,
   Wallet,
   Settings as SettingsIcon,
   Repeat2,
   MoreVertical,
-  Phone,
-  Video as VideoCallIcon,
-  Pin,
-  VolumeX,
   Volume2,
-  Flag,
-  Ban,
   Palette,
-  QrCode,
   Menu,
   Sliders,
   Clock,
   Languages,
-  Accessibility,
-  HelpCircle,
-  Info,
   LogOut,
-  RefreshCw,
   Smile,
-  Paperclip,
   Play,
   Pause,
   Check,
-  Hash,
-  AtSign,
-  MapPin,
   Radio,
   Shield,
-  Smartphone,
   Activity,
   Music,
   Scissors,
@@ -86,9 +61,6 @@ import {
   RotateCw,
   SwitchCamera,
   Disc,
-  Volume1,
-  Layers,
-  CheckSquare,
   ArrowLeft,
   ArrowRight,
 } from 'lucide-react';
@@ -458,12 +430,12 @@ const CHAT_WALLPAPERS: { id: string; label: string; className: string }[] = [
   { id: 'pitch-black', label: 'Pitch Black', className: 'bg-[#000000]' },
   {
     id: 'neon-dusk',
-    label: 'Neon Pink Dusk',
+    label: 'Cyan Dusk',
     className: 'bg-[radial-gradient(circle_at_top_right,rgba(0,229,255,0.22),#000000_65%)]',
   },
   {
     id: 'cyber-violet',
-    label: 'Cyber Purple',
+    label: 'Ocean Blue',
     className: 'bg-[radial-gradient(circle_at_bottom_left,rgba(8,123,189,0.25),#000000_68%)]',
   },
   {
@@ -622,7 +594,7 @@ function BlipNuviaOrbitalBLogo({
   size?: number;
 }) {
   return (
-    <div className="flex items-center gap-3 select-none">
+    <div className="flex min-w-0 items-center gap-2 sm:gap-3 select-none">
       <style
         dangerouslySetInnerHTML={{
           __html: `
@@ -687,11 +659,8 @@ function BlipNuviaOrbitalBLogo({
       {!iconOnly && (
         <div className="flex min-w-0 flex-col gap-0.5 leading-none">
           <div className="flex items-center gap-1.5">
-            <span className="blipnuvia-manrope text-[17px] sm:text-[20px] leading-none font-extrabold tracking-[0.045em] text-[#FFFFFF]">
+            <span className="blipnuvia-manrope text-base sm:text-lg leading-none font-extrabold tracking-wide text-[#FFFFFF]">
               BLIPNUVIA
-            </span>
-            <span className="px-1.5 py-0.5 rounded bg-[#071923] border border-[#124D60] text-[9px] font-bold tracking-wider text-[#00E5FF]">
-              ORBITAL B
             </span>
           </div>
           <span className="whitespace-nowrap text-[10px] leading-tight font-medium tracking-[0.06em] text-[#00E5FF]">
@@ -811,6 +780,18 @@ function renderRichCaption(
   });
 }
  
+const STORY_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+ 
+function isStoryWithin24Hours(story: StoryItem, now = Date.now()): boolean {
+  const createdAt = new Date(story.created_at).getTime();
+  if (!Number.isFinite(createdAt) || now - createdAt >= STORY_MAX_AGE_MS) return false;
+  if (story.expires_at) {
+    const expiresAt = new Date(story.expires_at).getTime();
+    if (!Number.isFinite(expiresAt) || expiresAt <= now) return false;
+  }
+  return true;
+}
+ 
 export default function BlipNuviaApp() {
   const [screen, setScreen] = useState<Screen>('home');
   const [homeTab, setHomeTab] = useState<HomeTab>('For You');
@@ -818,6 +799,7 @@ export default function BlipNuviaApp() {
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
   const [searchCategory, setSearchCategory] = useState<SearchCategory>('Top');
   const [showSearchBar, setShowSearchBar] = useState(false);
+  const [showTopMoreMenu, setShowTopMoreMenu] = useState(false);
   const [liveSearchLoading, setLiveSearchLoading] = useState(false);
   const [liveSearchData, setLiveSearchData] = useState<{
     summary: string;
@@ -1411,6 +1393,38 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     });
     return map;
   }, [profiles]);
+ 
+  const activeStories = useMemo(
+    () =>
+      stories.filter(
+        (story) =>
+          isStoryWithin24Hours(story) &&
+          Boolean(profileMap[story.author_id]) &&
+          Boolean(profileMap[story.author_id]?.full_name || profileMap[story.author_id]?.handle)
+      ),
+    [stories, profileMap]
+  );
+ 
+  useEffect(() => {
+    const pruneExpiredStories = () => {
+      const now = Date.now();
+      setStories((current) => {
+        const expiredIds = current.filter((story) => !isStoryWithin24Hours(story, now)).map((story) => story.id);
+        if (expiredIds.length && supabase) {
+          void supabase.from('stories').delete().in('id', expiredIds);
+        }
+        return current.filter((story) => isStoryWithin24Hours(story, now));
+      });
+      setActiveStory((current) => current && !isStoryWithin24Hours(current, now) ? null : current);
+    };
+    pruneExpiredStories();
+    const interval = window.setInterval(pruneExpiredStories, 60 * 1000);
+    return () => window.clearInterval(interval);
+  }, []);
+ 
+  useEffect(() => {
+    if (activeStory && !isStoryWithin24Hours(activeStory)) setActiveStory(null);
+  }, [activeStory]);
  
   const handleToProfileMap = useMemo(() => {
     const map: Record<string, Profile> = {};
@@ -2131,11 +2145,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       if (savedRes.data) setSavedPosts(savedRes.data);
       if (storiesRes.data) {
         const now = Date.now();
-        const validStories = storiesRes.data.filter((s: StoryItem) => {
-          if (!s.expires_at) return true;
-          return new Date(s.expires_at).getTime() > now;
-        });
+        const allStories = storiesRes.data as StoryItem[];
+        const validStories = allStories.filter((story) => isStoryWithin24Hours(story, now));
+        const expiredIds = allStories.filter((story) => !isStoryWithin24Hours(story, now)).map((story) => story.id);
         setStories(validStories);
+        if (expiredIds.length) await supabase.from('stories').delete().in('id', expiredIds);
       }
       if (communitiesRes.data) setCommunities(communitiesRes.data);
       if (membersRes.data) setCommunityMembers(membersRes.data);
@@ -4259,7 +4273,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     return (
       <article
         key={post.id}
-        className="bg-[#071923] border border-[#124D60]/70 rounded-3xl p-4 shadow-[0_10px_30px_rgba(0,0,0,0.65)] space-y-3.5 relative"
+        className="w-full min-w-0 bg-[#071923] border border-[#124D60]/70 rounded-2xl p-5 shadow-[0_10px_30px_rgba(0,0,0,0.65)] space-y-4 relative"
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
@@ -4431,7 +4445,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
         {post.title && <h3 className="text-base font-bold text-[#FFFFFF]">{post.title}</h3>}
         {bodyText && (
-          <p className="text-[15px] text-[#FFFFFF]/95 whitespace-pre-line leading-snug">
+          <p className="text-base font-semibold text-white whitespace-pre-line leading-relaxed">
             {renderRichCaption(
               bodyText,
               (tag) => {
@@ -4662,7 +4676,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
   const activeSelectedSound = selectedSoundId ? soundMap[selectedSoundId] || null : null;
  
   return (
-    <div className="min-h-screen bg-[#000000] text-[#FFFFFF] pb-24 md:pb-10">
+    <div className="min-h-screen w-full min-w-0 max-w-[100vw] overflow-x-hidden bg-[#000000] text-[#FFFFFF] pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-10">
       {shareToast && (
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 rounded-full bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] text-[#000000] px-4 py-2 text-xs font-bold shadow-[0_0_20px_rgba(0,229,255,0.45)]">
           {shareToast}
@@ -4670,8 +4684,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       )}
  
       {/* DARK NEON TOP HEADER */}
-      <header className="sticky top-0 z-30 bg-[#000000]/90 backdrop-blur-xl border-b border-[#124D60]/70">
-        <div className="max-w-4xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+      <header className="sticky top-0 z-30 w-full max-w-[100vw] overflow-x-clip bg-[#000000]/90 backdrop-blur-xl border-b border-[#124D60]/70">
+        <div className="w-full max-w-4xl mx-auto min-w-0 px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => {
@@ -4679,110 +4693,64 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               setHomeTab('For You');
               setSelectedCommunityId(null);
             }}
-            className="text-left focus:outline-none"
+            className="min-w-0 text-left focus:outline-none"
           >
             <BlipNuviaBrandMark />
           </button>
  
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="relative flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => setShowSearchBar((prev) => !prev)}
               aria-label="Search"
-              className="flex h-9 w-9 rounded-full bg-[#071923] border border-[#124D60] items-center justify-center text-sm text-[#FFFFFF] hover:border-[#00E5FF]"
+              className="flex h-10 w-10 shrink-0 rounded-full bg-[#071923] border border-[#124D60] items-center justify-center text-[#FFFFFF] hover:border-[#00E5FF]"
             >
-              <Search size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={() => setScreen('sounds')}
-              aria-label="BlipNuvia Sounds"
-              title="BlipNuvia Sounds"
-              className={`flex h-9 px-3 rounded-full border items-center justify-center gap-1.5 text-xs font-bold transition ${
-                screen === 'sounds'
-                  ? 'bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] text-[#000000] border-transparent shadow-[0_0_14px_rgba(0,229,255,0.4)]'
-                  : 'bg-[#071923] border-[#124D60] text-[#FFFFFF] hover:border-[#00E5FF]'
-              }`}
-            >
-              <Music size={14} className={screen === 'sounds' ? 'text-white' : 'text-[#00E5FF]'} />
-              <span className="hidden xs:inline sm:inline">Sounds</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setScreen('notifications')}
-              aria-label="Notifications"
-              className={`relative flex h-9 w-9 rounded-full border items-center justify-center transition ${
-                screen === 'notifications'
-                  ? 'bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] text-[#000000] border-transparent'
-                  : 'bg-[#071923] border-[#124D60] text-[#FFFFFF] hover:border-[#00E5FF]'
-              }`}
-            >
-              <Bell size={16} />
-              {derivedNotifications.length > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#00E5FF] px-1 text-[9px] font-extrabold text-white">
-                  {derivedNotifications.length > 99 ? '99+' : derivedNotifications.length}
-                </span>
-              )}
+              <Search size={18} />
             </button>
             <button
               type="button"
               onClick={() => setScreen('ai')}
-              className={`h-9 px-3 rounded-full text-xs font-bold flex items-center justify-center gap-1 leading-none transition ${
+              aria-label="Open BlipNuvia AI"
+              className={`h-10 px-3 rounded-full text-sm font-bold flex items-center justify-center gap-1.5 leading-none transition ${
                 screen === 'ai'
                   ? 'bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] text-[#000000] shadow-[0_0_16px_rgba(0,229,255,0.45)]'
                   : 'bg-[#071923] border border-[#124D60] text-[#FFFFFF] hover:border-[#00E5FF]'
               }`}
             >
-              <span>✨</span>
-              <span className="text-[11px]">AI</span>
+              <Sparkles size={16} />
+              <span>AI</span>
             </button>
             <button
               type="button"
-              onClick={() => setScreen('studio')}
-              className={`hidden sm:inline-flex px-3.5 py-2 rounded-full text-xs font-bold transition ${
-                screen === 'studio'
-                  ? 'bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] text-[#000000] shadow-[0_0_16px_rgba(0,229,255,0.45)]'
-                  : 'bg-[#071923] border border-[#124D60] text-[#FFFFFF] hover:border-[#087BBD]'
-              }`}
+              onClick={() => setShowTopMoreMenu((open) => !open)}
+              aria-label="More options"
+              aria-expanded={showTopMoreMenu}
+              className="flex h-10 w-10 shrink-0 rounded-full bg-[#071923] border border-[#124D60] items-center justify-center text-[#FFFFFF] hover:border-[#00E5FF]"
             >
-              Studio
+              <MoreVertical size={20} />
             </button>
-            {userId ? (
-              <button
-                type="button"
-                onClick={() => setScreen('profile')}
-                className="relative h-9 w-9 rounded-full bg-gradient-to-r from-[#00E5FF] to-[#087BBD] p-[1.5px] flex items-center justify-center shadow-[0_0_14px_rgba(0,229,255,0.35)]"
-                title={currentUserProfile?.full_name || 'Your Profile'}
-              >
-                <div className="h-full w-full rounded-full bg-[#071923] overflow-hidden flex items-center justify-center text-xs font-extrabold text-white">
-                  {currentUserProfile?.avatar_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={currentUserProfile.avatar_url}
-                      alt="Profile"
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    getInitials(currentUserProfile?.full_name, currentUserProfile?.handle)
-                  )}
-                </div>
-                {userSettings.activeStatusVisibility !== 'none' && (
-                  <span className="absolute bottom-0 right-0">
-                    <BlipNuviaOnlineDot size="sm" />
-                  </span>
+            {showTopMoreMenu && (
+              <div className="absolute right-0 top-12 z-50 w-60 rounded-2xl border border-[#124D60] bg-[#071923] p-2 shadow-[0_12px_36px_rgba(0,0,0,0.75)]">
+                <button type="button" onClick={() => { setScreen('trails'); setShowTopMoreMenu(false); }} className="w-full rounded-xl px-4 py-3 text-left text-base font-semibold text-white hover:bg-white/10">
+                  🧭 BlipNuvia Trail
+                </button>
+                <button type="button" onClick={() => { setScreen('sounds'); setShowTopMoreMenu(false); }} className="w-full rounded-xl px-4 py-3 text-left text-base font-semibold text-white hover:bg-white/10">
+                  🎵 BlipNuvia Sound
+                </button>
+                <button type="button" onClick={() => { setScreen('settings'); setShowTopMoreMenu(false); }} className="w-full rounded-xl px-4 py-3 text-left text-base font-semibold text-white hover:bg-white/10">
+                  <span className="inline-flex items-center gap-3"><SettingsIcon size={18} /> Settings</span>
+                </button>
+                <div className="my-1 border-t border-[#124D60]/70" />
+                {userId ? (
+                  <button type="button" onClick={() => { setShowTopMoreMenu(false); void handleSignOut(); }} className="w-full rounded-xl px-4 py-3 text-left text-base font-semibold text-white hover:bg-white/10">
+                    <span className="inline-flex items-center gap-3"><LogOut size={18} /> Sign Out / Logout</span>
+                  </button>
+                ) : (
+                  <button type="button" onClick={() => { setShowTopMoreMenu(false); setAuthMode('signin'); setShowAuthModal(true); }} className="w-full rounded-xl px-4 py-3 text-left text-base font-semibold text-white hover:bg-white/10">
+                    Sign In
+                  </button>
                 )}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthMode('signin');
-                  setShowAuthModal(true);
-                }}
-                className="h-9 px-3.5 rounded-full bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] text-[#000000] text-[11px] font-bold flex items-center justify-center shadow-[0_0_16px_rgba(0,229,255,0.4)]"
-              >
-                Sign In
-              </button>
+              </div>
             )}
           </div>
         </div>
@@ -4821,7 +4789,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       </header>
  
       {/* MAIN CONTAINER */}
-      <div className="max-w-4xl mx-auto px-4 pt-4 grid grid-cols-1 md:grid-cols-12 gap-6">
+      <div className="w-full max-w-4xl mx-auto min-w-0 px-3 sm:px-4 pt-4 grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6">
         {/* Desktop Navigation Rail */}
         <aside className="hidden md:flex md:col-span-3 flex-col gap-1.5 sticky top-20 self-start">
           {(
@@ -4861,7 +4829,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
         {/* PRIMARY SCREEN AREA */}
         <main
-          className="md:col-span-9 space-y-5"
+          className="min-w-0 w-full md:col-span-9 space-y-5"
           onTouchStart={handleFeedTouchStart}
           onTouchEnd={handleFeedTouchEnd}
         >
@@ -4885,13 +4853,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                             setSelectedCommunityId(null);
                           }
                         }}
-                        className={`relative shrink-0 py-4 text-sm font-bold transition-colors ${
+                        className={`relative shrink-0 py-3 text-sm sm:text-base font-bold transition-colors ${
                           active ? 'text-[#FFFFFF]' : 'text-[#888888] hover:text-[#B8C4CC]'
                         }`}
                       >
                         {tab}
                         {active && (
-                          <span className="absolute bottom-0 left-0 w-full h-[3px] rounded-full bg-gradient-to-r from-[#00E5FF] via-[#00B8E6] to-[#087BBD]" />
+                          <span className="absolute bottom-0 left-0 w-full h-[2px] border-b-2 border-cyan-400 rounded-full bg-cyan-400" />
                         )}
                       </button>
                     );
@@ -4900,8 +4868,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               </div>
  
               {/* Stories Row */}
-              <section className="pb-3 border-b border-[#124D60]/70">
-                <div className="flex items-start gap-4 overflow-x-auto">
+              <section className="w-full min-w-0 pb-3 border-b border-[#124D60]/70">
+                <div className="flex min-w-0 max-w-full items-start gap-4 overflow-x-auto">
                   <button
                     type="button"
                     onClick={() => {
@@ -4919,18 +4887,20 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     </div>
                     <span className="text-xs font-semibold text-[#B8C4CC]">Create</span>
                   </button>
-                  {stories.length === 0 ? (
-                    <div className="self-center text-xs text-[#888888] py-2">
-                      No active stories yet. Tap Create to share a photo or video story.
-                    </div>
-                  ) : (
-                    stories.map((story) => {
+                  {activeStories.map((story) => {
                       const author = profileMap[story.author_id];
                       return (
                         <button
                           key={story.id}
                           type="button"
-                          onClick={() => setActiveStory(story)}
+                          onClick={() => {
+                              if (!isStoryWithin24Hours(story)) {
+                                setStories((current) => current.filter((item) => item.id !== story.id));
+                                setActiveStory(null);
+                                return;
+                              }
+                              setActiveStory(story);
+                            }}
                           className="flex flex-col items-center gap-1.5 flex-shrink-0 max-w-[74px]"
                         >
                           <div className="h-16 w-16 rounded-full p-[2.5px] bg-gradient-to-tr from-[#00E5FF] via-[#00B8E6] to-[#087BBD]">
@@ -4948,12 +4918,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                             </div>
                           </div>
                           <span className="text-xs font-semibold text-[#B8C4CC] truncate w-full text-center">
-                            {author?.full_name || author?.handle || 'Member'}
+                            {author?.full_name || author?.handle}
                           </span>
                         </button>
                       );
-                    })
-                  )}
+                    })}
                 </div>
               </section>
  
@@ -4962,7 +4931,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 <section className="bg-[#071923] border border-[#124D60]/70 rounded-3xl p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <div>
-                      <h2 className="text-sm font-extrabold text-[#FFFFFF]">Communities</h2>
+                      <h2 className="text-lg font-bold text-white tracking-tight">Communities</h2>
                       <p className="text-xs text-[#B8C4CC]">
                         Join communities, view discussions, or start a new one.
                       </p>
@@ -5038,13 +5007,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
               {/* Feed Cards */}
               {loadingData ? (
-                <div className="bg-[#071923] border border-[#124D60]/70 rounded-3xl p-8 text-center text-sm text-[#B8C4CC]">
+                <div className="w-full rounded-2xl p-5 bg-[#071923] border border-[#124D60]/70 text-center text-base font-semibold text-white">
                   Loading posts...
                 </div>
               ) : filteredPosts.length === 0 ? (
-                <div className="bg-[#071923] border border-[#124D60]/70 rounded-3xl p-8 text-center space-y-2">
-                  <p className="text-base font-extrabold text-[#FFFFFF]">No posts yet.</p>
-                  <p className="text-xs text-[#888888] max-w-sm mx-auto">
+                <div className="w-full rounded-2xl p-5 bg-[#071923] border border-[#124D60]/70 text-center space-y-2">
+                  <p className="text-base font-semibold text-white">No posts yet.</p>
+                  <p className="text-sm text-slate-400 max-w-sm mx-auto">
                     {homeTab === 'Following'
                       ? 'No posts from people you follow yet.'
                       : homeTab === 'Communities'
@@ -6760,8 +6729,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                     className="rounded-xl bg-[#071923] border border-[#124D60] px-2.5 py-1.5 text-xs text-[#FFFFFF]"
                                   >
                                     <option value="rgba(0,0,0,0.65)">Dark Pill</option>
-                                    <option value="#00E5FF">Neon Pink</option>
-                                    <option value="#087BBD">Electric Purple</option>
+                                    <option value="#00E5FF">Cyan Blue</option>
+                                    <option value="#087BBD">Deep Teal</option>
                                     <option value="transparent">No Background</option>
                                   </select>
  
@@ -8089,7 +8058,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 <button type="button" onClick={() => setScreen('settings')} className="text-xs font-bold text-[#00E5FF]">Back</button>
               </div>
               {activeInfoView === 'about' && <div className="space-y-2 text-sm text-[#B8C4CC]"><p className="font-bold text-white">Where every scroll sparks something new. Discover. Connect. Explore.</p><p>BlipNuvia is a social, creative and community platform built to help people discover ideas, connect with others, share stories and create.</p><p>Social: Instagram, TikTok, X, YouTube and Facebook — @blipnuvia.</p></div>}
-              {activeInfoView === 'features' && <ul className="list-disc pl-5 text-sm text-[#B8C4CC] space-y-1"><li>Discovery Feed</li><li>Communities</li><li>Stories</li><li>Studio and Creator Tools</li><li>Direct Messaging</li><li>BlipNuvia AI Assistant</li></ul>}
+              {activeInfoView === 'features' && <ul className="list-disc pl-5 text-sm text-[#B8C4CC] space-y-1"><li>BlipNuvia Feed</li><li>Communities</li><li>Stories</li><li>Studio and Creator Tools</li><li>Direct Messaging</li><li>BlipNuvia AI Assistant</li></ul>}
               {activeInfoView === 'guidelines' && <div className="text-sm text-[#B8C4CC] space-y-2"><p>Be respectful. Harassment, threats, hate, impersonation, spam, scams and fraud are prohibited.</p><p>Child sexual abuse material, grooming and exploitation of minors are strictly prohibited and may be reported to relevant authorities.</p><p>Clearly label adult-eligible content. Do not post explicit or 18+ material where minors can access it.</p></div>}
               {activeInfoView === 'safety' && <div className="text-sm text-[#B8C4CC] space-y-2"><p>BlipNuvia has a minimum registration age of 13. Teen accounts (13–17) are intended to receive age-appropriate content filtering. Where required, parent or guardian consent notices apply.</p><p>Use privacy settings, block or mute accounts and keywords, report abusive content, use a strong unique password and never share login codes.</p></div>}
               {activeInfoView === 'support' && <div className="text-sm text-[#B8C4CC] space-y-2"><p>For sign-in, profile, posting or safety issues, contact support.</p><p>Support: support@blipnuvia.com (fallback: blipnuvia@gmail.com)</p><p>Privacy: privacy@blipnuvia.com · Legal: legal@blipnuvia.com</p></div>}
@@ -8513,26 +8482,26 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       </div>
  
       {/* MOBILE BOTTOM NAVIGATION BAR */}
-      <nav className="md:hidden fixed bottom-2 inset-x-3 z-30 rounded-3xl bg-[#071923]/95 backdrop-blur-xl border border-[#124D60] shadow-[0_8px_30px_rgba(0,0,0,0.85)] px-2 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] flex items-center justify-around">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 w-full bg-[#071923]/95 backdrop-blur-xl border-t border-[#124D60] shadow-[0_-8px_30px_rgba(0,0,0,0.65)] px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] flex items-center justify-around">
         <button
           type="button"
           onClick={() => setScreen('home')}
-          className={`flex flex-col items-center gap-0.5 text-[10px] font-bold ${
+          className={`flex flex-col items-center gap-0.5 text-xs font-medium ${
             screen === 'home' ? 'text-[#00E5FF]' : 'text-[#888888]'
           }`}
         >
-          <Home size={19} />
+          <Home className="w-6 h-6" />
           <span>Home</span>
         </button>
  
         <button
           type="button"
           onClick={() => setScreen('discover')}
-          className={`flex flex-col items-center gap-0.5 text-[10px] font-bold ${
+          className={`flex flex-col items-center gap-0.5 text-xs font-medium ${
             screen === 'discover' ? 'text-[#00E5FF]' : 'text-[#888888]'
           }`}
         >
-          <Compass size={19} />
+          <Compass className="w-6 h-6" />
           <span>Discover</span>
         </button>
  
@@ -8550,17 +8519,17 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           aria-label="Create"
           className="h-10 w-12 rounded-2xl bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] text-[#000000] flex items-center justify-center shadow-[0_0_16px_rgba(0,229,255,0.55)]"
         >
-          <Plus size={22} strokeWidth={2.8} />
+          <Plus className="w-6 h-6" strokeWidth={2.8} />
         </button>
  
         <button
           type="button"
           onClick={() => setScreen('inbox')}
-          className={`relative flex flex-col items-center gap-0.5 text-[10px] font-bold ${
+          className={`relative flex flex-col items-center gap-0.5 text-xs font-medium ${
             screen === 'inbox' ? 'text-[#00E5FF]' : 'text-[#888888]'
           }`}
         >
-          <Inbox size={19} />
+          <Inbox className="w-6 h-6" />
           <span>Inbox</span>
           {unreadInboxCount > 0 && (
             <span className="absolute -top-1 right-0 h-2 w-2 rounded-full bg-[#00E5FF]" />
@@ -8573,11 +8542,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             if (!userId) setShowAuthModal(true);
             else setScreen('profile');
           }}
-          className={`flex flex-col items-center gap-0.5 text-[10px] font-bold ${
+          className={`flex flex-col items-center gap-0.5 text-xs font-medium ${
             screen === 'profile' ? 'text-[#00E5FF]' : 'text-[#888888]'
           }`}
         >
-          <UserRound size={19} />
+          <UserRound className="w-6 h-6" />
           <span>Profile</span>
         </button>
       </nav>
@@ -9753,7 +9722,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(
                   typeof window !== 'undefined' && userId
                     ? `${window.location.origin}/?profile=${userId}`
-                    : 'https://discovery.app'
+                    : (typeof window !== 'undefined' ? window.location.origin : '')
                 )}`}
                 alt="BlipNuvia Profile QR Code"
                 className="w-full h-full object-contain"
