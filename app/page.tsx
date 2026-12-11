@@ -879,70 +879,49 @@ export default function BlipNuviaApp() {
     };
   }, [debouncedSearchQuery, searchCategory, screen]);
  
-  const feedTouchStart = useRef<{ x: number; y: number } | null>(null);
+  const topTabTouchStart = useRef<{ x: number; y: number; group: 'home' | 'profile' | 'primary' } | null>(null);
   const homeTabs: HomeTab[] = ['For You', 'Following', 'Explore', 'Communities'];
+  const profileTabs = ['posts', 'videos', 'photos', 'saved', 'liked'] as const;
  
-  function handleFeedTouchStart(event: React.TouchEvent<HTMLElement>) {
-    if (screen !== 'home' || event.touches.length !== 1) return;
-    feedTouchStart.current = {
-      x: event.touches[0].clientX,
-      y: event.touches[0].clientY,
-    };
-  }
- 
-  function handleFeedTouchEnd(event: React.TouchEvent<HTMLElement>) {
-    const start = feedTouchStart.current;
-    feedTouchStart.current = null;
-    if (!start || screen !== 'home' || event.changedTouches.length !== 1) return;
-    const target = event.target as HTMLElement;
-    if (target.closest('input, textarea, select, [contenteditable="true"]')) return;
-    if (
-      target.closest('.overflow-x-auto') &&
-      !target.closest('[data-feed-tab-strip="true"]')
-    )
-      return;
-    const deltaX = event.changedTouches[0].clientX - start.x;
-    const deltaY = event.changedTouches[0].clientY - start.y;
-    if (Math.abs(deltaX) < 55 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
-    setHomeTab((currentTab) => {
-      const currentIndex = homeTabs.indexOf(currentTab);
-      const nextIndex = Math.max(
-        0,
-        Math.min(homeTabs.length - 1, currentIndex + (deltaX < 0 ? 1 : -1))
-      );
-      const nextTab = homeTabs[nextIndex];
-      if (nextTab !== 'Communities') setSelectedCommunityId(null);
-      return nextTab;
-    });
-  }
- 
- 
-  // Main-section swipe navigation. Nested horizontal controls and immersive views keep their own gestures.
-  const mainSwipeStart = useRef<{ x: number; y: number } | null>(null);
-  const mainSwipeScreens: Screen[] = ['home', 'discover', 'inbox', 'profile'];
-  function handleMainSwipeStart(event: React.TouchEvent<HTMLDivElement>) {
+  function handleTopTabTouchStart(event: React.TouchEvent<HTMLElement>, group: 'home' | 'profile' | 'primary') {
     if (event.touches.length !== 1) return;
-    if (!mainSwipeScreens.includes(screen) || activeConversationHandle || activeStory || screen === 'ai') return;
-    const target = event.target as HTMLElement;
-    if (target.closest('input, textarea, select, button, a, [contenteditable="true"], [data-no-main-swipe]')) return;
-    if (target.closest('.overflow-x-auto, .overflow-x-scroll, [role="dialog"]')) return;
-    mainSwipeStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+    topTabTouchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY, group };
   }
-  function handleMainSwipeEnd(event: React.TouchEvent<HTMLDivElement>) {
-    const start = mainSwipeStart.current;
-    mainSwipeStart.current = null;
-    if (!start || event.changedTouches.length !== 1 || !mainSwipeScreens.includes(screen)) return;
-    if (activeConversationHandle || activeStory || screen === 'ai') return;
-    const target = event.target as HTMLElement;
-    if (target.closest('input, textarea, select, button, a, [contenteditable="true"], [data-no-main-swipe], .overflow-x-auto, .overflow-x-scroll, [role="dialog"]')) return;
+ 
+  function handleTopTabTouchEnd(event: React.TouchEvent<HTMLElement>, group: 'home' | 'profile' | 'primary') {
+    const start = topTabTouchStart.current;
+    topTabTouchStart.current = null;
+    if (!start || start.group !== group || event.changedTouches.length !== 1) return;
     const dx = event.changedTouches[0].clientX - start.x;
     const dy = event.changedTouches[0].clientY - start.y;
-    if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
-    const current = mainSwipeScreens.indexOf(screen);
-    const next = Math.max(0, Math.min(mainSwipeScreens.length - 1, current + (dx < 0 ? 1 : -1)));
-    if (next !== current) setScreen(mainSwipeScreens[next]);
+    if (Math.abs(dx) < 38 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+    if (group === 'primary') {
+      const primaryScreens: Screen[] = ['home', 'discover', 'inbox', 'profile'];
+      const currentIndex = primaryScreens.indexOf(screen);
+      const nextIndex = Math.max(0, Math.min(primaryScreens.length - 1, currentIndex + (dx < 0 ? 1 : -1)));
+      if (nextIndex !== currentIndex) setScreen(primaryScreens[nextIndex]);
+    } else if (group === 'home') {
+      setHomeTab((current) => {
+        const index = homeTabs.indexOf(current);
+        const next = Math.max(0, Math.min(homeTabs.length - 1, index + (dx < 0 ? 1 : -1)));
+        const nextTab = homeTabs[next];
+        if (nextTab !== 'Communities') setSelectedCommunityId(null);
+        return nextTab;
+      });
+    } else {
+      setProfileTab((current) => {
+        const index = profileTabs.indexOf(current as (typeof profileTabs)[number]);
+        const next = Math.max(0, Math.min(profileTabs.length - 1, index + (dx < 0 ? 1 : -1)));
+        return profileTabs[next];
+      });
+    }
   }
  
+  useEffect(() => {
+    document.documentElement.style.minHeight = '100%';
+    document.body.style.minHeight = '100%';
+    document.body.style.margin = '0';
+  }, []);
  
 // Auth & User State
   const [userId, setUserId] = useState<string | null>(null);
@@ -4704,7 +4683,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
   const activeSelectedSound = selectedSoundId ? soundMap[selectedSoundId] || null : null;
  
   return (
-    <div onTouchStart={handleMainSwipeStart} onTouchEnd={handleMainSwipeEnd} className="min-h-screen w-full min-w-0 max-w-[100vw] overflow-x-hidden bg-[#000000] text-[#FFFFFF] pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-10">
+    <div className="flex min-h-dvh w-full min-w-0 max-w-[100vw] flex-col overflow-x-hidden bg-[#000000] text-[#FFFFFF]">
       {shareToast && (
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 rounded-full bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] text-[#000000] px-4 py-2 text-xs font-bold shadow-[0_0_20px_rgba(0,229,255,0.45)]">
           {shareToast}
@@ -4712,7 +4691,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       )}
  
       {/* DARK NEON TOP HEADER */}
-      <header className="sticky top-0 z-30 w-full max-w-[100vw] overflow-x-clip bg-[#000000]/90 backdrop-blur-xl border-b border-[#124D60]/70">
+      <header className="sticky top-0 z-30 w-full max-w-[100vw] overflow-x-clip bg-[#000000]/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl border-b border-[#124D60]/70">
         <div className="w-full max-w-4xl mx-auto min-w-0 px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
           <button
             type="button"
@@ -4816,8 +4795,22 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         )}
       </header>
  
+      {/* TOP-LEVEL SWIPE NAVIGATION */}
+      <nav aria-label="Primary navigation" data-no-main-swipe onTouchStart={(event) => handleTopTabTouchStart(event, 'primary')} onTouchEnd={(event) => handleTopTabTouchEnd(event, 'primary')} className="sticky top-[64px] z-20 flex w-full touch-pan-x items-center justify-around gap-1 border-b border-[#124D60]/70 bg-[#000000]/95 px-2 py-2 backdrop-blur-xl">
+        {([
+          { id: 'home', label: 'Home' },
+          { id: 'discover', label: 'Discover' },
+          { id: 'inbox', label: 'Inbox' },
+          { id: 'profile', label: 'Profile' },
+        ] as { id: Screen; label: string }[]).map((item) => (
+          <button key={item.id} type="button" onClick={() => setScreen(item.id)} className={`min-w-0 flex-1 rounded-full px-2 py-2 text-center text-xs font-bold transition-colors ${screen === item.id ? 'bg-[#00E5FF]/15 text-[#00E5FF]' : 'text-[#888888] hover:text-white'}`}>
+            {item.label}
+          </button>
+        ))}
+      </nav>
+ 
       {/* MAIN CONTAINER */}
-      <div className={`w-full min-w-0 mx-auto grid grid-cols-1 ${screen === 'profile' || screen === 'public_profile' || screen === 'inbox' ? 'max-w-none px-0 pt-0 pb-0 gap-0 md:grid-cols-1' : 'max-w-4xl px-3 sm:px-4 pt-4 pb-24 md:pb-6 md:grid-cols-12 gap-4 sm:gap-6'}`}>
+      <div className={`min-h-0 w-full min-w-0 flex-1 mx-auto grid grid-cols-1 ${screen === 'profile' || screen === 'public_profile' || screen === 'inbox' ? 'max-w-none px-0 pt-0 pb-[calc(5.25rem+env(safe-area-inset-bottom))] gap-0 md:grid-cols-1 md:pb-6' : 'max-w-4xl px-3 sm:px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-6 md:grid-cols-12 gap-4 sm:gap-6'}`}>
         {/* Desktop Navigation Rail */}
         <aside className={`${screen === 'profile' || screen === 'public_profile' || screen === 'inbox' ? 'hidden' : 'hidden md:flex md:col-span-3 flex-col gap-1.5 sticky top-20 self-start'}`}>
           {(
@@ -4857,17 +4850,17 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
         {/* PRIMARY SCREEN AREA */}
         <main
-          className={`min-w-0 w-full ${screen === 'profile' || screen === 'public_profile' || screen === 'inbox' ? 'md:col-span-1 space-y-0' : 'md:col-span-9 space-y-5'}`}
-          onTouchStart={handleFeedTouchStart}
-          onTouchEnd={handleFeedTouchEnd}
+          className={`flex min-h-0 min-w-0 w-full flex-1 flex-col ${screen === 'profile' || screen === 'public_profile' || screen === 'inbox' ? 'md:col-span-1 space-y-0' : 'md:col-span-9 space-y-5'}`}
         >
           {/* SCREEN 1: HOME */}
           {screen === 'home' && (
             <>
-              <div className="sticky top-[64px] md:top-0 z-20 bg-[#000000]/95 backdrop-blur-xl border-b border-[#124D60]">
+              <div className="sticky top-[104px] md:top-0 z-20 bg-[#000000]/95 backdrop-blur-xl border-b border-[#124D60]">
                 <div
-                  data-feed-tab-strip="true"
-                  className="flex items-center justify-center gap-5 sm:gap-8 overflow-x-auto scrollbar-hide px-3"
+                  data-top-tabs="home"
+                  onTouchStart={(event) => handleTopTabTouchStart(event, 'home')}
+                  onTouchEnd={(event) => handleTopTabTouchEnd(event, 'home')}
+                  className="flex touch-pan-x items-center justify-start gap-5 overflow-x-auto overscroll-x-contain scrollbar-hide px-3 sm:justify-center sm:gap-8"
                 >
                   {(['For You', 'Following', 'Explore', 'Communities'] as HomeTab[]).map((tab) => {
                     const active = homeTab === tab;
@@ -7741,7 +7734,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
           {/* INBOX SCREEN */}
           {screen === 'inbox' && (
-            <div className={`${activeConversationHandle ? 'fixed inset-0 z-40 h-[100dvh] w-full overflow-hidden rounded-none border-0 px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)]' : 'min-h-[calc(100dvh-9.5rem)] md:min-h-[calc(100dvh-5rem)] w-full rounded-none md:rounded-none border-0 md:border-0 px-4 sm:px-6 py-5 sm:py-7'} bg-[#071923] space-y-4 flex flex-col`}>
+            <div className={`${activeConversationHandle ? 'fixed inset-0 z-40 h-[100dvh] w-full overflow-hidden rounded-none border-0 px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)]' : 'min-h-full flex-1 w-full rounded-none md:rounded-none border-0 md:border-0 px-4 sm:px-6 py-5 sm:py-7'} bg-[#071923] space-y-4 flex flex-col`}>
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2.5">
                   <h2 className="text-lg font-extrabold text-[#FFFFFF]">Inbox</h2>
@@ -7966,9 +7959,9 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   </form>
  
                   {/* Conversation List */}
-                  <div className="space-y-2">
+                  <div className="flex min-h-0 flex-1 flex-col space-y-2">
                     {conversations.length === 0 ? (
-                      <p className="text-xs text-[#888888] py-3 text-center">
+                      <p className="flex flex-1 items-center justify-center px-4 py-8 text-center text-xs text-[#888888]">
                         No conversations yet. Enter a @handle above to message any BlipNuvia member.
                       </p>
                     ) : (
@@ -8145,7 +8138,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             const isFollowingTarget = Boolean(targetId && followingIds.has(targetId));
  
             return (
-              <div className="min-h-[calc(100dvh-9.5rem)] md:min-h-[calc(100dvh-5rem)] w-full bg-[#071923] border-0 rounded-none overflow-hidden flex flex-col space-y-4 pb-5">
+              <div className="flex min-h-full w-full flex-1 flex-col space-y-4 overflow-hidden bg-[#071923] border-0 rounded-none pb-5">
                 <div className="h-40 sm:h-52 md:h-64 shrink-0 bg-gradient-to-r from-[#00E5FF]/35 via-[#00B8E6]/25 to-[#087BBD]/35 relative">
                   {targetProfile?.cover_url && (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -8245,7 +8238,12 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   </div>
  
                   {/* Profile Content Tabs */}
-                  <div className="flex items-center gap-2 overflow-x-auto border-b border-[#124D60]/70 pb-2">
+                  <div
+                    data-top-tabs="profile"
+                    onTouchStart={(event) => handleTopTabTouchStart(event, 'profile')}
+                    onTouchEnd={(event) => handleTopTabTouchEnd(event, 'profile')}
+                    className="flex touch-pan-x items-center gap-2 overflow-x-auto overscroll-x-contain border-b border-[#124D60]/70 pb-2"
+                  >
                     {(['posts', 'videos', 'photos', 'saved', 'liked'] as const).map((t) => (
                       <button
                         key={t}
@@ -8262,7 +8260,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     ))}
                   </div>
  
-                  <div className="space-y-4">
+                  <div className="flex min-h-0 flex-1 flex-col space-y-4">
                     {(() => {
                       let displayList = userPostsList;
                       if (profileTab === 'videos') {
@@ -8282,7 +8280,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       }
                       if (displayList.length === 0) {
                         return (
-                          <p className="text-xs text-[#888888] py-4 text-center">
+                          <p className="flex min-h-40 flex-1 items-center justify-center py-8 text-center text-xs text-[#888888]">
                             No {profileTab} to display yet.
                           </p>
                         );
@@ -8515,7 +8513,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       </div>
  
       {/* MOBILE BOTTOM NAVIGATION BAR */}
-      {!showComposer && !activeConversationHandle && screen !== 'ai' && !activeStory && <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 w-full bg-[#071923]/95 backdrop-blur-xl border-t border-[#124D60] shadow-[0_-8px_30px_rgba(0,0,0,0.65)] px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] flex items-center justify-around">
+      {!showComposer && !activeConversationHandle && screen !== 'ai' && !activeStory && <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 flex min-h-16 w-full items-center justify-around border-t border-[#124D60] bg-[#071923]/95 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.65)] backdrop-blur-xl">
         <button
           type="button"
           onClick={() => setScreen('home')}
@@ -8594,7 +8592,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         );
         return (
           <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <div className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-[#071923] border border-[#124D60] p-5 space-y-4 max-h-[88vh] overflow-y-auto">
+            <div className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-[#071923] border border-[#124D60] p-5 space-y-4 max-h-[88dvh] overflow-y-auto">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-[#00E5FF] to-[#087BBD] text-white flex items-center justify-center shrink-0">
@@ -8723,7 +8721,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
           <form
             onSubmit={handleUploadOriginalSound}
-            className="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-[#071923] border border-[#124D60] p-5 space-y-3.5 max-h-[90vh] overflow-y-auto"
+            className="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-[#071923] border border-[#124D60] p-5 space-y-3.5 max-h-[90dvh] overflow-y-auto"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-base font-extrabold text-[#FFFFFF]">Upload Original Sound</h3>
@@ -8978,7 +8976,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       {/* MODAL 4: IN-EDITOR ADD SOUND DRAWER */}
       {showEditorSoundSheet && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-[#071923] border border-[#124D60] p-5 space-y-3.5 max-h-[88vh] flex flex-col">
+          <div className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-[#071923] border border-[#124D60] p-5 space-y-3.5 max-h-[88dvh] flex flex-col">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-base font-extrabold text-[#FFFFFF]">Add Sound to Video</h3>
@@ -9355,10 +9353,10 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
       {/* MODAL 8: CREATE COMMUNITY MODAL */}
       {showCommunityModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-black/80 p-0 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm sm:items-center sm:p-4">
           <form
             onSubmit={handleCreateCommunity}
-            className="w-full max-w-md rounded-3xl bg-[#071923] border border-[#124D60] p-5 space-y-3"
+            className="flex min-h-[min(88dvh,42rem)] w-full max-w-md flex-col justify-center rounded-t-3xl border border-[#124D60] bg-[#071923] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-3 sm:min-h-0 sm:rounded-3xl"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-base font-extrabold text-[#FFFFFF]">Create Community</h3>
@@ -9590,7 +9588,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 controls
                 autoPlay
                 playsInline
-                className="max-h-[76vh] max-w-full rounded-2xl object-contain"
+                className="max-h-[76dvh] max-w-full rounded-2xl object-contain"
               />
             </div>
  
