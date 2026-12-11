@@ -14,14 +14,57 @@
   --brand-teal: #087bbd;
   --brand-sky: #38bdf8;
   --border-subtle: #222222;
+  --app-height: 100dvh;
+}
+ 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
  
 html,
 body {
-  background-color: #000000;
-  color: #ffffff;
+  width: 100%;
   min-height: 100%;
+  margin: 0;
+  background-color: var(--bg-main);
+  color: var(--text-main);
   color-scheme: dark;
+}
+ 
+html {
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+ 
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+  -webkit-tap-highlight-color: transparent;
+}
+ 
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+ 
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+ 
+img,
+video,
+canvas,
+svg {
+  max-width: 100%;
 }
  
 .blipnuvia-logo-glow {
@@ -40,4 +83,10 @@ body {
 .blipnuvia-neon-border {
   border: 1px solid rgba(0, 229, 255, 0.45);
   box-shadow: 0 0 16px rgba(8, 123, 189, 0.22);
+}
+ 
+@supports not (height: 100dvh) {
+  :root {
+    --app-height: 100vh;
+  }
 }
