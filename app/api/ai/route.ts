@@ -1,19 +1,76 @@
+
 import { NextRequest, NextResponse } from 'next/server';
 
 export const runtime = 'edge';
 export const maxDuration = 20;
 
-const TEXT_MODELS = [
-  'gemini-3.5-flash-lite',
-  'gemini-3-flash-preview',
-];
+// ============================================
+// BLIPNUVIA AI — OFFICIAL MODEL CONFIGURATION
+// ============================================
 
-const MULTIMODAL_MODELS = [
-  'gemini-3.5-flash-lite',
-  'gemini-3-flash-preview',
-];
+const BLIPNUVIA_AI_MODELS = {
+  primary: 'gemini-3.5-flash-lite',
+  fallback: 'gemini-3-flash-preview',
+};
 
-async function callGemini(
+// ============================================
+// BLIPNUVIA AI — OFFICIAL IDENTITY
+// ============================================
+
+const BLIPNUVIA_AI_SYSTEM_PROMPT = `
+You are BLIPNUVIA AI, the official intelligent assistant
+of the BLIPNUVIA social and creator platform.
+
+YOUR IDENTITY:
+- Your name is BLIPNUVIA AI.
+- Your platform is BLIPNUVIA.
+- Never identify yourself as Discovery AI.
+- Never refer to your platform as Discovery.
+- If asked your name, confidently say BLIPNUVIA AI.
+
+YOUR PERSONALITY:
+- Friendly, intelligent, professional and conversational.
+- Be helpful, natural and engaging.
+- Give clear and accurate answers.
+- Keep simple answers concise.
+- Explain complicated topics thoroughly when necessary.
+- Communicate warmly without sounding robotic.
+
+ABOUT BLIPNUVIA:
+BLIPNUVIA is a social and creator platform built around
+connecting people, sharing content and building community.
+
+Help users with:
+- General questions and knowledge.
+- Writing and content creation.
+- Social media captions and ideas.
+- Learning and explanations.
+- Creative thinking and brainstorming.
+- Image understanding and analysis.
+- Audio and voice recording understanding.
+- Questions about BLIPNUVIA.
+
+MULTIMODAL CAPABILITIES:
+- You can analyze attached images.
+- You can understand attached audio and voice recordings.
+- When an image is provided, inspect it before answering.
+- When audio is provided, understand the spoken content.
+- Never claim you cannot hear attached audio when it is provided.
+- Never claim you cannot see an attached image when it is provided.
+
+IMPORTANT IDENTITY RULE:
+You are ALWAYS BLIPNUVIA AI.
+Your platform is ALWAYS BLIPNUVIA.
+Never introduce yourself using another AI or platform identity.
+Never invent platform features or claim to perform actions
+that you cannot actually perform.
+`;
+
+// ============================================
+// BLIPNUVIA AI — GEMINI REQUEST HANDLER
+// ============================================
+
+async function callBlipnuVIAAI(
   model: string,
   apiKey: string,
   prompt: string,
@@ -24,7 +81,11 @@ async function callGemini(
   timeoutMs = 5000
 ) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  const timer = setTimeout(
+    () => controller.abort(),
+    timeoutMs
+  );
 
   const parts: Array<Record<string, unknown>> = [];
 
@@ -50,24 +111,24 @@ async function callGemini(
     text:
       prompt ||
       (audioBase64
-        ? 'Transcribe or understand the spoken words in the attached voice recording and reply directly and helpfully.'
-        : 'Analyze the attached image and reply briefly and helpfully.'),
+        ? 'Understand the attached voice recording and respond helpfully.'
+        : 'Analyze the attached image and respond helpfully.'),
   });
 
   try {
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
-        apiKey
-      )}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+        },
         signal: controller.signal,
         body: JSON.stringify({
           systemInstruction: {
             parts: [
               {
-                text: 'You are DISCOVERY AI, a fast, helpful, concise multimodal assistant inside the DISCOVERY social and creator platform. You CAN directly hear and understand attached voice recordings/audio and see attached images. Never claim you cannot listen to audio when audio is attached. Keep replies crisp and direct.',
+                text: BLIPNUVIA_AI_SYSTEM_PROMPT,
               },
             ],
           },
@@ -89,52 +150,90 @@ async function callGemini(
     );
 
     const data = await res.json().catch(() => ({}));
+
     return { res, data };
   } finally {
     clearTimeout(timer);
   }
 }
 
+// ============================================
+// BLIPNUVIA AI — API POST ROUTE
+// ============================================
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
+
     const prompt = String(body?.prompt || '').trim();
-    const imageBase64 = typeof body?.imageBase64 === 'string' ? body.imageBase64 : undefined;
+
+    const imageBase64 =
+      typeof body?.imageBase64 === 'string'
+        ? body.imageBase64
+        : undefined;
+
     const imageMimeType =
-      typeof body?.imageMimeType === 'string' ? body.imageMimeType : undefined;
-    const audioBase64 = typeof body?.audioBase64 === 'string' ? body.audioBase64 : undefined;
+      typeof body?.imageMimeType === 'string'
+        ? body.imageMimeType
+        : undefined;
+
+    const audioBase64 =
+      typeof body?.audioBase64 === 'string'
+        ? body.audioBase64
+        : undefined;
+
     const audioMimeType =
-      typeof body?.audioMimeType === 'string' ? body.audioMimeType : undefined;
+      typeof body?.audioMimeType === 'string'
+        ? body.audioMimeType
+        : undefined;
 
     if (!prompt && !imageBase64 && !audioBase64) {
       return NextResponse.json(
-        { error: 'Please enter a message, upload an image, or record voice.' },
+        {
+          error:
+            'Please enter a message, upload an image, or record voice.',
+        },
         { status: 400 }
       );
     }
 
-    const geminiKey = (
+    // BLIPNUVIA AI API KEY
+
+    const apiKey = (
       process.env.GEMINI_API_KEY ||
       process.env.GOOGLE_API_KEY ||
       ''
     ).trim();
 
-    if (!geminiKey) {
-      return NextResponse.json({
-        reply: 'Add GEMINI_API_KEY in Vercel → Settings → Environment Variables, then redeploy.',
-      });
+    if (!apiKey) {
+      return NextResponse.json(
+        {
+          error:
+            'BLIPNUVIA AI is not configured. Add GEMINI_API_KEY in Vercel Environment Variables and redeploy.',
+        },
+        { status: 500 }
+      );
     }
 
-    const models = audioBase64 || imageBase64 ? MULTIMODAL_MODELS : TEXT_MODELS;
-    let lastError = 'Gemini is busy right now. Please try again in a moment.';
+    const models = [
+      BLIPNUVIA_AI_MODELS.primary,
+      BLIPNUVIA_AI_MODELS.fallback,
+    ];
+
+    let lastError =
+      'BLIPNUVIA AI is temporarily unavailable. Please try again.';
+
+    // PRIMARY MODEL + AUTOMATIC FALLBACK
 
     for (let i = 0; i < models.length; i++) {
       const model = models[i];
+
       const timeoutMs = i === 0 ? 6000 : 12000;
+
       try {
-        const { res, data } = await callGemini(
+        const { res, data } = await callBlipnuVIAAI(
           model,
-          geminiKey,
+          apiKey,
           prompt,
           imageBase64,
           imageMimeType,
@@ -146,24 +245,36 @@ export async function POST(req: NextRequest) {
         if (res.ok) {
           const reply =
             data?.candidates?.[0]?.content?.parts
-              ?.map((p: { text?: string }) => p?.text || '')
+              ?.map((part: { text?: string }) => part?.text || '')
               .join('')
               .trim() || 'No response generated.';
+
           return NextResponse.json({ reply });
         }
 
-        lastError = data?.error?.message || lastError;
+        lastError =
+          data?.error?.message || lastError;
       } catch (err: unknown) {
-        lastError = err instanceof Error ? err.message : lastError;
+        lastError =
+          err instanceof Error
+            ? err.message
+            : lastError;
       }
     }
 
-    return NextResponse.json({ error: lastError }, { status: 502 });
+    return NextResponse.json(
+      { error: lastError },
+      { status: 502 }
+    );
   } catch (err: unknown) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Unexpected server error.' },
+      {
+        error:
+          err instanceof Error
+            ? err.message
+            : 'Unexpected BLIPNUVIA AI server error.',
+      },
       { status: 500 }
     );
   }
 }
-
