@@ -664,7 +664,7 @@ function BlipNuviaOrbitalBLogo({
             </span>
           </div>
           <span className="whitespace-nowrap text-[10px] leading-tight font-medium tracking-[0.06em] text-[#00E5FF]">
-            Discover · Connect · Belong
+            Connect • Belong
           </span>
         </div>
       )}
@@ -709,7 +709,7 @@ function BlipNuviaAIRobot({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
 }
  
 function getInitials(name?: string | null, handle?: string | null) {
-  const source = (name || handle || 'D').trim();
+  const source = (name || handle || 'B').trim();
   const parts = source.split(/\s+/);
   if (parts.length >= 2) {
     return (parts[0][0] + parts[1][0]).toUpperCase();
@@ -916,7 +916,35 @@ export default function BlipNuviaApp() {
     });
   }
  
-  // Auth & User State
+ 
+  // Main-section swipe navigation. Nested horizontal controls and immersive views keep their own gestures.
+  const mainSwipeStart = useRef<{ x: number; y: number } | null>(null);
+  const mainSwipeScreens: Screen[] = ['home', 'discover', 'inbox', 'profile'];
+  function handleMainSwipeStart(event: React.TouchEvent<HTMLDivElement>) {
+    if (event.touches.length !== 1) return;
+    if (!mainSwipeScreens.includes(screen) || activeConversationHandle || activeStory || screen === 'ai') return;
+    const target = event.target as HTMLElement;
+    if (target.closest('input, textarea, select, button, a, [contenteditable="true"], [data-no-main-swipe]')) return;
+    if (target.closest('.overflow-x-auto, .overflow-x-scroll, [role="dialog"]')) return;
+    mainSwipeStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+  }
+  function handleMainSwipeEnd(event: React.TouchEvent<HTMLDivElement>) {
+    const start = mainSwipeStart.current;
+    mainSwipeStart.current = null;
+    if (!start || event.changedTouches.length !== 1 || !mainSwipeScreens.includes(screen)) return;
+    if (activeConversationHandle || activeStory || screen === 'ai') return;
+    const target = event.target as HTMLElement;
+    if (target.closest('input, textarea, select, button, a, [contenteditable="true"], [data-no-main-swipe], .overflow-x-auto, .overflow-x-scroll, [role="dialog"]')) return;
+    const dx = event.changedTouches[0].clientX - start.x;
+    const dy = event.changedTouches[0].clientY - start.y;
+    if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+    const current = mainSwipeScreens.indexOf(screen);
+    const next = Math.max(0, Math.min(mainSwipeScreens.length - 1, current + (dx < 0 ? 1 : -1)));
+    if (next !== current) setScreen(mainSwipeScreens[next]);
+  }
+ 
+ 
+// Auth & User State
   const [userId, setUserId] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [savedAccounts, setSavedAccounts] = useState<Array<{ email: string; handle: string; avatar: string; displayName: string }>>([]);
@@ -4676,7 +4704,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
   const activeSelectedSound = selectedSoundId ? soundMap[selectedSoundId] || null : null;
  
   return (
-    <div className="min-h-screen w-full min-w-0 max-w-[100vw] overflow-x-hidden bg-[#000000] text-[#FFFFFF] pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-10">
+    <div onTouchStart={handleMainSwipeStart} onTouchEnd={handleMainSwipeEnd} className="min-h-screen w-full min-w-0 max-w-[100vw] overflow-x-hidden bg-[#000000] text-[#FFFFFF] pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-10">
       {shareToast && (
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 rounded-full bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] text-[#000000] px-4 py-2 text-xs font-bold shadow-[0_0_20px_rgba(0,229,255,0.45)]">
           {shareToast}
@@ -5519,9 +5547,10 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
           {/* SCREEN 3: BLIPNUVIA AI — UNIFIED MULTIMODAL COMPOSER */}
           {screen === 'ai' && (
-            <div className="bg-[#071923] border border-[#124D60]/70 rounded-3xl p-5 space-y-4">
-              <div className="flex items-center justify-between gap-3 border-b border-[#124D60]/70 pb-4">
+            <div className="fixed inset-0 z-40 flex h-[100dvh] w-full flex-col overflow-hidden bg-[#000000] px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)] sm:px-5">
+              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#124D60]/70 pb-4">
                 <div className="flex items-center gap-3.5">
+                  <button type="button" onClick={() => setScreen('home')} aria-label="Close BLIPNUVIA AI" className="h-9 w-9 rounded-full border border-[#124D60] text-[#00E5FF]">←</button>
                   <BlipNuviaAIRobot size="md" />
                   <div>
                     <h2 className="text-base font-extrabold text-[#FFFFFF]">BLIPNUVIA AI</h2>
@@ -5547,7 +5576,9 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 </div>
               )}
               {aiMessages.length === 0 && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="space-y-3">
+                  <div className="rounded-2xl border border-[#00E5FF]/25 bg-[#071923] p-4 text-sm leading-relaxed text-[#FFFFFF]">Hey buddy! I&apos;m BLIPNUVIA AI, your intelligent assistant. I&apos;m here to help you explore, connect, create and get more from the BlipNuvia community. What can I help you with today?</div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {[
                     'Give me post ideas for my BLIPNUVIA account',
                     'Draft a short video script about a new topic',
@@ -5563,9 +5594,10 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       ✨ {prompt}
                     </button>
                   ))}
+                  </div>
                 </div>
               )}
-              <div className="space-y-3 max-h-[380px] overflow-y-auto">
+              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain py-3">
                 {aiMessages.map((msg, i) => (
                   <div
                     key={i}
@@ -7709,7 +7741,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
           {/* INBOX SCREEN */}
           {screen === 'inbox' && (
-            <div className="bg-[#071923] border border-[#124D60]/70 rounded-3xl p-5 space-y-4">
+            <div className={`${activeConversationHandle ? 'fixed inset-0 z-40 h-[100dvh] w-full overflow-hidden rounded-none border-0 px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)]' : 'bg-[#071923] border border-[#124D60]/70 rounded-3xl p-5'} bg-[#071923] space-y-4 flex flex-col`}>
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2.5">
                   <h2 className="text-lg font-extrabold text-[#FFFFFF]">Inbox</h2>
@@ -7973,8 +8005,9 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 </>
               ) : (
                 /* Active Chat Thread */
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between border-b border-[#124D60]/70 pb-2.5">
+                <div className="flex min-h-0 flex-1 flex-col gap-3">
+                  <div className="flex items-center justify-between border-b border-[#124D60]/70 pb-2.5 shrink-0">
+                    <button type="button" onClick={() => { setActiveConversationHandle(''); setShowChatThreeDotMenu(false); setShowWallpaperPicker(false); }} aria-label="Back to inbox" className="h-9 w-9 rounded-full border border-[#124D60] text-[#00E5FF]">←</button>
                     <div>
                       <p className="text-sm font-extrabold text-[#FFFFFF]">
                         @{activeConversationHandle}
@@ -7982,7 +8015,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       <p className="text-[11px] text-[#888888]">Direct Message</p>
                     </div>
                   </div>
-                  <div className="space-y-2 max-h-[320px] overflow-y-auto p-2 rounded-2xl bg-[#000000] border border-[#124D60]/70">
+                  <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain p-3 rounded-2xl bg-[#000000] border border-[#124D60]/70">
                     {activeThreadMessages.length === 0 ? (
                       <p className="text-xs text-[#888888] text-center py-6">
                         Say hello to @{activeConversationHandle}!
@@ -8028,7 +8061,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     )}
                   </div>
                   {undoMessage && <div className="flex items-center justify-between rounded-xl border border-[#00E5FF]/40 bg-[#00E5FF]/10 px-3 py-2 text-xs text-white"><span>Message sent</span><button type="button" onClick={handleUndoMessage} className="font-extrabold text-[#00E5FF]">Undo</button></div>}
-                  <form onSubmit={(e) => handleSendMessage(e)} className="flex items-center gap-2">
+                  <form onSubmit={(e) => handleSendMessage(e)} className="shrink-0 flex items-center gap-2 rounded-2xl border border-[#00E5FF]/35 bg-[#071923] p-2 pb-[max(env(safe-area-inset-bottom),0.5rem)]">
                     <input
                       type="text"
                       value={msgBody}
@@ -8482,7 +8515,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       </div>
  
       {/* MOBILE BOTTOM NAVIGATION BAR */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 w-full bg-[#071923]/95 backdrop-blur-xl border-t border-[#124D60] shadow-[0_-8px_30px_rgba(0,0,0,0.65)] px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] flex items-center justify-around">
+      {!activeConversationHandle && screen !== 'ai' && !activeStory && <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 w-full bg-[#071923]/95 backdrop-blur-xl border-t border-[#124D60] shadow-[0_-8px_30px_rgba(0,0,0,0.65)] px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] flex items-center justify-around">
         <button
           type="button"
           onClick={() => setScreen('home')}
@@ -8549,7 +8582,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           <UserRound className="w-6 h-6" />
           <span>Profile</span>
         </button>
-      </nav>
+      </nav>}
  
       {/* MODAL 1: SOUND DETAIL & ATTRIBUTION MODAL */}
       {activeSoundDetail && (() => {
