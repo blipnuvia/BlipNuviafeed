@@ -4817,9 +4817,9 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       </header>
  
       {/* MAIN CONTAINER */}
-      <div className="w-full max-w-4xl mx-auto min-w-0 px-3 sm:px-4 pt-4 grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6">
+      <div className={`w-full min-w-0 mx-auto grid grid-cols-1 ${screen === 'profile' || screen === 'public_profile' || screen === 'inbox' ? 'max-w-none px-0 pt-0 pb-0 gap-0 md:grid-cols-1' : 'max-w-4xl px-3 sm:px-4 pt-4 pb-24 md:pb-6 md:grid-cols-12 gap-4 sm:gap-6'}`}>
         {/* Desktop Navigation Rail */}
-        <aside className="hidden md:flex md:col-span-3 flex-col gap-1.5 sticky top-20 self-start">
+        <aside className={`${screen === 'profile' || screen === 'public_profile' || screen === 'inbox' ? 'hidden' : 'hidden md:flex md:col-span-3 flex-col gap-1.5 sticky top-20 self-start'}`}>
           {(
             [
               { id: 'home', label: 'Home', icon: '🏠' },
@@ -4857,7 +4857,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
         {/* PRIMARY SCREEN AREA */}
         <main
-          className="min-w-0 w-full md:col-span-9 space-y-5"
+          className={`min-w-0 w-full ${screen === 'profile' || screen === 'public_profile' || screen === 'inbox' ? 'md:col-span-1 space-y-0' : 'md:col-span-9 space-y-5'}`}
           onTouchStart={handleFeedTouchStart}
           onTouchEnd={handleFeedTouchEnd}
         >
@@ -7741,7 +7741,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
           {/* INBOX SCREEN */}
           {screen === 'inbox' && (
-            <div className={`${activeConversationHandle ? 'fixed inset-0 z-40 h-[100dvh] w-full overflow-hidden rounded-none border-0 px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)]' : 'bg-[#071923] border border-[#124D60]/70 rounded-3xl p-5'} bg-[#071923] space-y-4 flex flex-col`}>
+            <div className={`${activeConversationHandle ? 'fixed inset-0 z-40 h-[100dvh] w-full overflow-hidden rounded-none border-0 px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)]' : 'min-h-[calc(100dvh-9.5rem)] md:min-h-[calc(100dvh-5rem)] w-full rounded-none md:rounded-none border-0 md:border-0 px-4 sm:px-6 py-5 sm:py-7'} bg-[#071923] space-y-4 flex flex-col`}>
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2.5">
                   <h2 className="text-lg font-extrabold text-[#FFFFFF]">Inbox</h2>
@@ -8145,8 +8145,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             const isFollowingTarget = Boolean(targetId && followingIds.has(targetId));
  
             return (
-              <div className="bg-[#071923] border border-[#124D60]/70 rounded-3xl overflow-hidden space-y-4 pb-5">
-                <div className="h-32 bg-gradient-to-r from-[#00E5FF]/35 via-[#00B8E6]/25 to-[#087BBD]/35 relative">
+              <div className="min-h-[calc(100dvh-9.5rem)] md:min-h-[calc(100dvh-5rem)] w-full bg-[#071923] border-0 rounded-none overflow-hidden flex flex-col space-y-4 pb-5">
+                <div className="h-40 sm:h-52 md:h-64 shrink-0 bg-gradient-to-r from-[#00E5FF]/35 via-[#00B8E6]/25 to-[#087BBD]/35 relative">
                   {targetProfile?.cover_url && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -8157,7 +8157,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   )}
                 </div>
  
-                <div className="px-5 -mt-12 space-y-3">
+                <div className="px-5 sm:px-7 -mt-12 space-y-4 flex-1">
                   <div className="flex items-end justify-between gap-3">
                     <div className="h-20 w-20 rounded-full p-[2.5px] bg-gradient-to-tr from-[#00E5FF] to-[#087BBD]">
                       <div className="h-full w-full rounded-full bg-[#071923] overflow-hidden flex items-center justify-center text-xl font-extrabold text-white">
@@ -8515,7 +8515,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       </div>
  
       {/* MOBILE BOTTOM NAVIGATION BAR */}
-      {!activeConversationHandle && screen !== 'ai' && !activeStory && <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 w-full bg-[#071923]/95 backdrop-blur-xl border-t border-[#124D60] shadow-[0_-8px_30px_rgba(0,0,0,0.65)] px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] flex items-center justify-around">
+      {!showComposer && !activeConversationHandle && screen !== 'ai' && !activeStory && <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 w-full bg-[#071923]/95 backdrop-blur-xl border-t border-[#124D60] shadow-[0_-8px_30px_rgba(0,0,0,0.65)] px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] flex items-center justify-around">
         <button
           type="button"
           onClick={() => setScreen('home')}
@@ -9089,8 +9089,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
       {/* MODAL 6: UNIFIED COMPOSER (POSTS, STORIES & DIRECT LINK TO VIDEO STUDIO) */}
       {showComposer && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-[#071923] border border-[#124D60] p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-[100] h-[100dvh] w-screen overflow-hidden bg-[#000000] flex items-stretch justify-stretch">
+          <div className="w-full h-full min-h-0 max-w-none rounded-none border-0 bg-[#071923] px-4 sm:px-7 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1rem)] space-y-4 overflow-y-auto overscroll-contain">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <button
@@ -9136,7 +9136,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               </button>
             </div>
  
-            <form onSubmit={handleCreateContent} className="space-y-3">
+            <form onSubmit={handleCreateContent} className="w-full max-w-4xl mx-auto space-y-4">
               {composerMode === 'post' && (
                 <input
                   type="text"
@@ -9147,7 +9147,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 />
               )}
               <textarea
-                rows={3}
+                rows={6}
                 value={postBody}
                 onChange={(e) => setPostBody(e.target.value)}
                 placeholder={
@@ -9155,7 +9155,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     ? 'Add a caption for your 24h story...'
                     : 'Share something with BlipNuvia... (#hashtags, @mentions)'
                 }
-                className="w-full rounded-2xl border border-[#124D60] bg-[#000000] px-3.5 py-2.5 text-sm text-[#FFFFFF]"
+                className="w-full min-h-36 sm:min-h-48 rounded-2xl border border-[#124D60] bg-[#000000] px-4 py-4 text-base text-[#FFFFFF] resize-y"
               />
  
               <input
