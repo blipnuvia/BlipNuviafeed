@@ -1,4 +1,3 @@
-
 // app/page.tsx
  
  
@@ -4727,11 +4726,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               type="button"
               onClick={() => setScreen('ai')}
               aria-label="Open BlipNuvia AI"
-              className={`h-10 px-3 rounded-full text-sm font-bold flex items-center justify-center gap-1.5 leading-none transition ${
-                screen === 'ai'
-                  ? 'bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] text-[#000000] shadow-[0_0_16px_rgba(0,229,255,0.45)]'
-                  : 'bg-[#071923] border border-[#124D60] text-[#FFFFFF] hover:border-[#00E5FF]'
-              }`}
+              className="h-10 px-3 rounded-full text-sm font-bold flex items-center justify-center gap-1.5 leading-none transition bg-[#071923] border border-[#124D60] text-[#FFFFFF] hover:border-[#00E5FF]"
             >
               <Sparkles size={16} />
               <span>AI</span>
