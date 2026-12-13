@@ -802,6 +802,8 @@ export default function BlipNuviaApp() {
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
   const [searchCategory, setSearchCategory] = useState<SearchCategory>('Top');
   const [showSearchBar, setShowSearchBar] = useState(false);
+  const [focusDiscoverSearch, setFocusDiscoverSearch] = useState(false);
+  const discoverSearchInputRef = useRef<HTMLInputElement | null>(null);
   const [showTopMoreMenu, setShowTopMoreMenu] = useState(false);
   const [liveSearchLoading, setLiveSearchLoading] = useState(false);
   const [liveSearchData, setLiveSearchData] = useState<{
@@ -823,6 +825,15 @@ export default function BlipNuviaApp() {
     }, 400);
     return () => clearTimeout(timer);
   }, [searchQuery]);
+ 
+  useEffect(() => {
+    if (screen !== 'discover' || !focusDiscoverSearch) return;
+    const frame = window.requestAnimationFrame(() => {
+      discoverSearchInputRef.current?.focus();
+    });
+    setFocusDiscoverSearch(false);
+    return () => window.cancelAnimationFrame(frame);
+  }, [screen, focusDiscoverSearch]);
  
   useEffect(() => {
     const q = debouncedSearchQuery;
@@ -4716,7 +4727,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           <div className="relative flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
-              onClick={() => setShowSearchBar((prev) => !prev)}
+              onClick={() => {
+                setSearchQuery('');
+                setSearchCategory('Top');
+                setShowSearchBar(false);
+                setFocusDiscoverSearch(true);
+                setScreen('discover');
+              }}
               aria-label="Search"
               className="flex h-10 w-10 shrink-0 rounded-full bg-[#071923] border border-[#124D60] items-center justify-center text-[#FFFFFF] hover:border-[#00E5FF]"
             >
@@ -4766,7 +4783,6 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           </div>
         </div>
  
-        {showSearchBar && <div className="mx-auto w-full max-w-4xl px-4 pb-3"><div className="relative"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#00D4FF]" /><input value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); if (e.target.value.trim()) setScreen('discover'); }} placeholder="Search BlipNuvia..." className="w-full rounded-full border border-[#124D60] bg-[#0D2028] py-2.5 pl-9 pr-3 text-xs text-white outline-none" /></div></div>}
  
       </header>}
  
@@ -5165,7 +5181,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 <h1 className="shrink-0 text-lg font-extrabold text-white">Discover</h1>
                 <div className="relative min-w-0 flex-1">
                   <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#00D4FF]" />
-                  <input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search creators, sounds, communities..." className="w-full rounded-full border border-[#124D60] bg-[#0D2028] py-2.5 pl-9 pr-3 text-xs text-white outline-none focus:border-[#00D4FF]" />
+                  <input ref={discoverSearchInputRef} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search people, posts, creators, communities..." className="w-full rounded-full border border-[#124D60] bg-[#0D2028] py-2.5 pl-9 pr-3 text-xs text-white outline-none focus:border-[#00D4FF]" />
                 </div>
               </div>
               {!searchQuery && <section className="rounded-2xl border border-[#00D4FF]/30 bg-gradient-to-r from-[#0D3440] to-[#0D2028] p-4">
@@ -8194,10 +8210,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         </button>
                         <button
                           type="button"
-                          onClick={() => setScreen('sounds')}
+                          onClick={() => {
+                            setActiveSettingsSection('overview');
+                            setScreen('settings');
+                          }}
                           className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] text-[#000000] text-xs font-bold"
                         >
-                          My Sounds
+                          Manage Cover
                         </button>
                       </div>
                     ) : (
@@ -8537,7 +8556,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           <button onClick={() => { setShowCreateMenu(false); setComposerMode('post'); setPostType('text'); setShowComposer(true); }} className="mt-3 w-full rounded-full border border-[#00D4FF]/40 py-3 text-xs font-bold text-[#00D4FF]">Write a text post</button>
         </section>
       </div>}
-
+ 
       {/* MOBILE BOTTOM NAVIGATION BAR */}
       {!showComposer && !activeConversationHandle && screen !== 'ai' && !activeStory && <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 flex min-h-16 w-full items-center justify-around border-t border-[#124D60] bg-[#071318]/95 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.65)] backdrop-blur-xl">
         <button
