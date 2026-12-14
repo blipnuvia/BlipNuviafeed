@@ -112,7 +112,7 @@ type SoundTab =
   | 'Trending'
   | 'Original'
   | 'Voice Clips'
-  | 'My Sounds'
+  | 'Your Audio'
   | 'Favorites'
   | 'Recently Used';
  
@@ -1931,7 +1931,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setSoundUploadPreviewUrl('');
       setSoundRightsConfirmed(false);
       setShowSoundUploadModal(false);
-      setSoundTab('My Sounds');
+      setSoundTab('Your Audio');
       showToast('Original sound uploaded to BlipNuvia Sounds!');
       await loadAllData(userId);
     } catch (err: unknown) {
@@ -2089,8 +2089,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       handleResetVoiceClipRecorder();
       setVoiceClipTitle('');
       setShowVoiceSoundModal(false);
-      setSoundTab('My Sounds');
-      showToast('Voice clip saved to My Sounds!');
+      setSoundTab('Your Audio');
+      showToast('Voice clip saved to Your Audio!');
       await loadAllData(userId);
     } catch (err: unknown) {
       setVoiceClipError(err instanceof Error ? err.message : 'Failed to save voice clip.');
@@ -3729,7 +3729,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       list = list.filter((s) => s.sound_type !== 'voice');
     } else if (activeTab === 'Voice Clips') {
       list = list.filter((s) => s.sound_type === 'voice');
-    } else if (activeTab === 'My Sounds') {
+    } else if (activeTab === 'Your Audio') {
       list = list.filter((s) => s.creator_id === userId);
     } else if (activeTab === 'Favorites') {
       list = list.filter((s) => favoriteSoundIds.has(s.id));
@@ -5127,7 +5127,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       'Trending',
                       'Original',
                       'Voice Clips',
-                      'My Sounds',
+                      'Your Audio',
                       'Favorites',
                       'Recently Used',
                     ] as SoundTab[]
@@ -5159,7 +5159,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     No sounds in {soundTab} yet.
                   </p>
                   <p className="text-xs text-[#888888]">
-                    {soundTab === 'My Sounds'
+                    {soundTab === 'Your Audio'
                       ? 'Upload an original audio file or record a voice clip to build your library.'
                       : soundTab === 'Favorites'
                       ? 'Tap the bookmark icon on any sound to save it here.'
@@ -8153,11 +8153,6 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             const userPostsList = visiblePosts
               .filter((p) => (p.author_id || p.user_id) === targetId)
               .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-            const userSoundsList = sounds.filter(
-              (s) =>
-                s.creator_id === targetId &&
-                (isOwnProfile || (s.is_public !== false && s.moderation_status === 'approved'))
-            );
             const targetFollowers = follows.filter((f) => f.following_id === targetId).length;
             const targetFollowing = follows.filter((f) => f.follower_id === targetId).length;
             const isFollowingTarget = Boolean(targetId && followingIds.has(targetId));
@@ -8262,10 +8257,6 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     <span>
                       <strong className="text-[#FFFFFF]">{userPostsList.length}</strong>{' '}
                       <span className="text-[#888888]">Posts</span>
-                    </span>
-                    <span>
-                      <strong className="text-[#00E5FF]">{userSoundsList.length}</strong>{' '}
-                      <span className="text-[#888888]">Sounds</span>
                     </span>
                   </div>
  
@@ -8589,7 +8580,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             setShowCreateMenu(true);
           }}
           aria-label="Create"
-          className="h-10 w-12 rounded-2xl bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] text-[#000000] flex items-center justify-center shadow-[0_0_16px_rgba(0,229,255,0.55)]"
+          className="h-10 w-12 rounded-2xl border border-[#24515C] bg-[#0D2028] text-[#B8C4CC] flex items-center justify-center transition hover:border-[#00E5FF] hover:text-[#00E5FF]"
         >
           <Plus className="w-6 h-6" strokeWidth={2.8} />
         </button>
@@ -8923,7 +8914,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   ? 'Recording in progress...'
                   : voiceClipState === 'paused'
                   ? 'Recording paused'
-                  : 'Recording ready — preview or save to My Sounds'}
+                  : 'Recording ready — preview or save to Your Audio'}
               </p>
  
               <div className="flex items-center justify-center gap-2 flex-wrap">
@@ -9006,7 +8997,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   disabled={savingVoiceClip}
                   className="w-full py-2.5 rounded-full bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] text-[#000000] text-xs font-extrabold disabled:opacity-50"
                 >
-                  {savingVoiceClip ? 'Saving to My Sounds...' : 'Save to My Sounds'}
+                  {savingVoiceClip ? 'Saving to Your Audio...' : 'Save to Your Audio'}
                 </button>
               </>
             )}
@@ -9055,7 +9046,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   'Trending',
                   'Original',
                   'Voice Clips',
-                  'My Sounds',
+                  'Your Audio',
                   'Favorites',
                   'Recently Used',
                 ] as SoundTab[]
