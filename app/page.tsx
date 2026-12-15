@@ -893,44 +893,41 @@ export default function BlipNuviaApp() {
     };
   }, [debouncedSearchQuery, searchCategory, screen]);
  
-  const topTabTouchStart = useRef<{ x: number; y: number; group: 'home' | 'profile' | 'primary' } | null>(null);
+  const topTabTouchStart = useRef<{ x: number; y: number } | null>(null);
   const homeTabs: HomeTab[] = ['For You', 'Following', 'Explore', 'Communities'];
-  const profileTabs = ['posts', 'videos', 'photos', 'saved', 'liked'] as const;
- 
-  function handleTopTabTouchStart(event: React.TouchEvent<HTMLElement>, group: 'home' | 'profile' | 'primary') {
-    if (event.touches.length !== 1) return;
-    topTabTouchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY, group };
+
+  function handleHomeTabTouchStart(event: React.TouchEvent<HTMLElement>) {
+    if (event.touches.length !== 1) {
+      topTabTouchStart.current = null;
+      return;
+    }
+    event.stopPropagation();
+    topTabTouchStart.current = {
+      x: event.touches[0].clientX,
+      y: event.touches[0].clientY,
+    };
   }
- 
-  function handleTopTabTouchEnd(event: React.TouchEvent<HTMLElement>, group: 'home' | 'profile' | 'primary') {
+
+  function handleHomeTabTouchEnd(event: React.TouchEvent<HTMLElement>) {
+    event.stopPropagation();
     const start = topTabTouchStart.current;
     topTabTouchStart.current = null;
-    if (!start || start.group !== group || event.changedTouches.length !== 1) return;
+    if (!start || event.changedTouches.length !== 1) return;
+
     const dx = event.changedTouches[0].clientX - start.x;
     const dy = event.changedTouches[0].clientY - start.y;
-    if (Math.abs(dx) < 38 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-    if (group === 'primary') {
-      const primaryScreens: Screen[] = ['home', 'discover', 'inbox', 'profile'];
-      const currentIndex = primaryScreens.indexOf(screen);
-      const nextIndex = Math.max(0, Math.min(primaryScreens.length - 1, currentIndex + (dx < 0 ? 1 : -1)));
-      if (nextIndex !== currentIndex) setScreen(primaryScreens[nextIndex]);
-    } else if (group === 'home') {
-      setHomeTab((current) => {
-        const index = homeTabs.indexOf(current);
-        const next = Math.max(0, Math.min(homeTabs.length - 1, index + (dx < 0 ? 1 : -1)));
-        const nextTab = homeTabs[next];
-        if (nextTab !== 'Communities') setSelectedCommunityId(null);
-        return nextTab;
-      });
-    } else {
-      setProfileTab((current) => {
-        const index = profileTabs.indexOf(current as (typeof profileTabs)[number]);
-        const next = Math.max(0, Math.min(profileTabs.length - 1, index + (dx < 0 ? 1 : -1)));
-        return profileTabs[next];
-      });
-    }
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+
+    setHomeTab((current) => {
+      const index = homeTabs.indexOf(current);
+      if (index < 0) return current;
+      const nextIndex = Math.max(0, Math.min(homeTabs.length - 1, index + (dx < 0 ? 1 : -1)));
+      const nextTab = homeTabs[nextIndex];
+      if (nextTab !== 'Communities') setSelectedCommunityId(null);
+      return nextTab;
+    });
   }
- 
+
   useEffect(() => {
     document.documentElement.style.minHeight = '100%';
     document.body.style.minHeight = '100%';
@@ -1084,7 +1081,6 @@ export default function BlipNuviaApp() {
   const [inboxSearchQuery, setInboxSearchQuery] = useState('');
   const [showInboxSearch, setShowInboxSearch] = useState(false);
   const [showCreateMenu, setShowCreateMenu] = useState(false);
-  const primarySwipeStart = useRef<{ x: number; y: number } | null>(null);
   const [inboxFilter, setInboxFilter] = useState<'all' | 'activities' | 'followers' | 'system'>('all');
   const [activeConversationHandle, setActiveConversationHandle] = useState<string>('');
   const [msgRecipientHandle, setMsgRecipientHandle] = useState('');
@@ -1128,6 +1124,10 @@ export default function BlipNuviaApp() {
   const [editLocation, setEditLocation] = useState('');
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [coverCropZoom, setCoverCropZoom] = useState(1);
+  const [coverCropX, setCoverCropX] = useState(50);
+  const [coverCropY, setCoverCropY] = useState(50);
+  const [coverPreviewUrl, setCoverPreviewUrl] = useState('');
   const [savingSettings, setSavingSettings] = useState(false);
   const [settingsSavedBanner, setSettingsSavedBanner] = useState('');
   const [activeInfoView, setActiveInfoView] = useState<'about' | 'features' | 'guidelines' | 'safety' | 'support' | 'privacy' | 'terms' | 'deletion'>('about');
@@ -3460,6 +3460,54 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     }
   }
  
+  useEffect(() => {
+    if (!coverFile) {
+      setCoverPreviewUrl('');
+      setCoverCropZoom(1);
+      setCoverCropX(50);
+      setCoverCropY(50);
+      return;
+    }
+    const previewUrl = URL.createObjectURL(coverFile);
+    setCoverPreviewUrl(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [coverFile]);
+
+  async function createCroppedCoverImage(file: File): Promise<File> {
+    const imageUrl = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      await new Promise<void>((resolve, reject) => {
+        image.onload = () => resolve();
+        image.onerror = () => reject(new Error('Could not read the selected cover image.'));
+        image.src = imageUrl;
+      });
+      const outputWidth = 1500;
+      const outputHeight = 560;
+      const canvas = document.createElement('canvas');
+      canvas.width = outputWidth;
+      canvas.height = outputHeight;
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('Your browser could not prepare the cover crop.');
+      const baseScale = Math.max(outputWidth / image.width, outputHeight / image.height);
+      const scale = baseScale * coverCropZoom;
+      const drawWidth = image.width * scale;
+      const drawHeight = image.height * scale;
+      const overflowX = Math.max(0, drawWidth - outputWidth);
+      const overflowY = Math.max(0, drawHeight - outputHeight);
+      const offsetX = -(overflowX * coverCropX / 100);
+      const offsetY = -(overflowY * coverCropY / 100);
+      context.drawImage(image, offsetX, offsetY, drawWidth, drawHeight);
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob((result) => result ? resolve(result) : reject(new Error('Could not create the cropped cover image.')), 'image/jpeg', 0.92);
+      });
+      const baseName = file.name.replace(/\\.[^.]+$/, '') || 'blipnuvia-cover';
+      return new File([blob], `${baseName}-cropped.jpg`, { type: 'image/jpeg', lastModified: Date.now() });
+    } finally {
+      URL.revokeObjectURL(imageUrl);
+    }
+  }
+
   async function handleSaveSettings(e: React.FormEvent) {
     e.preventDefault();
     if (!supabase || !userId) return;
@@ -3471,7 +3519,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         avatarUrl = await uploadFileToSupabaseStorage(avatarFile, 'avatars');
       }
       if (coverFile) {
-        coverUrl = await uploadFileToSupabaseStorage(coverFile, 'covers');
+        const croppedCover = await createCroppedCoverImage(coverFile);
+        coverUrl = await uploadFileToSupabaseStorage(croppedCover, 'covers');
       }
       const cleanHandle = editHandle
         .trim()
@@ -4828,24 +4877,6 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
         {/* PRIMARY SCREEN AREA */}
         <main
-          data-main-swipe
-          onTouchStart={(event) => {
-            if ((event.target as HTMLElement).closest('[data-no-main-swipe], [data-top-tabs], input, textarea, select')) return;
-            if (event.touches.length === 1) primarySwipeStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY };
-          }}
-          onTouchEnd={(event) => {
-            const start = primarySwipeStart.current;
-            primarySwipeStart.current = null;
-            if (!start || event.changedTouches.length !== 1) return;
-            const dx = event.changedTouches[0].clientX - start.x;
-            const dy = event.changedTouches[0].clientY - start.y;
-            if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
-            const tabs: Screen[] = ['home', 'discover', 'inbox', 'profile'];
-            const index = tabs.indexOf(screen);
-            if (index < 0) return;
-            const next = Math.max(0, Math.min(tabs.length - 1, index + (dx < 0 ? 1 : -1)));
-            if (next !== index) setScreen(tabs[next]);
-          }}
           className={`flex min-h-0 min-w-0 w-full flex-1 flex-col overflow-y-auto overscroll-y-contain ${screen === 'profile' || screen === 'public_profile' || screen === 'inbox' || screen === 'discover' ? 'md:col-span-1 space-y-0' : 'md:col-span-9 space-y-5'}`}
         >
           {/* SCREEN 1: HOME */}
@@ -4854,8 +4885,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               <div className="sticky top-0 md:top-0 z-20 bg-[#071318]/95 backdrop-blur-xl border-b border-[#124D60]">
                 <div
                   data-top-tabs="home"
-                  onTouchStart={(event) => handleTopTabTouchStart(event, 'home')}
-                  onTouchEnd={(event) => handleTopTabTouchEnd(event, 'home')}
+                  onTouchStart={handleHomeTabTouchStart}
+                  onTouchEnd={handleHomeTabTouchEnd}
                   className="flex touch-pan-x items-center justify-start gap-5 overflow-x-auto overscroll-x-contain scrollbar-hide px-3 sm:justify-center sm:gap-8"
                 >
                   {(['For You', 'Following', 'Explore', 'Communities'] as HomeTab[]).map((tab) => {
@@ -7528,6 +7559,25 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                             onChange={(e) => setCoverFile(e.target.files?.[0] || null)}
                             className="w-full text-xs text-[#B8C4CC]"
                           />
+                          {coverPreviewUrl && (
+                            <div className="mt-3 space-y-3 rounded-2xl border border-[#15566A] bg-[#071923] p-3">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[11px] font-extrabold text-white">Adjust cover crop</span>
+                                <button type="button" onClick={() => { setCoverCropZoom(1); setCoverCropX(50); setCoverCropY(50); }} className="text-[10px] font-bold text-[#00E5FF]">Reset</button>
+                              </div>
+                              <div className="h-28 overflow-hidden rounded-xl border border-[#1B6578] bg-black">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img src={coverPreviewUrl} alt="Cover crop preview" className="h-full w-full object-cover" style={{ objectPosition: `${coverCropX}% ${coverCropY}%`, transform: `scale(${coverCropZoom})` }} />
+                              </div>
+                              <label className="block text-[10px] font-semibold text-[#B8C4CC]">Zoom · {coverCropZoom.toFixed(1)}×</label>
+                              <input type="range" min="1" max="2.5" step="0.1" value={coverCropZoom} onChange={(e) => setCoverCropZoom(Number(e.target.value))} className="w-full accent-[#00D4FF]" />
+                              <label className="block text-[10px] font-semibold text-[#B8C4CC]">Horizontal position</label>
+                              <input type="range" min="0" max="100" value={coverCropX} onChange={(e) => setCoverCropX(Number(e.target.value))} className="w-full accent-[#00D4FF]" />
+                              <label className="block text-[10px] font-semibold text-[#B8C4CC]">Vertical position</label>
+                              <input type="range" min="0" max="100" value={coverCropY} onChange={(e) => setCoverCropY(Number(e.target.value))} className="w-full accent-[#00D4FF]" />
+                              <p className="text-[10px] leading-relaxed text-[#78949E]">Preview the framing here. The adjusted crop is applied before your cover is uploaded.</p>
+                            </div>
+                          )}
                         </div>
                       </div>
                       <input
@@ -8163,108 +8213,76 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   <button type="button" onClick={() => setShowQrModal(true)} aria-label="Profile QR code" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0D2028] text-[#00D4FF]"><QrCode size={19} /></button>
                   <div className="flex items-center gap-2"><button type="button" onClick={() => setShowActivityModal(true)} className="rounded-full bg-[#0D2028] p-2 text-[#B8C4CC]"><Activity size={18} /></button><button type="button" onClick={() => setShowProfileDrawer(true)} className="rounded-full bg-[#0D2028] p-2 text-[#B8C4CC]"><UserPlus size={18} /></button><button type="button" onClick={() => setShowProfileDrawer(true)} className="rounded-full bg-[#0D2028] p-2 text-[#B8C4CC]"><Menu size={19} /></button></div>
                 </div>
-                <div className="h-32 sm:h-40 md:h-48 shrink-0 bg-gradient-to-r from-[#00E5FF]/35 via-[#00B8E6]/25 to-[#087BBD]/35 relative">
-                  {targetProfile?.cover_url && (
+                <div className="relative mx-3 mt-3 h-44 sm:h-56 shrink-0 overflow-hidden rounded-[1.75rem] border border-[#15566A]/70 bg-[#0A2029] shadow-[0_18px_55px_rgba(0,0,0,0.28)]">
+                  {targetProfile?.cover_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={targetProfile.cover_url}
-                      alt="Cover"
-                      className="h-full w-full object-cover"
-                    />
+                    <img src={targetProfile.cover_url} alt="Profile cover" className="h-full w-full object-cover" />
+                  ) : (
+                    <div className="h-full w-full bg-[radial-gradient(ellipse_at_18%_20%,rgba(0,229,255,0.34),transparent_42%),radial-gradient(ellipse_at_85%_80%,rgba(8,123,189,0.42),transparent_48%),linear-gradient(135deg,#071923,#0D303B)]" />
                   )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#041014]/90 via-[#041014]/10 to-[#041014]/15" />
+                  <div className="absolute left-4 top-4 rounded-full border border-white/15 bg-[#06141B]/55 px-3 py-1 text-[9px] font-black tracking-[0.22em] text-[#D8F9FF] backdrop-blur-md">BLIPNUVIA PROFILE</div>
+                  {isOwnProfile && (
+                    <button type="button" onClick={() => { setActiveSettingsSection('overview'); setScreen('settings'); }} className="absolute right-3 top-3 rounded-full border border-white/20 bg-[#06141B]/65 px-3 py-2 text-[10px] font-bold text-white backdrop-blur-md">
+                      <span className="inline-flex items-center gap-1.5"><Camera size={13} /> Edit cover</span>
+                    </button>
+                  )}
+                  <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3">
+                    <p className="max-w-[75%] text-xs font-semibold leading-relaxed text-white/85">Your space. Your story. Your community.</p>
+                    <span className="h-1.5 w-14 rounded-full bg-gradient-to-r from-[#00E5FF] to-[#087BBD]" />
+                  </div>
                 </div>
- 
-                <div className="px-5 sm:px-7 -mt-12 space-y-4 flex-1">
-                  <div className="flex flex-col items-center gap-3 text-center">
-                    <div className="h-20 w-20 rounded-full p-[2.5px] bg-gradient-to-tr from-[#00E5FF] to-[#087BBD]">
-                      <div className="h-full w-full rounded-full bg-[#071923] overflow-hidden flex items-center justify-center text-xl font-extrabold text-white">
+
+                <div className="relative z-10 -mt-10 px-4 sm:px-7 flex-1 space-y-5">
+                  <div className="flex items-end justify-between gap-3">
+                    <div className="h-24 w-24 shrink-0 rounded-[2rem] bg-gradient-to-br from-[#00E5FF] via-[#0AAACB] to-[#087BBD] p-[3px] shadow-[0_8px_30px_rgba(0,229,255,0.2)]">
+                      <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-[1.85rem] border-2 border-[#071318] bg-[#0D2028] text-2xl font-black text-white">
                         {targetProfile?.avatar_url ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={targetProfile.avatar_url}
-                            alt="Avatar"
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          getInitials(targetProfile?.full_name, targetProfile?.handle)
-                        )}
+                          <img src={targetProfile.avatar_url} alt="Profile avatar" className="h-full w-full object-cover" />
+                        ) : getInitials(targetProfile?.full_name, targetProfile?.handle)}
                       </div>
                     </div>
- 
-                    {isOwnProfile ? (
-                      <div className="flex justify-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setActiveSettingsSection('overview');
-                            setScreen('settings');
-                          }}
-                          className="px-3.5 py-1.5 rounded-full bg-[#000000] border border-[#124D60] text-xs font-bold text-[#FFFFFF]"
-                        >
-                          Edit Profile
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setActiveSettingsSection('overview');
-                            setScreen('settings');
-                          }}
-                          className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] text-[#000000] text-xs font-bold"
-                        >
-                          Manage Cover
-                        </button>
-                      </div>
-                    ) : (
-                      targetId && (
-                        <button
-                          type="button"
-                          onClick={() => handleToggleFollow(targetId)}
-                          className={`px-4 py-1.5 rounded-full text-xs font-bold ${
-                            isFollowingTarget
-                              ? 'bg-white/10 text-[#FFFFFF]'
-                              : 'bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] text-[#000000]'
-                          }`}
-                        >
+                    <div className="flex flex-wrap justify-end gap-2 pb-1">
+                      {isOwnProfile ? (
+                        <>
+                          <button type="button" onClick={() => { setActiveSettingsSection('overview'); setScreen('settings'); }} className="rounded-full border border-[#1B6578] bg-[#0A2029] px-4 py-2.5 text-[11px] font-extrabold text-white shadow-lg">Edit profile</button>
+                          <button type="button" onClick={() => { setActiveSettingsSection('overview'); setScreen('settings'); }} className="rounded-full bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] px-4 py-2.5 text-[11px] font-extrabold text-[#031116] shadow-[0_5px_22px_rgba(0,229,255,0.2)]">Customize</button>
+                        </>
+                      ) : targetId && (
+                        <button type="button" onClick={() => handleToggleFollow(targetId)} className={`rounded-full px-5 py-2.5 text-[11px] font-extrabold ${isFollowingTarget ? 'border border-white/15 bg-white/10 text-white' : 'bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] text-[#031116]'}`}>
                           {isFollowingTarget ? 'Following' : 'Follow'}
                         </button>
-                      )
-                    )}
+                      )}
+                    </div>
                   </div>
- 
-                  <div className="w-full text-center">
-                    <h2 className="justify-center text-lg font-extrabold text-[#FFFFFF] flex items-center gap-1.5">
-                      <span>{targetProfile?.full_name || 'BlipNuvia Member'}</span>
-                      {targetProfile?.is_verified && <BlipNuviaVerifiedBadge size={16} />}
-                    </h2>
-                    <p className="text-xs text-[#888888]">
-                      @{targetProfile?.handle || 'member'} ·{' '}
-                      {targetProfile?.profile_type || 'Personal'}
-                    </p>
-                    {targetProfile?.bio && (
-                      <p className="mt-2 text-xs text-[#B8C4CC]">{targetProfile.bio}</p>
-                    )}
+
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-2xl font-black tracking-tight text-white">{targetProfile?.full_name || 'BlipNuvia Member'}</h2>
+                      {targetProfile?.is_verified && <BlipNuviaVerifiedBadge size={18} />}
+                      <span className="rounded-full border border-[#1B6578]/70 bg-[#0B2630] px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-[#73DCEC]">{targetProfile?.profile_type || 'Personal'}</span>
+                    </div>
+                    <p className="text-xs font-semibold text-[#81A0AA]">@{targetProfile?.handle || 'member'}</p>
+                    {targetProfile?.bio && <p className="max-w-2xl text-sm leading-relaxed text-[#C0D0D5]">{targetProfile.bio}</p>}
                   </div>
- 
-                  <div className="flex items-center justify-center gap-5 text-xs">
-                    <span>
-                      <strong className="text-[#FFFFFF]">{targetFollowing}</strong>{' '}
-                      <span className="text-[#888888]">Following</span>
-                    </span>
-                    <span>
-                      <strong className="text-[#FFFFFF]">{targetFollowers}</strong>{' '}
-                      <span className="text-[#888888]">Followers</span>
-                    </span>
-                    <span>
-                      <strong className="text-[#FFFFFF]">{userPostsList.length}</strong>{' '}
-                      <span className="text-[#888888]">Posts</span>
-                    </span>
+
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { value: targetFollowing, label: 'Following' },
+                      { value: targetFollowers, label: 'Followers' },
+                      { value: userPostsList.length, label: 'Posts' },
+                    ].map((stat) => (
+                      <div key={stat.label} className="rounded-2xl border border-[#164A59]/70 bg-gradient-to-b from-[#0D2731] to-[#081920] px-2 py-3 text-center">
+                        <p className="text-lg font-black tabular-nums text-white">{stat.value}</p>
+                        <p className="mt-0.5 text-[10px] font-semibold text-[#8DA7AF]">{stat.label}</p>
+                      </div>
+                    ))}
                   </div>
- 
+
                   {/* Profile Content Tabs */}
                   <div
                     data-top-tabs="profile"
-                    onTouchStart={(event) => handleTopTabTouchStart(event, 'profile')}
-                    onTouchEnd={(event) => handleTopTabTouchEnd(event, 'profile')}
                     className="flex touch-pan-x items-center gap-2 overflow-x-auto overscroll-x-contain border-b border-[#124D60]/70 pb-2"
                   >
                     {(['posts', 'videos', 'photos', 'saved', 'liked'] as const).map((t) => (
