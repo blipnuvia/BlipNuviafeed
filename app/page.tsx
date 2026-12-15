@@ -1061,7 +1061,7 @@ export default function BlipNuviaApp() {
   // Public Profile & Social Modals + Profile Menu (Three Slanted Lines) + QR Code
   const [viewingProfileId, setViewingProfileId] = useState<string | null>(null);
   const [profileTab, setProfileTab] = useState<
-    'posts' | 'videos' | 'saved' | 'liked' | 'photos' | 'communities' | 'about'
+    'posts' | 'videos' | 'saved' | 'liked' | 'photos' | 'communities' | 'about' | 'private' | 'reposts'
   >('posts');
   const [followModalMode, setFollowModalMode] = useState<'followers' | 'following' | null>(null);
   const [followModalTargetId, setFollowModalTargetId] = useState<string | null>(null);
@@ -8206,134 +8206,91 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             const targetFollowers = follows.filter((f) => f.following_id === targetId).length;
             const targetFollowing = follows.filter((f) => f.follower_id === targetId).length;
             const isFollowingTarget = Boolean(targetId && followingIds.has(targetId));
- 
+            const savedIds = new Set(savedPosts.filter((item) => item.user_id === userId).map((item) => item.post_id));
+            const likedIds = new Set(likes.filter((item) => item.user_id === userId).map((item) => item.post_id));
+            let displayList = userPostsList;
+            if (profileTab === 'videos') displayList = userPostsList.filter((post) => post.type === 'video');
+            else if (profileTab === 'photos') displayList = userPostsList.filter((post) => post.type === 'photo');
+            else if (profileTab === 'saved' && isOwnProfile) displayList = visiblePosts.filter((post) => savedIds.has(post.id));
+            else if (profileTab === 'liked' && isOwnProfile) displayList = visiblePosts.filter((post) => likedIds.has(post.id));
+            else if (profileTab === 'private' && isOwnProfile) displayList = userPostsList.filter((post) => post.visibility === 'private');
+            else if (profileTab === 'reposts' && isOwnProfile) displayList = visiblePosts.filter((post) => repostedIds.includes(post.id));
+            else if (profileTab === 'communities') displayList = [];
             return (
-              <div className="flex min-h-full w-full flex-1 flex-col space-y-4 overflow-hidden bg-[#071318] border-0 rounded-none pb-5">
-                <div className="sticky top-0 z-20 flex shrink-0 items-center justify-between border-b border-[#124D60]/70 bg-[#071318]/95 px-4 py-3 pt-[max(env(safe-area-inset-top),0.75rem)] backdrop-blur-xl">
-                  <button type="button" onClick={() => setShowQrModal(true)} aria-label="Profile QR code" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0D2028] text-[#00D4FF]"><QrCode size={19} /></button>
-                  <div className="flex items-center gap-2"><button type="button" onClick={() => setShowActivityModal(true)} className="rounded-full bg-[#0D2028] p-2 text-[#B8C4CC]"><Activity size={18} /></button><button type="button" onClick={() => setShowProfileDrawer(true)} className="rounded-full bg-[#0D2028] p-2 text-[#B8C4CC]"><UserPlus size={18} /></button><button type="button" onClick={() => setShowProfileDrawer(true)} className="rounded-full bg-[#0D2028] p-2 text-[#B8C4CC]"><Menu size={19} /></button></div>
-                </div>
-                <div className="relative mx-3 mt-3 h-44 sm:h-56 shrink-0 overflow-hidden rounded-[1.75rem] border border-[#15566A]/70 bg-[#0A2029] shadow-[0_18px_55px_rgba(0,0,0,0.28)]">
-                  {targetProfile?.cover_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={targetProfile.cover_url} alt="Profile cover" className="h-full w-full object-cover" />
-                  ) : (
-                    <div className="h-full w-full bg-[radial-gradient(ellipse_at_18%_20%,rgba(0,229,255,0.34),transparent_42%),radial-gradient(ellipse_at_85%_80%,rgba(8,123,189,0.42),transparent_48%),linear-gradient(135deg,#071923,#0D303B)]" />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#041014]/90 via-[#041014]/10 to-[#041014]/15" />
-                  <div className="absolute left-4 top-4 rounded-full border border-white/15 bg-[#06141B]/55 px-3 py-1 text-[9px] font-black tracking-[0.22em] text-[#D8F9FF] backdrop-blur-md">BLIPNUVIA PROFILE</div>
-                  {isOwnProfile && (
-                    <button type="button" onClick={() => { setActiveSettingsSection('overview'); setScreen('settings'); }} className="absolute right-3 top-3 rounded-full border border-white/20 bg-[#06141B]/65 px-3 py-2 text-[10px] font-bold text-white backdrop-blur-md">
-                      <span className="inline-flex items-center gap-1.5"><Camera size={13} /> Edit cover</span>
-                    </button>
-                  )}
-                  <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3">
-                    <p className="max-w-[75%] text-xs font-semibold leading-relaxed text-white/85">Your space. Your story. Your community.</p>
-                    <span className="h-1.5 w-14 rounded-full bg-gradient-to-r from-[#00E5FF] to-[#087BBD]" />
+              <div className="flex min-h-full w-full flex-1 flex-col overflow-y-auto bg-[#03090D] pb-24 text-white">
+                <div className="sticky top-0 z-20 flex shrink-0 items-center justify-between border-b border-[#00B8D4]/20 bg-[#03090D]/95 px-4 py-3 pt-[max(env(safe-area-inset-top),0.75rem)] backdrop-blur-xl">
+                  <div className="flex items-center gap-2"><span className="text-sm font-black tracking-[0.14em] text-white">BLIPNUVIA</span><span className="hidden text-[10px] font-semibold text-[#00D4E8] sm:inline">Connect • Belong</span></div>
+                  <div className="flex items-center gap-2">
+                    <button type="button" aria-label="Find people" title="Add friends" onClick={() => { setSearchQuery(''); setFocusDiscoverSearch(true); setScreen('discover'); }} className="rounded-full border border-[#00D4E8]/25 bg-[#071923] p-2.5 text-[#00D4E8] shadow-[0_0_16px_rgba(0,212,232,0.08)]"><UserPlus size={18} /></button>
+                    <button type="button" aria-label="Profile QR code" title="Profile QR" onClick={() => setShowQrModal(true)} className="rounded-full border border-[#00D4E8]/25 bg-[#071923] p-2.5 text-[#00D4E8]"><QrCode size={18} /></button>
+                    <button type="button" aria-label="BLIPNUVIA PULSE" title="BLIPNUVIA PULSE" onClick={() => setScreen('notifications')} className="rounded-full border border-[#00D4E8]/25 bg-[#071923] p-2.5 text-[#00D4E8]"><Activity size={18} /></button>
+                    <button type="button" aria-label="Profile quick menu" title="Profile menu" onClick={() => { setActiveSettingsSection('overview'); setScreen('settings'); }} className="rounded-full border border-[#00D4E8]/25 bg-[#071923] p-2.5 text-[#00D4E8]"><Menu size={18} /></button>
                   </div>
                 </div>
 
-                <div className="relative z-10 -mt-10 px-4 sm:px-7 flex-1 space-y-5">
-                  <div className="flex items-end justify-between gap-3">
-                    <div className="h-24 w-24 shrink-0 rounded-[2rem] bg-gradient-to-br from-[#00E5FF] via-[#0AAACB] to-[#087BBD] p-[3px] shadow-[0_8px_30px_rgba(0,229,255,0.2)]">
-                      <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-[1.85rem] border-2 border-[#071318] bg-[#0D2028] text-2xl font-black text-white">
+                <div className="relative mx-3 mt-3 h-40 shrink-0 overflow-visible rounded-[1.55rem] border border-[#00D4E8]/45 bg-[#071923] shadow-[0_0_24px_rgba(0,212,232,0.12)] sm:mx-5 sm:h-56">
+                  <div className="absolute inset-0 overflow-hidden rounded-[1.5rem]">
+                    {targetProfile?.cover_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={targetProfile.cover_url} alt="Profile cover photo" className="h-full w-full object-cover" />
+                    ) : <div className="h-full w-full bg-[radial-gradient(ellipse_at_18%_20%,rgba(0,229,255,0.24),transparent_45%),radial-gradient(ellipse_at_85%_80%,rgba(8,123,189,0.3),transparent_48%),linear-gradient(135deg,#06131A,#0A2631)]" />}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#03090D]/35 to-transparent" />
+                  </div>
+                  {isOwnProfile && <button type="button" onClick={() => { setActiveSettingsSection('overview'); setScreen('settings'); }} aria-label="Change cover photo" className="absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-full border border-white/20 bg-black/65 px-3 py-2 text-[10px] font-bold text-white backdrop-blur"><Camera size={14} /> Cover</button>}
+                </div>
+
+                <div className="relative z-10 -mt-12 px-4 sm:-mt-16 sm:px-6">
+                  <div className="flex flex-wrap items-end justify-between gap-3">
+                    <div className="relative h-28 w-28 shrink-0 rounded-full bg-gradient-to-br from-[#00F0FF] via-[#00B8D4] to-[#087BBD] p-[3px] shadow-[0_0_25px_rgba(0,229,255,0.32)] sm:h-32 sm:w-32">
+                      <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-[3px] border-[#03090D] bg-[#0B2029] text-2xl font-black text-white">
                         {targetProfile?.avatar_url ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={targetProfile.avatar_url} alt="Profile avatar" className="h-full w-full object-cover" />
                         ) : getInitials(targetProfile?.full_name, targetProfile?.handle)}
                       </div>
+                      {isOwnProfile && <button type="button" onClick={() => { setActiveSettingsSection('overview'); setScreen('settings'); }} aria-label="Change profile picture" className="absolute bottom-1 right-1 flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#03090D] bg-[#00D4E8] text-[#001116] shadow-[0_0_14px_rgba(0,229,255,0.45)]"><Camera size={15} /></button>}
                     </div>
                     <div className="flex flex-wrap justify-end gap-2 pb-1">
-                      {isOwnProfile ? (
-                        <>
-                          <button type="button" onClick={() => { setActiveSettingsSection('overview'); setScreen('settings'); }} className="rounded-full border border-[#1B6578] bg-[#0A2029] px-4 py-2.5 text-[11px] font-extrabold text-white shadow-lg">Edit profile</button>
-                          <button type="button" onClick={() => { setActiveSettingsSection('overview'); setScreen('settings'); }} className="rounded-full bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] px-4 py-2.5 text-[11px] font-extrabold text-[#031116] shadow-[0_5px_22px_rgba(0,229,255,0.2)]">Customize</button>
-                        </>
-                      ) : targetId && (
-                        <button type="button" onClick={() => handleToggleFollow(targetId)} className={`rounded-full px-5 py-2.5 text-[11px] font-extrabold ${isFollowingTarget ? 'border border-white/15 bg-white/10 text-white' : 'bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] text-[#031116]'}`}>
-                          {isFollowingTarget ? 'Following' : 'Follow'}
-                        </button>
-                      )}
+                      {isOwnProfile ? <>
+                        <button type="button" onClick={() => { setActiveSettingsSection('overview'); setScreen('settings'); }} className="rounded-full border border-[#00D4E8]/50 bg-[#071923] px-4 py-2.5 text-[11px] font-extrabold text-white">Edit profile</button>
+                        <button type="button" onClick={() => { setActiveSettingsSection('overview'); setScreen('settings'); }} className="rounded-full bg-gradient-to-r from-[#00E5FF] to-[#00AFCB] px-4 py-2.5 text-[11px] font-extrabold text-[#001116] shadow-[0_0_18px_rgba(0,229,255,0.2)]">Customize</button>
+                      </> : targetId && <>
+                        <button type="button" onClick={() => handleToggleFollow(targetId)} className={`rounded-full px-5 py-2.5 text-[11px] font-extrabold ${isFollowingTarget ? 'border border-white/20 bg-white/10 text-white' : 'bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] text-[#031116]'}`}>{isFollowingTarget ? 'Following' : 'Follow'}</button>
+                        <button type="button" onClick={() => { if (targetProfile?.handle) { setMsgRecipientHandle(targetProfile.handle); setActiveConversationHandle(targetProfile.handle); setScreen('inbox'); } }} className="rounded-full border border-[#00D4E8]/40 bg-[#071923] px-4 py-2.5 text-[11px] font-bold text-[#00D4E8]">Message</button>
+                      </>}
                     </div>
                   </div>
 
-                  <div className="space-y-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-2xl font-black tracking-tight text-white">{targetProfile?.full_name || 'BlipNuvia Member'}</h2>
-                      {targetProfile?.is_verified && <BlipNuviaVerifiedBadge size={18} />}
-                      <span className="rounded-full border border-[#1B6578]/70 bg-[#0B2630] px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-[#73DCEC]">{targetProfile?.profile_type || 'Personal'}</span>
+                  <div className="mt-4 space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2"><h2 className="text-2xl font-black tracking-tight text-white">{targetProfile?.full_name || 'BlipNuvia Member'}</h2>{targetProfile?.is_verified && <BlipNuviaVerifiedBadge size={18} />}<span className="rounded-full border border-[#00D4E8]/25 bg-[#08232D] px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-[#73DCEC]">{targetProfile?.profile_type || 'Personal'}</span></div>
+                    <p className="text-xs font-semibold text-[#83AAB5]">@{targetProfile?.handle || 'member'}</p>
+                    {targetProfile?.bio && <p className="max-w-2xl whitespace-pre-wrap pt-1 text-sm leading-relaxed text-[#C4D5DA]">{targetProfile.bio}</p>}
+                  </div>
+
+                  {isOwnProfile && <div className="mt-4 rounded-2xl border border-[#00D4E8]/20 bg-[#071923]/80 p-3 shadow-[0_0_20px_rgba(0,212,232,0.05)]">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#00D4E8]/50 bg-[#0D2028] text-xs font-black text-white">{currentUserProfile?.avatar_url ? <img src={currentUserProfile.avatar_url} alt="Your avatar" className="h-full w-full object-cover" /> : getInitials(currentUserProfile?.full_name, currentUserProfile?.handle)}</div>
+                      <button type="button" onClick={() => { setComposerMode('post'); setPostType('text'); setShowComposer(true); }} className="min-w-0 flex-1 rounded-full border border-[#164A59] bg-[#03090D] px-4 py-3 text-left text-xs text-[#91AAB2]">What&apos;s on your mind?</button>
+                      <button type="button" onClick={() => { setComposerMode('post'); setPostType('photo'); setShowComposer(true); }} aria-label="Attach media" className="rounded-full p-2 text-[#00D4E8]"><Camera size={19} /></button>
                     </div>
-                    <p className="text-xs font-semibold text-[#81A0AA]">@{targetProfile?.handle || 'member'}</p>
-                    {targetProfile?.bio && <p className="max-w-2xl text-sm leading-relaxed text-[#C0D0D5]">{targetProfile.bio}</p>}
+                  </div>}
+
+                  <div className="mt-4 grid grid-cols-3 gap-2">
+                    {[{ value: targetFollowing, label: 'Following' }, { value: targetFollowers, label: 'Followers' }, { value: userPostsList.length, label: 'Posts' }].map((stat) => <div key={stat.label} className="rounded-2xl border border-[#00D4E8]/25 bg-gradient-to-b from-[#0B2630] to-[#06151C] px-2 py-3 text-center shadow-[0_0_18px_rgba(0,212,232,0.06)]"><p className="text-lg font-black tabular-nums text-white">{stat.value}</p><p className="mt-0.5 text-[10px] font-semibold text-[#91AAB2]">{stat.label}</p></div>)}
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2">
-                    {[
-                      { value: targetFollowing, label: 'Following' },
-                      { value: targetFollowers, label: 'Followers' },
-                      { value: userPostsList.length, label: 'Posts' },
-                    ].map((stat) => (
-                      <div key={stat.label} className="rounded-2xl border border-[#164A59]/70 bg-gradient-to-b from-[#0D2731] to-[#081920] px-2 py-3 text-center">
-                        <p className="text-lg font-black tabular-nums text-white">{stat.value}</p>
-                        <p className="mt-0.5 text-[10px] font-semibold text-[#8DA7AF]">{stat.label}</p>
-                      </div>
-                    ))}
+                  <div className="mt-5 flex touch-pan-x items-center gap-2 overflow-x-auto border-b border-[#124D60]/70 pb-2" data-top-tabs="profile">
+                    {(['posts', 'videos', 'photos', 'private', 'saved', 'liked', 'reposts', 'communities'] as const).map((tab) => <button key={tab} type="button" onClick={() => setProfileTab(tab)} className={`shrink-0 rounded-full px-3.5 py-2 text-[11px] font-bold capitalize transition ${profileTab === tab ? 'bg-[#00D4E8] text-[#001116] shadow-[0_0_14px_rgba(0,212,232,0.2)]' : 'text-[#91AAB2] hover:text-white'}`}>{tab}</button>)}
                   </div>
 
-                  {/* Profile Content Tabs */}
-                  <div
-                    data-top-tabs="profile"
-                    className="flex touch-pan-x items-center gap-2 overflow-x-auto overscroll-x-contain border-b border-[#124D60]/70 pb-2"
-                  >
-                    {(['posts', 'videos', 'photos', 'saved', 'liked'] as const).map((t) => (
-                      <button
-                        key={t}
-                        type="button"
-                        onClick={() => setProfileTab(t)}
-                        className={`px-3 py-1 rounded-full text-xs font-bold capitalize ${
-                          profileTab === t
-                            ? 'bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] text-[#000000]'
-                            : 'text-[#888888] hover:text-[#FFFFFF]'
-                        }`}
-                      >
-                        {t}
-                      </button>
-                    ))}
-                  </div>
- 
-                  <div className="flex min-h-0 flex-1 flex-col space-y-4">
-                    {(() => {
-                      let displayList = userPostsList;
-                      if (profileTab === 'videos') {
-                        displayList = userPostsList.filter((p) => p.type === 'video');
-                      } else if (profileTab === 'photos') {
-                        displayList = userPostsList.filter((p) => p.type === 'photo');
-                      } else if (profileTab === 'saved' && isOwnProfile) {
-                        const savedIds = new Set(
-                          savedPosts.filter((s) => s.user_id === userId).map((s) => s.post_id)
-                        );
-                        displayList = visiblePosts.filter((p) => savedIds.has(p.id));
-                      } else if (profileTab === 'liked' && isOwnProfile) {
-                        const likedIds = new Set(
-                          likes.filter((l) => l.user_id === userId).map((l) => l.post_id)
-                        );
-                        displayList = visiblePosts.filter((p) => likedIds.has(p.id));
-                      }
-                      if (displayList.length === 0) {
-                        return (
-                          <p className="flex min-h-40 flex-1 items-center justify-center py-8 text-center text-xs text-[#888888]">
-                            No {profileTab} to display yet.
-                          </p>
-                        );
-                      }
-                      return <div className="grid grid-cols-3 gap-1.5">{displayList.map((p) => <div key={`profile-grid-${p.id}`} className="min-h-28 overflow-hidden rounded-lg bg-[#0D2028]">{renderPostCard(p)}</div>)}</div>;
-                    })()}
+                  <div className="pb-5 pt-3">
+                    {profileTab === 'communities' ? <div className="py-10 text-center text-xs text-[#91AAB2]">{communities.filter((community) => communityMembers.some((member) => member.community_id === community.id && member.user_id === targetId)).length ? <div className="space-y-2">{communities.filter((community) => communityMembers.some((member) => member.community_id === community.id && member.user_id === targetId)).map((community) => <button key={community.id} type="button" onClick={() => { setActiveCommunityDetailId(community.id); setScreen('community_detail'); }} className="block w-full rounded-xl border border-[#124D60] bg-[#071923] p-3 text-left text-white">{community.name}</button>)}</div> : 'No communities to display yet.'}</div> : displayList.length === 0 ? <div className="flex min-h-44 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#164A59] bg-[#06131A]/60 px-5 text-center"><Grid3X3 size={25} className="text-[#00B8D4]" /><p className="text-sm font-bold text-white">No {profileTab} yet</p><p className="max-w-xs text-[11px] leading-relaxed text-[#829CA5]">Content shared to this profile will appear here.</p></div> : <div className="grid grid-cols-3 gap-1.5 sm:gap-2">{displayList.map((post) => <button key={`profile-grid-${post.id}`} type="button" onClick={() => setOpenCommentsPostId(post.id)} className="group relative aspect-square min-w-0 overflow-hidden rounded-lg border border-[#164A59]/60 bg-[#0D2028] text-left">{post.media_url || post.media_urls?.[0] ? (post.type === 'video' ? <video src={post.media_url || post.media_urls?.[0] || undefined} muted playsInline preload="metadata" className="h-full w-full object-cover" /> : <img src={post.media_url || post.media_urls?.[0] || ''} alt={post.title || 'Post'} className="h-full w-full object-cover" />) : <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#0B2630] to-[#03090D] p-2 text-center text-[10px] text-[#C4D5DA]">{post.title || post.body || post.content || 'Post'}</div>}{post.type === 'video' && <span className="absolute right-1.5 top-1.5 rounded-full bg-black/70 p-1 text-white"><Play size={12} fill="currentColor" /></span>}<span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-2 pb-1.5 pt-5 text-[9px] font-semibold text-white">{post.title || post.tag || 'Post'}</span></button>)}</div>}
                   </div>
                 </div>
               </div>
             );
           })()}
- 
+
           {/* BLIPNUVIA TRAILS SCREEN */}
           {screen === 'trails' && (
             <div className="bg-[#071923] border border-[#124D60] rounded-3xl p-5 space-y-4">
@@ -8627,7 +8584,9 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             screen === 'profile' ? 'text-[#00E5FF]' : 'text-[#888888]'
           }`}
         >
-          <UserRound className="w-6 h-6" />
+          <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full border-2 border-[#00D4E8]/70 bg-[#0D2028] text-[9px] font-black text-white shadow-[0_0_10px_rgba(0,212,232,0.18)]">
+            {currentUserProfile?.avatar_url ? <img src={currentUserProfile.avatar_url} alt="" className="h-full w-full object-cover" /> : <UserRound className="h-4 w-4" />}
+          </span>
           <span>Profile</span>
         </button>
       </nav>}
@@ -9812,20 +9771,10 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             <p className="text-xs text-[#B8C4CC]">
               @{currentUserProfile?.handle || 'member'} · Scan to open your BlipNuvia profile
             </p>
-            <button
-              type="button"
-              onClick={async () => {
-                if (typeof window !== 'undefined' && userId) {
-                  await navigator.clipboard?.writeText(
-                    `${window.location.origin}/?profile=${userId}`
-                  );
-                  showToast('Profile link copied!');
-                }
-              }}
-              className="w-full py-2.5 rounded-full bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] text-[#000000] text-xs font-extrabold"
-            >
-              Copy Profile Link
-            </button>
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" onClick={async () => { if (typeof window !== 'undefined' && userId) { const link = `${window.location.origin}/?profile=${userId}`; await navigator.clipboard?.writeText(link); showToast('Profile link copied!'); } }} className="rounded-full bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] py-2.5 text-xs font-extrabold text-[#000000]">Copy link</button>
+              <button type="button" onClick={async () => { if (typeof window !== 'undefined' && userId) { const link = `${window.location.origin}/?profile=${userId}`; if (navigator.share) { try { await navigator.share({ title: 'My BLIPNUVIA profile', url: link }); } catch { /* User cancelled sharing. */ } } else { await navigator.clipboard?.writeText(link); showToast('Profile link copied!'); } } }} className="rounded-full border border-[#00E5FF]/40 py-2.5 text-xs font-extrabold text-[#00E5FF]">Share profile</button>
+            </div>
           </div>
         </div>
       )}
