@@ -77,6 +77,7 @@ const supabase =
 type Screen =
   | 'home'
   | 'discover'
+  | 'search'
   | 'sounds'
   | 'ai'
   | 'studio'
@@ -828,7 +829,7 @@ export default function BlipNuviaApp() {
   }, [searchQuery]);
  
   useEffect(() => {
-    if (screen !== 'discover' || !focusDiscoverSearch) return;
+    if ((screen !== 'discover' && screen !== 'search') || !focusDiscoverSearch) return;
     const frame = window.requestAnimationFrame(() => {
       discoverSearchInputRef.current?.focus();
     });
@@ -838,7 +839,7 @@ export default function BlipNuviaApp() {
  
   useEffect(() => {
     const q = debouncedSearchQuery;
-    if (screen !== 'discover' || q.length < 2) {
+    if ((screen !== 'discover' && screen !== 'search') || q.length < 2) {
       setLiveSearchData(null);
       setLiveSearchLoading(false);
       return;
@@ -4815,20 +4816,6 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           <div className="relative flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
-              onClick={() => {
-                setSearchQuery('');
-                setSearchCategory('Top');
-                setShowSearchBar(false);
-                setFocusDiscoverSearch(true);
-                setScreen('discover');
-              }}
-              aria-label="Search"
-              className="flex h-10 w-10 shrink-0 rounded-full bg-[#071923] border border-[#124D60] items-center justify-center text-[#FFFFFF] hover:border-[#00E5FF]"
-            >
-              <Search size={18} />
-            </button>
-            <button
-              type="button"
               onClick={() => setScreen('ai')}
               aria-label="Open BlipNuvia AI"
               className="h-10 px-3 rounded-full text-sm font-bold flex items-center justify-center gap-1.5 leading-none transition bg-[#071923] border border-[#124D60] text-[#FFFFFF] hover:border-[#00E5FF]"
@@ -4876,9 +4863,9 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
       {/* Bottom navigation is the sole primary tab navigation. */}
       {/* MAIN CONTAINER */}
-      <div className={`min-h-0 w-full min-w-0 flex-1 overflow-hidden mx-auto grid grid-cols-1 ${screen === 'profile' || screen === 'public_profile' || screen === 'inbox' || screen === 'discover' ? 'max-w-none px-0 pt-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] gap-0 md:grid-cols-1 md:pb-0' : 'max-w-4xl px-3 sm:px-4 pt-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0 md:grid-cols-12 gap-4 sm:gap-6'}`}>
+      <div className={`min-h-0 w-full min-w-0 flex-1 overflow-hidden mx-auto grid grid-cols-1 ${screen === 'profile' || screen === 'public_profile' || screen === 'inbox' || screen === 'discover' || screen === 'search' ? 'max-w-none px-0 pt-0 pb-[calc(6rem+env(safe-area-inset-bottom))] gap-0 md:grid-cols-1 md:pb-0' : 'max-w-4xl px-3 sm:px-4 pt-0 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-0 md:grid-cols-12 gap-4 sm:gap-6'}`}>
         {/* Desktop Navigation Rail */}
-        <aside className={`${screen === 'profile' || screen === 'public_profile' || screen === 'inbox' || screen === 'discover' ? 'hidden' : 'hidden md:flex md:col-span-3 flex-col gap-1.5 sticky top-20 self-start'}`}>
+        <aside className={`${screen === 'profile' || screen === 'public_profile' || screen === 'inbox' || screen === 'discover' || screen === 'search' ? 'hidden' : 'hidden md:flex md:col-span-3 flex-col gap-1.5 sticky top-20 self-start'}`}>
           {(
             [
               { id: 'home', label: 'Home', icon: '🏠' },
@@ -4916,7 +4903,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
         {/* PRIMARY SCREEN AREA */}
         <main
-          className={`flex min-h-0 min-w-0 w-full flex-1 flex-col overflow-y-auto overscroll-y-contain ${screen === 'profile' || screen === 'public_profile' || screen === 'inbox' || screen === 'discover' ? 'md:col-span-1 space-y-0' : 'md:col-span-9 space-y-5'}`}
+          className={`flex min-h-0 min-w-0 w-full flex-1 flex-col overflow-y-auto overscroll-y-contain ${screen === 'profile' || screen === 'public_profile' || screen === 'inbox' || screen === 'discover' || screen === 'search' ? 'md:col-span-1 space-y-0' : 'md:col-span-9 space-y-5'}`}
         >
           {/* SCREEN 1: HOME */}
           {screen === 'home' && (
@@ -5247,7 +5234,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           )}
  
           {/* SCREEN 2: UNIVERSAL DISCOVER & SEARCH */}
-          {screen === 'discover' && (
+          {(screen === 'discover' || screen === 'search') && (
             <div className="min-h-full w-full space-y-4 bg-[#071318] px-4 pt-[max(env(safe-area-inset-top),0.75rem)]">
               <div className="sticky top-0 z-20 -mx-4 flex items-center gap-3 border-b border-[#124D60]/70 bg-[#071318]/95 px-4 py-3 backdrop-blur-xl">
                 <h1 className="shrink-0 text-lg font-extrabold text-white">Discover</h1>
@@ -7842,14 +7829,14 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           {screen === 'inbox' && (
             <div className={`${activeConversationHandle ? 'fixed inset-0 z-40 h-[100dvh] w-full overflow-hidden rounded-none border-0 px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)]' : 'min-h-full flex-1 w-full rounded-none border-0 px-4 pb-5 pt-[max(env(safe-area-inset-top),0.5rem)]'} bg-[#071318] space-y-4 flex flex-col`}>
               <div className="sticky top-0 z-20 -mx-4 flex items-center justify-between gap-3 border-b border-[#00E5FF]/20 bg-[rgba(3,15,21,0.94)] px-4 py-3 backdrop-blur-2xl">
-                <button type="button" aria-label="Back to inbox top" onClick={() => { setActiveConversationHandle(''); setShowChatThreeDotMenu(false); setShowWallpaperPicker(false); }} className="flex min-w-0 items-center gap-2.5 text-left">
-                  <BlipNuviaOrbitalBLogo iconOnly size={38} />
-                  <span className="min-w-0"><span className="block text-sm font-black tracking-[0.12em] text-white">BLIPNUVIA</span><span className="block text-[9px] font-semibold tracking-[0.08em] text-[#00E5FF]">Connect • Belong</span></span>
-                </button>
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <BlipNuviaOrbitalBLogo iconOnly size={36} />
+                  <span className="min-w-0"><span className="block text-lg font-black tracking-tight text-white">Inbox</span><span className="block text-[9px] font-semibold tracking-[0.08em] text-[#00E5FF]">Connect • Belong</span></span>
+                </div>
                 {!activeConversationHandle ? (
                   <div className="flex items-center gap-2">
                     <button type="button" aria-label="Search inbox" onClick={() => setShowInboxSearch((value) => !value)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#124D60] bg-[#071923] text-[#00E5FF]"><Search size={18} /></button>
-                    <button type="button" aria-label="New chat" onClick={() => { setShowInboxSearch(true); setInboxSearchQuery(''); }} className="flex h-10 w-10 items-center justify-center rounded-full bg-[#00E5FF] text-[#001116] shadow-[0_0_16px_rgba(0,229,255,0.22)]"><Plus size={20} /></button>
+                    <button type="button" aria-label="Create a post" onClick={() => { if (!userId) { setShowAuthModal(true); return; } setShowCreateMenu(true); }} className="flex h-10 w-10 items-center justify-center rounded-full bg-[#00E5FF] text-[#001116] shadow-[0_0_16px_rgba(0,229,255,0.22)]"><Plus size={20} /></button>
                     <button type="button" aria-label="Inbox options" onClick={() => setShowTopMoreMenu((value) => !value)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#124D60] bg-[#071923] text-white"><MoreVertical size={18} /></button>
                   </div>
                 ) : <button type="button" onClick={() => { setActiveConversationHandle(''); setShowChatThreeDotMenu(false); setShowWallpaperPicker(false); }} className="rounded-full border border-[#00E5FF]/40 px-3 py-2 text-xs font-bold text-[#00E5FF]">← Inbox</button>}
@@ -8543,74 +8530,49 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         </section>
       </div>}
  
-      {/* MOBILE BOTTOM NAVIGATION BAR */}
-      {!showComposer && !activeConversationHandle && screen !== 'ai' && !activeStory && <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 flex min-h-16 w-full items-center justify-around rounded-t-[1.15rem] border-t border-[#00E5FF]/55 bg-[rgba(4,20,28,0.76)] px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-5px_26px_rgba(0,229,255,0.13),0_-12px_34px_rgba(8,123,189,0.10)] backdrop-blur-2xl supports-[backdrop-filter]:bg-[rgba(4,20,28,0.66)]">
-        <button
-          type="button"
-          onClick={() => setScreen('home')}
-          className={`flex flex-col items-center gap-0.5 text-xs font-medium ${
-            screen === 'home' ? 'text-[#00E5FF]' : 'text-[#888888]'
-          }`}
-        >
-          <Home className="w-6 h-6" />
-          <span>Home</span>
-        </button>
- 
-        <button
-          type="button"
-          onClick={() => setScreen('discover')}
-          className={`flex flex-col items-center gap-0.5 text-xs font-medium ${
-            screen === 'discover' ? 'text-[#00E5FF]' : 'text-[#888888]'
-          }`}
-        >
-          <Compass className="w-6 h-6" />
-          <span>Discover</span>
-        </button>
- 
-        <button
-          type="button"
-          onClick={() => {
-            if (!userId) { setShowAuthModal(true); return; }
-            setShowCreateMenu(true);
-          }}
-          aria-label="Create"
-          className="h-10 w-12 rounded-2xl border border-[#00E5FF]/70 bg-[rgba(5,28,38,0.82)] text-[#00E5FF] shadow-[0_0_15px_rgba(0,229,255,0.20)] flex items-center justify-center transition hover:border-[#00E5FF] hover:text-[#FFFFFF]"
-        >
-          <Plus className="w-6 h-6" strokeWidth={2.8} />
-        </button>
- 
-        <button
-          type="button"
-          onClick={() => setScreen('inbox')}
-          className={`relative flex flex-col items-center gap-0.5 text-xs font-medium ${
-            screen === 'inbox' ? 'text-[#00E5FF]' : 'text-[#888888]'
-          }`}
-        >
-          <Inbox className="w-6 h-6" />
-          <span>Inbox</span>
-          {unreadInboxCount > 0 && (
-            <span className="absolute -top-1 right-0 h-2 w-2 rounded-full bg-[#00E5FF]" />
-          )}
-        </button>
- 
-        <button
-          type="button"
-          onClick={() => {
-            if (!userId) setShowAuthModal(true);
-            else setScreen('profile');
-          }}
-          className={`flex flex-col items-center gap-0.5 text-xs font-medium ${
-            screen === 'profile' ? 'text-[#00E5FF]' : 'text-[#888888]'
-          }`}
-        >
-          <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full border-2 border-[#00D4E8]/70 bg-[#0D2028] text-[9px] font-black text-white shadow-[0_0_10px_rgba(0,212,232,0.18)]">
-            {currentUserProfile?.avatar_url ? <img src={currentUserProfile.avatar_url} alt="" className="h-full w-full object-cover" /> : <UserRound className="h-4 w-4" />}
-          </span>
-          <span>Profile</span>
-        </button>
-        {/* Rightmost Create Button -> Opens Video Studio or Post Composer */}
+      {/* COMPACT FLOATING BLIPNUVIA NAVIGATION */}
+      {!showComposer && !activeConversationHandle && screen !== 'ai' && !activeStory && <nav aria-label="Main navigation" className="md:hidden fixed bottom-[calc(env(safe-area-inset-bottom)+0.65rem)] left-1/2 z-40 flex w-[min(94vw,360px)] -translate-x-1/2 items-center justify-between gap-1 rounded-full border border-[#00E5FF]/25 bg-[rgba(4,18,25,0.88)] px-2 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.48),0_0_18px_rgba(0,229,255,0.10)] backdrop-blur-2xl">
+        {([
+          { id: 'home', label: 'Home', Icon: Home, active: screen === 'home' },
+          { id: 'discover', label: 'Discover', Icon: Compass, active: screen === 'discover' },
+          { id: 'search', label: 'Search', Icon: Search, active: screen === 'search' },
+          { id: 'inbox', label: 'Inbox', Icon: MessageCircle, active: screen === 'inbox' },
+          { id: 'profile', label: 'Profile', Icon: UserRound, active: screen === 'profile' },
+        ] as const).map(({ id, label, Icon, active }) => (
+          <button
+            key={id}
+            type="button"
+            aria-label={label}
+            aria-current={active ? 'page' : undefined}
+            onClick={() => {
+              if (id === 'profile' && !userId) { setShowAuthModal(true); return; }
+              if (id === 'search') {
+                setSearchQuery('');
+                setSearchCategory('Top');
+                setFocusDiscoverSearch(true);
+                setScreen('search');
+              } else {
+                setFocusDiscoverSearch(false);
+                setScreen(id);
+              }
+            }}
+            className={`relative flex h-10 min-w-0 items-center justify-center rounded-full transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5FF] ${
+              active
+                ? 'gap-2 bg-[#00E5FF]/15 px-3 text-[#00E5FF] shadow-[inset_0_0_0_1px_rgba(0,229,255,0.28),0_0_14px_rgba(0,229,255,0.12)]'
+                : 'w-10 px-0 text-[#A6BAC2] hover:bg-white/[0.06] hover:text-white'
+            }`}
+          >
+            <Icon size={19} strokeWidth={active ? 2.3 : 1.9} />
+            {active && <span className="whitespace-nowrap text-[10px] font-bold">{label}</span>}
+            {id === 'inbox' && unreadInboxCount > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full border border-[#06151C] bg-[#00E5FF] px-1 text-[9px] font-black leading-none text-[#001116]">
+                {unreadInboxCount > 99 ? '99+' : unreadInboxCount}
+              </span>
+            )}
+          </button>
+        ))}
       </nav>}
- 
+
       {/* MODAL 1: SOUND DETAIL & ATTRIBUTION MODAL */}
       {activeSoundDetail && (() => {
         const creator = profileMap[activeSoundDetail.creator_id];
@@ -9340,13 +9302,18 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
       {/* MODAL 7: STORY VIEWER */}
       {activeStory && (
-        <div className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4">
-          <div className="w-full max-w-sm rounded-3xl bg-[#071923] border border-[#124D60] overflow-hidden space-y-3 p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold text-[#FFFFFF]">
-                {profileMap[activeStory.author_id]?.full_name || 'Member Story'} ·{' '}
-                {formatTimeAgo(activeStory.created_at)}
-              </span>
+        <div className="fixed inset-0 z-[90] h-[100dvh] w-full bg-black flex items-stretch justify-stretch">
+          <div className="relative flex h-full w-full flex-col overflow-hidden bg-black px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#00E5FF]/70 bg-[#071923] text-[10px] font-bold text-white">
+                  {profileMap[activeStory.author_id]?.avatar_url ? <img src={profileMap[activeStory.author_id]!.avatar_url!} alt="" className="h-full w-full object-cover" /> : getInitials(profileMap[activeStory.author_id]?.full_name, profileMap[activeStory.author_id]?.handle)}
+                </span>
+                <span className="min-w-0 text-xs font-extrabold text-[#FFFFFF]">
+                  <span className="block truncate">{profileMap[activeStory.author_id]?.full_name || 'Member Story'}</span>
+                  <span className="block text-[10px] font-medium text-[#9CB0B8]">{formatTimeAgo(activeStory.created_at)}</span>
+                </span>
+              </div>
               <button
                 type="button"
                 onClick={() => setActiveStory(null)}
@@ -9356,21 +9323,21 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               </button>
             </div>
             {activeStory.media_url && (
-              <div className="rounded-2xl overflow-hidden bg-black max-h-[420px] flex items-center justify-center">
+              <div className="my-3 min-h-0 flex-1 overflow-hidden bg-black flex items-center justify-center">
                 {activeStory.media_type === 'video' ? (
                   <video
                     src={activeStory.media_url}
                     controls
                     autoPlay
                     playsInline
-                    className="max-h-[420px] w-full object-contain"
+                    className="h-full max-h-full w-full object-contain"
                   />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={activeStory.media_url}
                     alt={activeStory.caption}
-                    className="max-h-[420px] w-full object-contain"
+                    className="h-full max-h-full w-full object-contain"
                   />
                 )}
               </div>
