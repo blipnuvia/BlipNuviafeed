@@ -1628,24 +1628,24 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     const ext = file.name.split('.').pop() || 'bin';
     const safeName = `${userId}/${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
     const { error: uploadErr } = await supabase.storage
-      .from('discovery-media')
+      .from('blipnuvia-media')
       .upload(safeName, file, {
         cacheControl: '3600',
         upsert: false,
       });
     if (uploadErr) {
       throw new Error(
-        `Storage upload failed (${uploadErr.message}). Ensure the "discovery-media" public bucket and policies exist in Supabase.`
+        `Storage upload failed (${uploadErr.message}). Ensure the "blipnuvia-media" public bucket and policies exist in Supabase.`
       );
     }
-    const { data } = supabase.storage.from('discovery-media').getPublicUrl(safeName);
+    const { data } = supabase.storage.from('blipnuvia-media').getPublicUrl(safeName);
     if (!data?.publicUrl) {
       throw new Error('Could not resolve uploaded file URL.');
     }
     return data.publicUrl;
   }
  
-  // PRIVATE SOUNDS BUCKET SIGNED URL HELPER (discovery-sounds-private)
+  // PRIVATE SOUNDS BUCKET SIGNED URL HELPER (blipnuvia-sounds-private)
   async function getSignedSoundPlaybackUrl(sound: SoundItem, forceRefresh = false): Promise<string> {
     if (!supabase) {
       throw new Error('Supabase client is not configured.');
@@ -1656,7 +1656,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     }
     const expiresInSeconds = 600;
     const { data, error } = await supabase.storage
-      .from('discovery-sounds-private')
+      .from('blipnuvia-sounds-private')
       .createSignedUrl(sound.storage_path, expiresInSeconds);
     if (error || !data?.signedUrl) {
       throw new Error(
@@ -1772,7 +1772,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       return;
     }
     const { error: storageErr } = await supabase.storage
-      .from('discovery-sounds-private')
+      .from('blipnuvia-sounds-private')
       .remove([sound.storage_path]);
     if (storageErr) {
       showToast(
@@ -1899,7 +1899,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         .toString(36)
         .slice(2, 8)}.${ext}`;
       const { error: uploadErr } = await supabase.storage
-        .from('discovery-sounds-private')
+        .from('blipnuvia-sounds-private')
         .upload(storagePath, soundUploadFile, {
           contentType: normalizedMime,
           cacheControl: '3600',
@@ -1926,7 +1926,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         rights_confirmed: true,
       });
       if (dbErr) {
-        await supabase.storage.from('discovery-sounds-private').remove([storagePath]);
+        await supabase.storage.from('blipnuvia-sounds-private').remove([storagePath]);
         throw new Error(`Could not save sound metadata: ${dbErr.message}`);
       }
       if (soundUploadPreviewUrl) URL.revokeObjectURL(soundUploadPreviewUrl);
@@ -2063,7 +2063,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     try {
       const storagePath = `${userId}/sounds/${Date.now()}-voice.${voiceClipMime.ext}`;
       const { error: uploadErr } = await supabase.storage
-        .from('discovery-sounds-private')
+        .from('blipnuvia-sounds-private')
         .upload(storagePath, voiceClipBlob, {
           contentType: voiceClipMime.baseMime,
           cacheControl: '3600',
@@ -2089,7 +2089,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         rights_confirmed: true,
       });
       if (dbErr) {
-        await supabase.storage.from('discovery-sounds-private').remove([storagePath]);
+        await supabase.storage.from('blipnuvia-sounds-private').remove([storagePath]);
         throw new Error(`Database save failed: ${dbErr.message}`);
       }
       handleResetVoiceClipRecorder();
