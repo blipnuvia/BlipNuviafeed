@@ -8531,7 +8531,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       </div>}
  
       {/* COMPACT FLOATING BLIPNUVIA NAVIGATION */}
-      {!showComposer && !activeConversationHandle && screen !== 'ai' && !activeStory && <nav aria-label="Main navigation" className="md:hidden fixed bottom-[calc(env(safe-area-inset-bottom)+0.65rem)] left-1/2 z-40 flex w-[min(94vw,360px)] -translate-x-1/2 items-center justify-between gap-1 rounded-full border border-[#00E5FF]/25 bg-[rgba(4,18,25,0.88)] px-2 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.48),0_0_18px_rgba(0,229,255,0.10)] backdrop-blur-2xl">
+      {!showComposer && !activeConversationHandle && screen !== 'ai' && !activeStory && <nav aria-label="Main navigation" className="md:hidden fixed bottom-[calc(env(safe-area-inset-bottom)+0.65rem)] left-1/2 z-40 flex h-[66px] w-[min(74vw,420px)] -translate-x-1/2 items-center justify-between gap-0.5 rounded-full border border-[#00E5FF]/25 bg-[rgba(4,18,25,0.88)] px-2 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.48),0_0_18px_rgba(0,229,255,0.10)] backdrop-blur-2xl">
         {([
           { id: 'home', label: 'Home', Icon: Home, active: screen === 'home' },
           { id: 'discover', label: 'Discover', Icon: Compass, active: screen === 'discover' },
@@ -8558,8 +8558,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             }}
             className={`relative flex h-10 min-w-0 items-center justify-center rounded-full transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5FF] ${
               active
-                ? 'gap-2 bg-[#00E5FF]/15 px-3 text-[#00E5FF] shadow-[inset_0_0_0_1px_rgba(0,229,255,0.28),0_0_14px_rgba(0,229,255,0.12)]'
-                : 'w-10 px-0 text-[#A6BAC2] hover:bg-white/[0.06] hover:text-white'
+                ? 'gap-1.5 bg-[#00E5FF]/15 px-2 text-[#00E5FF] shadow-[inset_0_0_0_1px_rgba(0,229,255,0.28),0_0_14px_rgba(0,229,255,0.12)]'
+                : 'w-9 px-0 text-[#A6BAC2] hover:bg-white/[0.06] hover:text-white'
             }`}
           >
             <Icon size={19} strokeWidth={active ? 2.3 : 1.9} />
