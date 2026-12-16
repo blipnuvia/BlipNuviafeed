@@ -896,7 +896,7 @@ export default function BlipNuviaApp() {
  
   const topTabTouchStart = useRef<{ x: number; y: number } | null>(null);
   const homeTabs: HomeTab[] = ['For You', 'Following', 'Explore', 'Communities'];
-
+ 
   function handleHomeTabTouchStart(event: React.TouchEvent<HTMLElement>) {
     if (event.touches.length !== 1) {
       topTabTouchStart.current = null;
@@ -908,17 +908,17 @@ export default function BlipNuviaApp() {
       y: event.touches[0].clientY,
     };
   }
-
+ 
   function handleHomeTabTouchEnd(event: React.TouchEvent<HTMLElement>) {
     event.stopPropagation();
     const start = topTabTouchStart.current;
     topTabTouchStart.current = null;
     if (!start || event.changedTouches.length !== 1) return;
-
+ 
     const dx = event.changedTouches[0].clientX - start.x;
     const dy = event.changedTouches[0].clientY - start.y;
     if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-
+ 
     setHomeTab((current) => {
       const index = homeTabs.indexOf(current);
       if (index < 0) return current;
@@ -928,7 +928,7 @@ export default function BlipNuviaApp() {
       return nextTab;
     });
   }
-
+ 
   useEffect(() => {
     document.documentElement.style.minHeight = '100%';
     document.body.style.minHeight = '100%';
@@ -1113,6 +1113,7 @@ export default function BlipNuviaApp() {
   const chatAudioChunksRef = useRef<Blob[]>([]);
   const chatVoiceTimerRef = useRef<NodeJS.Timeout | null>(null);
   const msgPhotoInputRef = useRef<HTMLInputElement | null>(null);
+  const msgCameraInputRef = useRef<HTMLInputElement | null>(null);
   const msgVideoInputRef = useRef<HTMLInputElement | null>(null);
   const msgDocInputRef = useRef<HTMLInputElement | null>(null);
  
@@ -3321,6 +3322,18 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     if (!handle || (!body && !msgAttachmentFile && !hasVoice && !customPayload?.localAttachment)) {
       return;
     }
+    if (msgAttachmentFile) {
+      const maxBytes = 30 * 1024 * 1024;
+      if (msgAttachmentFile.size > maxBytes) {
+        showToast('Attachments must be 30 MB or smaller.');
+        return;
+      }
+      const allowed = /^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|quicktime)|audio\/(mpeg|mp3|wav|x-wav|ogg|webm|mp4|aac|m4a|x-m4a)|application\/(pdf|msword|vnd\.openxmlformats-officedocument\.wordprocessingml\.document|vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet|vnd\.openxmlformats-officedocument\.presentationml\.presentation)|text\/(plain|csv))$/i;
+      if (msgAttachmentFile.type && !allowed.test(msgAttachmentFile.type)) {
+        showToast('This file type is not supported.');
+        return;
+      }
+    }
     if (blockedHandles.includes(handle.toLowerCase())) {
       showToast('Unblock this account before sending messages.');
       return;
@@ -3477,7 +3490,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     setCoverPreviewUrl(previewUrl);
     return () => URL.revokeObjectURL(previewUrl);
   }, [coverFile]);
-
+ 
   async function createCroppedCoverImage(file: File): Promise<File> {
     const imageUrl = URL.createObjectURL(file);
     try {
@@ -3512,7 +3525,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       URL.revokeObjectURL(imageUrl);
     }
   }
-
+ 
   async function handleSaveSettings(e: React.FormEvent) {
     e.preventDefault();
     if (!supabase || !userId) return;
@@ -4173,7 +4186,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       return true;
     });
   }, [conversations, messages, profileMap, currentUserProfile, conversationFilter, starredChats]);
-
+ 
   const activeThreadMessages = useMemo(() => {
     if (!userId || !activeConversationHandle) return [];
     const target = activeConversationHandle.toLowerCase();
@@ -7841,7 +7854,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   </div>
                 ) : <button type="button" onClick={() => { setActiveConversationHandle(''); setShowChatThreeDotMenu(false); setShowWallpaperPicker(false); }} className="rounded-full border border-[#00E5FF]/40 px-3 py-2 text-xs font-bold text-[#00E5FF]">← Inbox</button>}
               </div>
-
+ 
               {!userId ? (
                 <div className="text-center py-6 space-y-2">
                   <p className="text-xs text-[#B8C4CC]">Sign in to view and send messages.</p>
@@ -8050,20 +8063,106 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     )}
                   </div>
                   {undoMessage && <div className="flex items-center justify-between rounded-xl border border-[#00E5FF]/40 bg-[#00E5FF]/10 px-3 py-2 text-xs text-white"><span>Message sent</span><button type="button" onClick={handleUndoMessage} className="font-extrabold text-[#00E5FF]">Undo</button></div>}
+                  <input
+                    ref={msgPhotoInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0] || null;
+                      if (file) { clearChatVoiceDraft(); setMsgAttachmentFile(file); }
+                      event.currentTarget.value = '';
+                      setShowChatPlusMenu(false);
+                    }}
+                  />
+                  <input
+                    ref={msgCameraInputRef}
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    className="hidden"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0] || null;
+                      if (file) { clearChatVoiceDraft(); setMsgAttachmentFile(file); }
+                      event.currentTarget.value = '';
+                      setShowChatPlusMenu(false);
+                    }}
+                  />
+                  <input
+                    ref={msgVideoInputRef}
+                    type="file"
+                    accept="video/mp4,video/webm,video/quicktime"
+                    className="hidden"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0] || null;
+                      if (file) { clearChatVoiceDraft(); setMsgAttachmentFile(file); }
+                      event.currentTarget.value = '';
+                      setShowChatPlusMenu(false);
+                    }}
+                  />
+                  <input
+                    ref={msgDocInputRef}
+                    type="file"
+                    accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.mp3,.m4a,.wav,.ogg,.webm,audio/*"
+                    className="hidden"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0] || null;
+                      if (file) { clearChatVoiceDraft(); setMsgAttachmentFile(file); }
+                      event.currentTarget.value = '';
+                      setShowChatPlusMenu(false);
+                    }}
+                  />
+                  {showChatPlusMenu && (
+                    <div className="shrink-0 rounded-2xl border border-[#00E5FF]/25 bg-[#06151C] p-3 shadow-[0_0_24px_rgba(0,229,255,0.10)]">
+                      <div className="mb-2 flex items-center justify-between">
+                        <p className="text-xs font-extrabold text-white">Attachments</p>
+                        <button type="button" onClick={() => setShowChatPlusMenu(false)} aria-label="Close attachments" className="rounded-full p-1 text-[#8BAAB4]"><X size={16} /></button>
+                      </div>
+                      <div className="grid grid-cols-4 gap-2">
+                        <button type="button" onClick={() => msgPhotoInputRef.current?.click()} className="flex flex-col items-center gap-1 rounded-xl border border-[#164A59] bg-[#0A2029] p-3 text-[#00E5FF]"><ImageIcon size={19} /><span className="text-[10px] text-white">Photos</span></button>
+                        <button type="button" onClick={() => msgVideoInputRef.current?.click()} className="flex flex-col items-center gap-1 rounded-xl border border-[#164A59] bg-[#0A2029] p-3 text-[#00E5FF]"><Video size={19} /><span className="text-[10px] text-white">Videos</span></button>
+                        <button type="button" onClick={() => msgCameraInputRef.current?.click()} className="flex flex-col items-center gap-1 rounded-xl border border-[#164A59] bg-[#0A2029] p-3 text-[#00E5FF]"><Camera size={19} /><span className="text-[10px] text-white">Camera</span></button>
+                        <button type="button" onClick={() => msgDocInputRef.current?.click()} className="flex flex-col items-center gap-1 rounded-xl border border-[#164A59] bg-[#0A2029] p-3 text-[#00E5FF]"><FileText size={19} /><span className="text-[10px] text-white">Files / Audio</span></button>
+                      </div>
+                      <p className="mt-2 text-[10px] text-[#8BAAB4]">Choose a file to attach. Maximum size: 30 MB.</p>
+                    </div>
+                  )}
+                  {chatVoiceUrl && !isRecordingChatVoice && (
+                    <div className="flex shrink-0 items-center gap-2 rounded-xl border border-[#00E5FF]/25 bg-[#00E5FF]/[0.06] px-3 py-2">
+                      <Mic size={15} className="shrink-0 text-[#00E5FF]" />
+                      <audio src={chatVoiceUrl} controls className="h-8 min-w-0 flex-1" />
+                      <span className="shrink-0 text-[10px] text-[#8BAAB4]">{chatVoiceSeconds}s</span>
+                      <button type="button" onClick={clearChatVoiceDraft} aria-label="Remove voice note" className="shrink-0 text-[#8BAAB4]"><X size={16} /></button>
+                    </div>
+                  )}
+                  {isRecordingChatVoice && (
+                    <div className="flex shrink-0 items-center justify-between rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-white">
+                      <span className="flex items-center gap-2"><span className="h-2 w-2 animate-pulse rounded-full bg-red-500" /> Recording voice note · {chatVoiceSeconds}s</span>
+                      <button type="button" onClick={stopChatVoiceRecording} className="font-bold text-[#00E5FF]">Stop</button>
+                    </div>
+                  )}
+                  {msgAttachmentFile && (
+                    <div className="flex shrink-0 items-center justify-between gap-3 rounded-xl border border-[#00E5FF]/25 bg-[#00E5FF]/[0.06] px-3 py-2">
+                      <div className="flex min-w-0 items-center gap-2 text-xs text-white"><FileText size={15} className="shrink-0 text-[#00E5FF]" /><span className="truncate">{msgAttachmentFile.name}</span><span className="shrink-0 text-[10px] text-[#8BAAB4]">{(msgAttachmentFile.size / (1024 * 1024)).toFixed(1)} MB</span></div>
+                      <button type="button" onClick={() => setMsgAttachmentFile(null)} aria-label="Remove attachment" className="shrink-0 text-[#8BAAB4]"><X size={16} /></button>
+                    </div>
+                  )}
                   <form onSubmit={(e) => handleSendMessage(e)} className="shrink-0 flex items-center gap-2 rounded-2xl border border-[#00E5FF]/35 bg-[#071923] p-2 pb-[max(env(safe-area-inset-bottom),0.5rem)]">
+                    <button type="button" aria-label="Open attachment centre" aria-expanded={showChatPlusMenu} onClick={() => setShowChatPlusMenu((value) => !value)} className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition ${showChatPlusMenu ? 'border-[#00E5FF] bg-[#00E5FF] text-[#001116]' : 'border-[#164A59] bg-[#000000] text-[#00E5FF]'}`}><Plus size={20} /></button>
+                    <button type="button" aria-label={isRecordingChatVoice ? 'Stop voice recording' : 'Record voice note'} disabled={Boolean(msgAttachmentFile)} onClick={() => isRecordingChatVoice ? stopChatVoiceRecording() : startChatVoiceRecording()} className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border ${isRecordingChatVoice ? 'border-red-500 bg-red-500/15 text-red-400' : 'border-[#164A59] bg-[#000000] text-[#00E5FF]'}`}><Mic size={18} /></button>
                     <input
                       type="text"
                       value={msgBody}
                       onChange={(e) => setMsgBody(e.target.value)}
                       placeholder="Write a message..."
-                      className="flex-1 rounded-full bg-[#000000] border border-[#124D60] px-4 py-2 text-xs text-[#FFFFFF]"
+                      className="min-w-0 flex-1 rounded-full bg-[#000000] border border-[#124D60] px-4 py-2 text-xs text-[#FFFFFF]"
                     />
                     <button
                       type="submit"
-                      disabled={sendingMsg}
+                      disabled={sendingMsg || (!msgBody.trim() && !msgAttachmentFile && !chatVoiceBlob)}
                       className="px-4 py-2 rounded-full bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] text-[#000000] text-xs font-bold disabled:opacity-50"
                     >
-                      Send
+                      {sendingMsg ? 'Sending…' : 'Send'}
                     </button>
                   </form>
                 </div>
@@ -8148,7 +8247,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     <button type="button" aria-label="Profile quick menu" title="Profile menu" onClick={() => { setActiveSettingsSection('overview'); setScreen('settings'); }} className="rounded-full border border-[#00D4E8]/25 bg-[#071923] p-2.5 text-[#00D4E8]"><Menu size={18} /></button>
                   </div>
                 </div>
-
+ 
                 <div className="relative mx-3 mt-3 h-48 shrink-0 overflow-visible rounded-[1.55rem] border border-[#00D4E8]/45 bg-[#071923] shadow-[0_0_24px_rgba(0,212,232,0.12)] sm:mx-5 sm:h-64">
                   <div className="absolute inset-0 overflow-hidden rounded-[1.5rem]">
                     {targetProfile?.cover_url ? (
@@ -8159,7 +8258,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   </div>
                   {isOwnProfile && <button type="button" onClick={() => { setActiveSettingsSection('overview'); setScreen('settings'); }} aria-label="Change cover photo" className="absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-full border border-white/20 bg-black/65 px-3 py-2 text-[10px] font-bold text-white backdrop-blur"><Camera size={14} /> Cover</button>}
                 </div>
-
+ 
                 <div className="relative z-10 -mt-14 px-4 sm:-mt-20 sm:px-6">
                   <div className="flex flex-wrap items-end justify-between gap-3">
                     <div className="relative h-28 w-28 shrink-0 rounded-full bg-gradient-to-br from-[#00F0FF] via-[#00B8D4] to-[#087BBD] p-[3px] shadow-[0_0_25px_rgba(0,229,255,0.32)] sm:h-32 sm:w-32">
@@ -8181,13 +8280,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       </>}
                     </div>
                   </div>
-
+ 
                   <div className="mt-4 space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2"><h2 className="text-2xl font-black tracking-tight text-white">{targetProfile?.full_name || 'BlipNuvia Member'}</h2>{targetProfile?.is_verified && <BlipNuviaVerifiedBadge size={18} />}<span className="rounded-full border border-[#00D4E8]/25 bg-[#08232D] px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-[#73DCEC]">{targetProfile?.profile_type || 'Personal'}</span></div>
                     <p className="text-xs font-semibold text-[#83AAB5]">@{targetProfile?.handle || 'member'}</p>
                     {targetProfile?.bio && <p className="max-w-2xl whitespace-pre-wrap pt-1 text-sm leading-relaxed text-[#C4D5DA]">{targetProfile.bio}</p>}
                   </div>
-
+ 
                   {isOwnProfile && <div className="mt-4 rounded-2xl border border-[#00D4E8]/20 bg-[#071923]/80 p-3 shadow-[0_0_20px_rgba(0,212,232,0.05)]">
                     <div className="flex items-center gap-3">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#00D4E8]/50 bg-[#0D2028] text-xs font-black text-white">{currentUserProfile?.avatar_url ? <img src={currentUserProfile.avatar_url} alt="Your avatar" className="h-full w-full object-cover" /> : getInitials(currentUserProfile?.full_name, currentUserProfile?.handle)}</div>
@@ -8195,15 +8294,15 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       <button type="button" onClick={() => { setComposerMode('post'); setPostType('photo'); setShowComposer(true); }} aria-label="Attach media" className="rounded-full p-2 text-[#00D4E8]"><Camera size={19} /></button>
                     </div>
                   </div>}
-
+ 
                   <div className="mt-4 grid grid-cols-3 gap-2">
                     {[{ value: targetFollowing, label: 'Following' }, { value: targetFollowers, label: 'Followers' }, { value: userPostsList.length, label: 'Posts' }].map((stat) => <div key={stat.label} className="rounded-2xl border border-[#00D4E8]/25 bg-gradient-to-b from-[#0B2630] to-[#06151C] px-2 py-3 text-center shadow-[0_0_18px_rgba(0,212,232,0.06)]"><p className="text-lg font-black tabular-nums text-white">{stat.value}</p><p className="mt-0.5 text-[10px] font-semibold text-[#91AAB2]">{stat.label}</p></div>)}
                   </div>
-
+ 
                   <div className="mt-5 flex touch-pan-x items-center gap-2 overflow-x-auto border-b border-[#124D60]/70 pb-2" data-top-tabs="profile">
                     {(['posts', 'videos', 'photos', 'private', 'saved', 'liked', 'reposts', 'communities'] as const).map((tab) => <button key={tab} type="button" onClick={() => setProfileTab(tab)} className={`shrink-0 rounded-full px-3.5 py-2 text-[11px] font-bold capitalize transition ${profileTab === tab ? 'bg-[#00D4E8] text-[#001116] shadow-[0_0_14px_rgba(0,212,232,0.2)]' : 'text-[#91AAB2] hover:text-white'}`}>{tab}</button>)}
                   </div>
-
+ 
                   <div className="pb-5 pt-3">
                     {profileTab === 'communities' ? <div className="py-10 text-center text-xs text-[#91AAB2]">{communities.filter((community) => communityMembers.some((member) => member.community_id === community.id && member.user_id === targetId)).length ? <div className="space-y-2">{communities.filter((community) => communityMembers.some((member) => member.community_id === community.id && member.user_id === targetId)).map((community) => <button key={community.id} type="button" onClick={() => { setActiveCommunityDetailId(community.id); setScreen('community_detail'); }} className="block w-full rounded-xl border border-[#124D60] bg-[#071923] p-3 text-left text-white">{community.name}</button>)}</div> : 'No communities to display yet.'}</div> : displayList.length === 0 ? <div className="flex min-h-44 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#164A59] bg-[#06131A]/60 px-5 text-center"><Grid3X3 size={25} className="text-[#00B8D4]" /><p className="text-sm font-bold text-white">No {profileTab} yet</p><p className="max-w-xs text-[11px] leading-relaxed text-[#829CA5]">Content shared to this profile will appear here.</p></div> : <div className="grid grid-cols-3 gap-1.5 sm:gap-2">{displayList.map((post) => <button key={`profile-grid-${post.id}`} type="button" onClick={() => setOpenCommentsPostId(post.id)} className="group relative aspect-square min-w-0 overflow-hidden rounded-lg border border-[#164A59]/60 bg-[#0D2028] text-left">{post.media_url || post.media_urls?.[0] ? (post.type === 'video' ? <video src={post.media_url || post.media_urls?.[0] || undefined} muted playsInline preload="metadata" className="h-full w-full object-cover" /> : <img src={post.media_url || post.media_urls?.[0] || ''} alt={post.title || 'Post'} className="h-full w-full object-cover" />) : <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#0B2630] to-[#03090D] p-2 text-center text-[10px] text-[#C4D5DA]">{post.title || post.body || post.content || 'Post'}</div>}{post.type === 'video' && <span className="absolute right-1.5 top-1.5 rounded-full bg-black/70 p-1 text-white"><Play size={12} fill="currentColor" /></span>}<span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-2 pb-1.5 pt-5 text-[9px] font-semibold text-white">{post.title || post.tag || 'Post'}</span></button>)}</div>}
                   </div>
@@ -8211,7 +8310,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               </div>
             );
           })()}
-
+ 
           {/* BLIPNUVIA TRAILS SCREEN */}
           {screen === 'trails' && (
             <div className="bg-[#071923] border border-[#124D60] rounded-3xl p-5 space-y-4">
@@ -8468,7 +8567,6 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           <span>Discover</span>
         </button>
  
-        {/* Center Create Button -> Opens Video Studio or Post Composer */}
         <button
           type="button"
           onClick={() => {
@@ -8510,6 +8608,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           </span>
           <span>Profile</span>
         </button>
+        {/* Rightmost Create Button -> Opens Video Studio or Post Composer */}
       </nav>}
  
       {/* MODAL 1: SOUND DETAIL & ATTRIBUTION MODAL */}
