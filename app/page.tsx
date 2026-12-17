@@ -67,6 +67,9 @@ import {
   ArrowLeft,
   ArrowRight,
   Phone,
+  PhoneCall,
+  Contact,
+  Pencil,
 } from 'lucide-react';
  
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
@@ -1080,7 +1083,8 @@ export default function BlipNuviaApp() {
   const [replyingToCommentId, setReplyingToCommentId] = useState<number | null>(null);
  
   // Inbox & Enhanced Chat Controls
-  const [inboxSearchQuery, setInboxSearchQuery] = useState('');
+  const [inboxSection, setInboxSection] = useState<'chats' | 'contacts' | 'calls'>('chats');
+const [inboxSearchQuery, setInboxSearchQuery] = useState('');
   const [conversationFilter, setConversationFilter] = useState<'all' | 'unread' | 'starred' | 'requests'>('all');
   const [starredChats, setStarredChats] = useState<string[]>([]);
   const [showInboxSearch, setShowInboxSearch] = useState(false);
@@ -7831,17 +7835,24 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               <div className="sticky top-0 z-20 -mx-4 flex items-center justify-between gap-3 border-b border-[#00E5FF]/20 bg-[rgba(3,15,21,0.94)] px-4 py-3 backdrop-blur-2xl">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <BlipNuviaOrbitalBLogo iconOnly size={36} />
-                  <span className="min-w-0"><span className="block text-lg font-black tracking-tight text-white">Inbox</span><span className="block text-[9px] font-semibold tracking-[0.08em] text-[#00E5FF]">Connect • Belong</span></span>
+                  <span className="min-w-0"><span className="block text-lg font-black tracking-tight text-white">Chats</span><span className="block text-[9px] font-semibold tracking-[0.08em] text-[#00E5FF]">Connect • Belong</span></span>
                 </div>
                 {!activeConversationHandle ? (
                   <div className="flex items-center gap-2">
                     <button type="button" aria-label="Search inbox" onClick={() => setShowInboxSearch((value) => !value)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#124D60] bg-[#071923] text-[#00E5FF]"><Search size={18} /></button>
-                    <button type="button" aria-label="Create a post" onClick={() => { if (!userId) { setShowAuthModal(true); return; } setShowCreateMenu(true); }} className="flex h-10 w-10 items-center justify-center rounded-full bg-[#00E5FF] text-[#001116] shadow-[0_0_16px_rgba(0,229,255,0.22)]"><Plus size={20} /></button>
+                    <button type="button" aria-label="Compose message" onClick={() => { setInboxSection("contacts"); setShowInboxSearch(true); setInboxSearchQuery(""); }} className="flex h-10 w-10 items-center justify-center rounded-full bg-[#00E5FF] text-[#001116] shadow-[0_0_16px_rgba(0,229,255,0.22)]"><Pencil size={18} /></button>
                     <button type="button" aria-label="Inbox options" onClick={() => setShowTopMoreMenu((value) => !value)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#124D60] bg-[#071923] text-white"><MoreVertical size={18} /></button>
                   </div>
                 ) : <button type="button" onClick={() => { setActiveConversationHandle(''); setShowChatThreeDotMenu(false); setShowWallpaperPicker(false); }} className="rounded-full border border-[#00E5FF]/40 px-3 py-2 text-xs font-bold text-[#00E5FF]">← Inbox</button>}
               </div>
  
+              {!activeConversationHandle && userId && (
+                <nav aria-label="Messaging navigation" className="fixed bottom-[calc(5.45rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex h-12 w-[min(72vw,300px)] -translate-x-1/2 items-center justify-around rounded-full border border-[#00E5FF]/25 bg-[rgba(4,18,25,0.94)] px-2 shadow-[0_8px_28px_rgba(0,0,0,0.5),0_0_16px_rgba(0,229,255,0.1)] backdrop-blur-2xl md:bottom-5">
+                  {([{id:'chats',label:'Chats',Icon:MessageCircle},{id:'contacts',label:'Contacts',Icon:Contact},{id:'calls',label:'Calls',Icon:PhoneCall}] as const).map(({id,label,Icon}) => (
+                    <button key={id} type="button" onClick={() => setInboxSection(id)} aria-current={inboxSection===id?'page':undefined} className={`flex h-9 items-center gap-1.5 rounded-full px-3 transition ${inboxSection===id?'bg-[#00E5FF]/15 text-[#00E5FF] shadow-[inset_0_0_0_1px_rgba(0,229,255,.28)]':'text-[#9CB4BD] hover:text-white'}`}><Icon size={17}/><span className="text-[10px] font-bold">{label}</span></button>
+                  ))}
+                </nav>
+              )}
               {!userId ? (
                 <div className="text-center py-6 space-y-2">
                   <p className="text-xs text-[#B8C4CC]">Sign in to view and send messages.</p>
@@ -7855,6 +7866,16 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 </div>
               ) : !activeConversationHandle ? (
                 <>
+                  {inboxSection === 'contacts' ? (
+                    <section className="min-h-0 flex-1 space-y-3 overflow-y-auto pb-24">
+                      <h2 className="text-xl font-black text-white">Contacts</h2>
+                      <div className="relative"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8BAAB4]"/><input value={inboxSearchQuery} onChange={e=>setInboxSearchQuery(e.target.value)} placeholder="Search people or username" className="w-full rounded-full border border-[#164A59] bg-[#06151C] py-3 pl-9 pr-4 text-sm text-white outline-none focus:border-[#00E5FF]"/></div>
+                      {profiles.filter(p=>p.id!==userId && `${p.full_name||''} ${p.handle||''}`.toLowerCase().includes(inboxSearchQuery.toLowerCase())).map(person=><div key={person.id} className="flex items-center gap-3 rounded-2xl border border-[#164A59]/70 bg-[#071923] p-3"><button type="button" onClick={()=>openUserProfile(person.id)} className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-[#00E5FF]/30 bg-[#0D2028] text-xs font-bold text-white">{person.avatar_url?<img src={person.avatar_url} alt="" className="h-full w-full object-cover"/>:getInitials(person.full_name,person.handle)}</button><button type="button" onClick={()=>openUserProfile(person.id)} className="min-w-0 flex-1 text-left"><p className="truncate text-sm font-bold text-white">{person.full_name||person.handle}</p><p className="text-xs text-[#8BAAB4]">@{person.handle||'user'}</p></button><button type="button" onClick={()=>{if(person.handle){setActiveConversationHandle(person.handle);setMsgRecipientHandle(person.handle);}}} className="rounded-full bg-[#00E5FF] px-3 py-2 text-xs font-bold text-[#001116]">Message</button></div>)}
+                    </section>
+                  ) : inboxSection === 'calls' ? (
+                    <section className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 pb-24 text-center"><span className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#00E5FF]/25 bg-[#00E5FF]/10 text-[#00E5FF]"><PhoneCall size={28}/></span><h2 className="text-lg font-black text-white">Calls</h2><p className="max-w-xs text-xs leading-relaxed text-[#8BAAB4]">Call history and voice/video calling are not connected yet. The current messaging backend has no call records or WebRTC signaling, so no fake call history is shown.</p></section>
+                  ) : (
+                  <>
                   {showInboxSearch && <div className="relative w-full">
                     <input
                       type="text"
@@ -7987,6 +8008,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       })
                     )}
                   </div>
+                  </>
+                  )}
                 </>
               ) : (
                 /* Active Chat Thread */
@@ -8228,9 +8251,9 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 <div className="sticky top-0 z-20 flex shrink-0 items-center justify-between border-b border-[#00B8D4]/20 bg-[#03090D]/95 px-4 py-3 pt-[max(env(safe-area-inset-top),0.75rem)] backdrop-blur-xl">
                   <div className="flex items-center gap-2"><span className="text-sm font-black tracking-[0.14em] text-white">BLIPNUVIA</span><span className="hidden text-[10px] font-semibold text-[#00D4E8] sm:inline">Connect • Belong</span></div>
                   <div className="flex items-center gap-2">
-                    <button type="button" aria-label="Find people" title="Add friends" onClick={() => { setSearchQuery(''); setFocusDiscoverSearch(true); setScreen('discover'); }} className="rounded-full border border-[#00D4E8]/25 bg-[#071923] p-2.5 text-[#00D4E8] shadow-[0_0_16px_rgba(0,212,232,0.08)]"><UserPlus size={18} /></button>
+                    <button type="button" aria-label="Find people" title="Add friends" onClick={() => { setScreen('inbox'); setInboxSection('contacts'); setInboxSearchQuery(''); }} className="rounded-full border border-[#00D4E8]/25 bg-[#071923] p-2.5 text-[#00D4E8] shadow-[0_0_16px_rgba(0,212,232,0.08)]"><Contact size={18} /></button>
                     <button type="button" aria-label="Profile QR code" title="Profile QR" onClick={() => setShowQrModal(true)} className="rounded-full border border-[#00D4E8]/25 bg-[#071923] p-2.5 text-[#00D4E8]"><QrCode size={18} /></button>
-                    <button type="button" aria-label="BLIPNUVIA PULSE" title="BLIPNUVIA PULSE" onClick={() => setScreen('notifications')} className="rounded-full border border-[#00D4E8]/25 bg-[#071923] p-2.5 text-[#00D4E8]"><Activity size={18} /></button>
+                    <button type="button" aria-label="BLIPNUVIA PULSE" title="BLIPNUVIA PULSE" onClick={() => setScreen('notifications')} className="rounded-full border border-[#00D4E8]/25 bg-[#071923] p-2.5 text-[#00D4E8]"><Bell size={18} /></button>
                     <button type="button" aria-label="Profile quick menu" title="Profile menu" onClick={() => { setActiveSettingsSection('overview'); setScreen('settings'); }} className="rounded-full border border-[#00D4E8]/25 bg-[#071923] p-2.5 text-[#00D4E8]"><Menu size={18} /></button>
                   </div>
                 </div>
@@ -8572,7 +8595,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           </button>
         ))}
       </nav>}
-
+ 
       {/* MODAL 1: SOUND DETAIL & ATTRIBUTION MODAL */}
       {activeSoundDetail && (() => {
         const creator = profileMap[activeSoundDetail.creator_id];
