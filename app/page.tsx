@@ -1083,7 +1083,7 @@ export default function BlipNuviaApp() {
   const [replyingToCommentId, setReplyingToCommentId] = useState<number | null>(null);
  
   // Inbox & Enhanced Chat Controls
-  const [inboxSection, setInboxSection] = useState<'chats' | 'contacts' | 'calls'>('chats');
+  const [inboxSection, setInboxSection] = useState<'chats' | 'contacts' | 'calls' | 'video'>('chats');
 const [inboxSearchQuery, setInboxSearchQuery] = useState('');
   const [conversationFilter, setConversationFilter] = useState<'all' | 'unread' | 'starred' | 'requests'>('all');
   const [starredChats, setStarredChats] = useState<string[]>([]);
@@ -7835,7 +7835,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               <div className="sticky top-0 z-20 -mx-4 flex items-center justify-between gap-3 border-b border-[#00E5FF]/20 bg-[rgba(3,15,21,0.94)] px-4 py-3 backdrop-blur-2xl">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <BlipNuviaOrbitalBLogo iconOnly size={36} />
-                  <span className="min-w-0"><span className="block text-lg font-black tracking-tight text-white">Chats</span><span className="block text-[9px] font-semibold tracking-[0.08em] text-[#00E5FF]">Connect • Belong</span></span>
+                  <span className="min-w-0"><span className="block text-base font-extrabold tracking-tight text-white">{inboxSection === 'contacts' ? 'Contacts' : inboxSection === 'calls' ? 'Calls' : inboxSection === 'video' ? 'Video Calls' : 'Chats'}</span><span className="block text-[9px] font-semibold tracking-[0.08em] text-[#00E5FF]">Connect • Belong</span></span>
                 </div>
                 {!activeConversationHandle ? (
                   <div className="flex items-center gap-2">
@@ -7847,10 +7847,16 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               </div>
  
               {!activeConversationHandle && userId && (
-                <nav aria-label="Messaging navigation" className="fixed bottom-[calc(5.45rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex h-12 w-[min(72vw,300px)] -translate-x-1/2 items-center justify-around rounded-full border border-[#00E5FF]/25 bg-[rgba(4,18,25,0.94)] px-2 shadow-[0_8px_28px_rgba(0,0,0,0.5),0_0_16px_rgba(0,229,255,0.1)] backdrop-blur-2xl md:bottom-5">
-                  {([{id:'chats',label:'Chats',Icon:MessageCircle},{id:'contacts',label:'Contacts',Icon:Contact},{id:'calls',label:'Calls',Icon:PhoneCall}] as const).map(({id,label,Icon}) => (
-                    <button key={id} type="button" onClick={() => setInboxSection(id)} aria-current={inboxSection===id?'page':undefined} className={`flex h-9 items-center gap-1.5 rounded-full px-3 transition ${inboxSection===id?'bg-[#00E5FF]/15 text-[#00E5FF] shadow-[inset_0_0_0_1px_rgba(0,229,255,.28)]':'text-[#9CB4BD] hover:text-white'}`}><Icon size={17}/><span className="text-[10px] font-bold">{label}</span></button>
-                  ))}
+                <nav aria-label="Inbox sections" className="fixed bottom-[calc(5.45rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex h-[66px] w-[min(74vw,420px)] -translate-x-1/2 items-center justify-between gap-0.5 rounded-full border border-[#00E5FF]/25 bg-[rgba(4,18,25,0.88)] px-2 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.48),0_0_18px_rgba(0,229,255,0.10)] backdrop-blur-2xl md:bottom-5">
+                  {([{ id: 'chats', label: 'Chats', Icon: MessageCircle }, { id: 'contacts', label: 'Contacts', Icon: Users }, { id: 'calls', label: 'Calls', Icon: Phone }, { id: 'video', label: 'Video Calls', Icon: Video }] as const).map(({ id, label, Icon }) => {
+                    const active = inboxSection === id;
+                    return (
+                      <button key={id} type="button" onClick={() => { setInboxSection(id); setInboxSearchQuery(''); setShowInboxSearch(false); }} aria-label={label} aria-current={active ? 'page' : undefined} className={`relative flex h-10 min-w-0 items-center justify-center rounded-full transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5FF] ${active ? 'gap-1.5 bg-[#00E5FF]/15 px-2 text-[#00E5FF] shadow-[inset_0_0_0_1px_rgba(0,229,255,0.28),0_0_14px_rgba(0,229,255,0.12)]' : 'w-9 px-0 text-[#A6BAC2] hover:bg-white/[0.06] hover:text-white'}`}>
+                        <Icon size={19} strokeWidth={active ? 2.3 : 1.9} />
+                        {active && <span className="whitespace-nowrap text-[10px] font-bold">{label}</span>}
+                      </button>
+                    );
+                  })}
                 </nav>
               )}
               {!userId ? (
@@ -7867,148 +7873,103 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               ) : !activeConversationHandle ? (
                 <>
                   {inboxSection === 'contacts' ? (
-                    <section className="min-h-0 flex-1 space-y-3 overflow-y-auto pb-24">
-                      <h2 className="text-xl font-black text-white">Contacts</h2>
-                      <div className="relative"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8BAAB4]"/><input value={inboxSearchQuery} onChange={e=>setInboxSearchQuery(e.target.value)} placeholder="Search people or username" className="w-full rounded-full border border-[#164A59] bg-[#06151C] py-3 pl-9 pr-4 text-sm text-white outline-none focus:border-[#00E5FF]"/></div>
-                      {profiles.filter(p=>p.id!==userId && `${p.full_name||''} ${p.handle||''}`.toLowerCase().includes(inboxSearchQuery.toLowerCase())).map(person=><div key={person.id} className="flex items-center gap-3 rounded-2xl border border-[#164A59]/70 bg-[#071923] p-3"><button type="button" onClick={()=>openUserProfile(person.id)} className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-[#00E5FF]/30 bg-[#0D2028] text-xs font-bold text-white">{person.avatar_url?<img src={person.avatar_url} alt="" className="h-full w-full object-cover"/>:getInitials(person.full_name,person.handle)}</button><button type="button" onClick={()=>openUserProfile(person.id)} className="min-w-0 flex-1 text-left"><p className="truncate text-sm font-bold text-white">{person.full_name||person.handle}</p><p className="text-xs text-[#8BAAB4]">@{person.handle||'user'}</p></button><button type="button" onClick={()=>{if(person.handle){setActiveConversationHandle(person.handle);setMsgRecipientHandle(person.handle);}}} className="rounded-full bg-[#00E5FF] px-3 py-2 text-xs font-bold text-[#001116]">Message</button></div>)}
+                    <section className="min-h-0 flex-1 space-y-4 overflow-y-auto pb-36">
+                      <div className="relative">
+                        <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8BAAB4]" />
+                        <input value={inboxSearchQuery} onChange={(event) => setInboxSearchQuery(event.target.value)} placeholder="Search people or usernames" aria-label="Search contacts" className="w-full rounded-full border border-[#164A59] bg-[#101216] py-2.5 pl-10 pr-4 text-sm text-white outline-none transition focus:border-[#00E5FF]" />
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <div><h2 className="text-sm font-extrabold text-white">People on BLIPNUVIA</h2><p className="mt-0.5 text-[10px] text-[#8BAAB4]">Find a person and start a conversation.</p></div>
+                        <span className="text-[10px] text-[#8BAAB4]">{profiles.filter((person) => person.id !== userId).length} users</span>
+                      </div>
+                      <div className="divide-y divide-[#18323B]">
+                        {profiles.filter((person) => person.id !== userId && `${person.full_name || ''} ${person.handle || ''}`.toLowerCase().includes(inboxSearchQuery.trim().toLowerCase())).map((person) => (
+                          <div key={person.id} className="flex items-center gap-3 py-3">
+                            <button type="button" onClick={() => openUserProfile(person.id)} aria-label={`View ${person.full_name || person.handle || 'user'} profile`} className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#164A59] bg-[#191B20] text-xs font-bold text-white">
+                              {person.avatar_url ? <img src={person.avatar_url} alt="" className="h-full w-full object-cover" /> : getInitials(person.full_name, person.handle)}
+                            </button>
+                            <button type="button" onClick={() => openUserProfile(person.id)} className="min-w-0 flex-1 text-left">
+                              <p className="truncate text-sm font-bold text-white">{person.full_name || person.handle || 'BLIPNUVIA user'}</p>
+                              <p className="truncate text-[11px] text-[#8BAAB4]">@{person.handle || 'username'}</p>
+                            </button>
+                            <button type="button" disabled={!person.handle} onClick={() => { if (!person.handle) return; setInboxSection('chats'); setActiveConversationHandle(person.handle); setMsgRecipientHandle(person.handle); }} className="shrink-0 rounded-full bg-[#00E5FF] px-3.5 py-2 text-[10px] font-extrabold text-[#001116] transition hover:bg-[#00B8E6] disabled:cursor-not-allowed disabled:opacity-40">Message</button>
+                          </div>
+                        ))}
+                        {profiles.filter((person) => person.id !== userId && `${person.full_name || ''} ${person.handle || ''}`.toLowerCase().includes(inboxSearchQuery.trim().toLowerCase())).length === 0 && (
+                          <div className="py-12 text-center"><Users size={25} className="mx-auto text-[#00B8E6]" /><p className="mt-3 text-sm font-bold text-white">No matching people</p><p className="mt-1 text-xs text-[#8BAAB4]">Try another name or username.</p></div>
+                        )}
+                      </div>
                     </section>
                   ) : inboxSection === 'calls' ? (
-                    <section className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 pb-24 text-center"><span className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#00E5FF]/25 bg-[#00E5FF]/10 text-[#00E5FF]"><PhoneCall size={28}/></span><h2 className="text-lg font-black text-white">Calls</h2><p className="max-w-xs text-xs leading-relaxed text-[#8BAAB4]">Call history and voice/video calling are not connected yet. The current messaging backend has no call records or WebRTC signaling, so no fake call history is shown.</p></section>
+                    <section className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 px-6 pb-36 text-center">
+                      <span className="flex h-16 w-16 items-center justify-center rounded-full border border-[#00E5FF]/25 bg-[#00E5FF]/10 text-[#00E5FF]"><Phone size={27} /></span>
+                      <h2 className="text-base font-extrabold text-white">Voice calls</h2>
+                      <p className="max-w-sm text-xs leading-relaxed text-[#8BAAB4]">Voice calling and call history are not connected yet. Your current messaging backend does not expose call records or real-time call signalling, so this section will not display invented calls.</p>
+                      <button type="button" onClick={() => { setInboxSection('contacts'); setInboxSearchQuery(''); }} className="mt-1 rounded-full border border-[#00E5FF]/40 px-4 py-2 text-[11px] font-bold text-[#00E5FF]">Find someone</button>
+                      <p className="max-w-sm text-[10px] leading-relaxed text-[#607D87]">A real voice provider, signalling service, permissions and persisted call events are required before calls can be enabled.</p>
+                    </section>
+                  ) : inboxSection === 'video' ? (
+                    <section className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 px-6 pb-36 text-center">
+                      <span className="flex h-16 w-16 items-center justify-center rounded-full border border-[#00E5FF]/25 bg-[#00E5FF]/10 text-[#00E5FF]"><Video size={27} /></span>
+                      <h2 className="text-base font-extrabold text-white">Video calls</h2>
+                      <p className="max-w-sm text-xs leading-relaxed text-[#8BAAB4]">Video calling is not connected yet. No video call history or active sessions are shown until a real calling provider and signalling backend are configured.</p>
+                      <button type="button" onClick={() => { setInboxSection('contacts'); setInboxSearchQuery(''); }} className="mt-1 rounded-full border border-[#00E5FF]/40 px-4 py-2 text-[11px] font-bold text-[#00E5FF]">Choose a contact</button>
+                      <p className="max-w-sm text-[10px] leading-relaxed text-[#607D87]">The integration point should provide camera/microphone permissions, room creation, incoming-call handling and call-event persistence.</p>
+                    </section>
                   ) : (
-                  <>
-                  {showInboxSearch && <div className="relative w-full">
-                    <input
-                      type="text"
-                      value={inboxSearchQuery}
-                      onChange={(e) => setInboxSearchQuery(e.target.value)}
-                      placeholder="Search friends, messages, or handles..."
-                      className="w-full rounded-full bg-[#000000] border border-[#124D60] pl-9 pr-4 py-2 text-xs text-[#FFFFFF] placeholder:text-[#888888] focus:outline-none focus:border-[#00E5FF]"
-                    />
-                    <Search
-                      size={14}
-                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#888888]"
-                    />
-                  </div>}
- 
-                  <div className="flex items-center gap-3 overflow-x-auto py-1" data-no-main-swipe>
-                    <button type="button" onClick={() => { setComposerMode('story'); setShowComposer(true); }} className="flex w-[66px] shrink-0 flex-col items-center gap-1.5">
-                      <div className="relative flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#00D4FF] bg-[#0D2028] text-lg font-extrabold text-white">{profileMap[userId || '']?.avatar_url ? <img src={profileMap[userId || '']!.avatar_url!} alt="Your avatar" className="h-full w-full rounded-full object-cover" /> : getInitials(profileMap[userId || '']?.full_name, profileMap[userId || '']?.handle)}<span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#071318] bg-[#00D4FF] text-black">+</span><span className="absolute -top-4 left-1/2 w-max -translate-x-1/2 rounded-xl bg-[#0D2028] px-2 py-1 text-[9px] text-[#B8C4CC]">Share a thought...</span></div><span className="text-[10px] font-semibold text-[#B8C4CC]">Create</span>
-                    </button>
-                    {inboxFriendUpdates.map(({ profile: friend, story, hasNewUpdate }) => <button key={friend.id} type="button" onClick={() => { if (story) setActiveStory(story); else if (friend.handle) { setActiveConversationHandle(friend.handle); setMsgRecipientHandle(friend.handle); } else openUserProfile(friend.id); }} className="flex w-[66px] shrink-0 flex-col items-center gap-1.5">
-                      <div className={`relative h-14 w-14 rounded-full p-[2px] ${hasNewUpdate ? 'bg-gradient-to-tr from-[#00D4FF] to-[#087BBD]' : 'bg-[#24515C]'}`}><div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#0D2028] text-xs font-extrabold">{friend.avatar_url ? <img src={friend.avatar_url} alt="" className="h-full w-full object-cover" /> : getInitials(friend.full_name, friend.handle)}</div>{canSeeOnlineStatus(friend.id) && <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-[#071318] bg-[#38D67A]" />}</div><span className="w-full truncate text-center text-[10px] text-[#B8C4CC]">{friend.handle || friend.full_name || 'Friend'}</span>
-                    </button>)}
-                    <button type="button" onClick={() => setShowProfileDrawer(true)} className="flex w-[66px] shrink-0 flex-col items-center gap-1.5"><span className="flex h-14 w-14 items-center justify-center rounded-full border border-dashed border-[#00D4FF]/60 bg-[#0D2028] text-[#00D4FF]"><Plus /></span><span className="text-[10px] text-[#B8C4CC]">+ Widget</span></button>
-                  </div>
-                  {false && inboxFriendUpdates.length > 0 && (
-                    <div className="space-y-2">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#888888]">
-                        Friends & Updates
-                      </p>
-                      <div className="flex items-center gap-3.5 overflow-x-auto pb-1">
-                        {inboxFriendUpdates.map(({ profile: friend, story, hasNewUpdate }) => {
-                          const online = canSeeOnlineStatus(friend.id);
-                          return (
-                            <button
-                              key={friend.id}
-                              type="button"
-                              onClick={() => {
-                                if (story) {
-                                  setActiveStory(story);
-                                } else if (friend.handle) {
-                                  setActiveConversationHandle(friend.handle);
-                                  setMsgRecipientHandle(friend.handle);
-                                } else {
-                                  openUserProfile(friend.id);
-                                }
-                              }}
-                              className="flex flex-col items-center gap-1.5 shrink-0 max-w-[68px]"
-                            >
-                              <div className="relative">
-                                <div
-                                  className={`h-14 w-14 rounded-full p-[2px] ${
-                                    hasNewUpdate
-                                      ? 'bg-gradient-to-tr from-[#00E5FF] via-[#00B8E6] to-[#087BBD]'
-                                      : 'bg-white/15'
-                                  }`}
-                                >
-                                  <div className="h-full w-full rounded-full bg-[#071923] overflow-hidden flex items-center justify-center text-xs font-extrabold text-[#FFFFFF]">
-                                    {friend.avatar_url ? (
-                                      // eslint-disable-next-line @next/next/no-img-element
-                                      <img
-                                        src={friend.avatar_url}
-                                        alt={friend.full_name || 'Friend'}
-                                        className="h-full w-full object-cover"
-                                      />
-                                    ) : (
-                                      getInitials(friend.full_name, friend.handle)
-                                    )}
-                                  </div>
-                                </div>
-                                {online && (
-                                  <span className="absolute bottom-0 right-0">
-                                    <BlipNuviaOnlineDot size="sm" />
-                                  </span>
-                                )}
-                              </div>
-                              <span className="text-[11px] font-semibold text-[#B8C4CC] truncate w-full text-center">
-                                {friend.full_name || friend.handle || 'Friend'}
-                              </span>
-                            </button>
-                          );
-                        })}
+                    <section className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-36">
+                      {showInboxSearch && (
+                        <div className="relative">
+                          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8BAAB4]" />
+                          <input autoFocus value={inboxSearchQuery} onChange={(event) => setInboxSearchQuery(event.target.value)} placeholder="Search conversations or messages" aria-label="Search conversations" className="w-full rounded-full border border-[#164A59] bg-[#101216] py-2.5 pl-10 pr-4 text-xs text-white outline-none transition focus:border-[#00E5FF]" />
+                        </div>
+                      )}
+                      <div className="flex items-center justify-between gap-3">
+                        <div><h2 className="text-sm font-extrabold text-white">Your conversations</h2><p className="mt-0.5 text-[10px] text-[#8BAAB4]">Messages from people you connect with.</p></div>
+                        {unreadInboxCount > 0 && <span className="shrink-0 rounded-full bg-[#00E5FF]/10 px-2.5 py-1 text-[10px] font-extrabold text-[#00E5FF]">{unreadInboxCount} unread</span>}
                       </div>
-                    </div>
-                  )}
- 
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div><h2 className="text-2xl font-black tracking-tight text-white">Inbox</h2><p className="mt-0.5 text-[11px] text-[#8BAAB4]">Your conversations, all in one place.</p></div>
-                      {unreadInboxCount > 0 && <span className="rounded-full border border-[#00E5FF]/35 bg-[#00E5FF]/10 px-2.5 py-1 text-[10px] font-extrabold text-[#00E5FF]">{unreadInboxCount} unread</span>}
-                    </div>
-                    <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Conversation filters">
-                      {([['all', 'All'], ['unread', 'Unread'], ['starred', 'Starred'], ['requests', 'Requests']] as const).map(([filter, label]) => (
-                        <button key={filter} type="button" role="tab" aria-selected={conversationFilter === filter} onClick={() => setConversationFilter(filter)}
-                          className={`shrink-0 rounded-full border px-4 py-2 text-[11px] font-extrabold transition ${conversationFilter === filter ? 'border-[#00E5FF] bg-[#00E5FF] text-[#001116] shadow-[0_0_14px_rgba(0,229,255,0.18)]' : 'border-[#164A59] bg-[#071923] text-[#A8C0C8]'}`}>{label}</button>
-                      ))}
-                    </div>
-                  </div>
-                  <form onSubmit={(e) => { e.preventDefault(); const clean = msgRecipientHandle.trim().replace(/^@/, ''); if (clean) { setActiveConversationHandle(clean); setMsgRecipientHandle(clean); } }} className="flex items-center gap-2 rounded-2xl border border-[#164A59] bg-[#071923] p-2">
-                    <UserPlus size={18} className="ml-1 shrink-0 text-[#00E5FF]" />
-                    <input type="text" value={msgRecipientHandle} onChange={(e) => setMsgRecipientHandle(e.target.value)} placeholder="Start a chat with @username" className="min-w-0 flex-1 bg-transparent px-1 py-2 text-xs text-white outline-none placeholder:text-[#78939D]" />
-                    <button type="submit" className="rounded-full bg-[#00E5FF] px-4 py-2.5 text-[11px] font-extrabold text-[#001116]">New Chat</button>
-                  </form>
-                  {/* Conversation List */}
-                  <div className="flex min-h-0 flex-1 flex-col space-y-2">
-                    {filteredConversations.length === 0 ? (
-                      <div className="flex flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-[#164A59] bg-[#06151C]/75 px-5 py-9 text-center">
-                        <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#00E5FF]/25 bg-[#00E5FF]/10 text-[#00E5FF]"><MessageCircle size={26} /></span>
-                        <div><p className="text-sm font-extrabold text-white">{conversationFilter === 'requests' ? 'No message requests' : conversationFilter === 'starred' ? 'No starred conversations' : conversationFilter === 'unread' ? 'You are all caught up' : 'Start a New Chat'}</p><p className="mt-1 max-w-xs text-[11px] leading-relaxed text-[#8BAAB4]">Connect with friends, creators and the BLIPNUVIA community.</p></div>
-                        <button type="button" onClick={() => { setShowInboxSearch(true); setConversationFilter('all'); }} className="rounded-full bg-[#00E5FF] px-5 py-2.5 text-[11px] font-extrabold text-[#001116]">Find people</button>
+                      <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Conversation filters">
+                        {([['all', 'All'], ['unread', 'Unread'], ['starred', 'Starred']] as const).map(([filter, label]) => (
+                          <button key={filter} type="button" role="tab" aria-selected={conversationFilter === filter} onClick={() => setConversationFilter(filter)} className={`shrink-0 rounded-full px-3.5 py-1.5 text-[10px] font-extrabold transition ${conversationFilter === filter ? 'bg-[#00E5FF] text-[#001116]' : 'bg-[#191B20] text-[#A8C0C8] hover:bg-[#22262C]'}`}>{label}</button>
+                        ))}
                       </div>
-                    ) : (
-                      filteredConversations.map((conv) => {
-                        const partner = handleToProfileMap[conv.handle];
-                        const unread = messages.some((message) => (profileMap[message.sender_id]?.handle || '').toLowerCase() === conv.handle.toLowerCase() && message.recipient_handle.toLowerCase() === (currentUserProfile?.handle || '').toLowerCase() && !message.read_at);
-                        return (
-                          <div key={conv.handle} className="flex w-full items-center gap-2 rounded-2xl border border-[#164A59]/75 bg-gradient-to-r from-[#0A2029] to-[#06151C] p-3 transition hover:border-[#00E5FF]/45">
-                            <button type="button" onClick={() => { setActiveConversationHandle(conv.handle); setMsgRecipientHandle(conv.handle); }} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                              <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#00E5FF]/45 bg-[#0D2028] text-xs font-extrabold text-white">
-                                {partner?.avatar_url ? <img src={partner.avatar_url} alt="" className="h-full w-full object-cover" /> : getInitials(partner?.full_name, conv.handle)}
-                              </div>
-                              <div className="min-w-0 flex-1">
-                                <p className="truncate text-sm font-extrabold text-white">{partner?.full_name || `@${conv.handle}`}</p>
-                                <p className="truncate text-xs text-[#91AAB2]">{conv.lastMsg.body || (conv.lastMsg.media_url ? 'Shared an attachment' : 'Message')}</p>
-                              </div>
-                              <span className="shrink-0 text-[10px] text-[#8BAAB4]">{formatTimeAgo(conv.lastMsg.created_at)}</span>
-                              {unread && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#00E5FF] shadow-[0_0_9px_rgba(0,229,255,0.65)]" />}
-                            </button>
-                            <button type="button" aria-label={starredChats.includes(conv.handle) ? 'Unstar conversation' : 'Star conversation'} onClick={() => setStarredChats((current) => { const next = current.includes(conv.handle) ? current.filter((handle) => handle !== conv.handle) : [...current, conv.handle]; persistChatPrefs({ starredChats: next }); return next; })} className={`rounded-full p-2 text-lg ${starredChats.includes(conv.handle) ? 'text-[#00E5FF]' : 'text-[#78939D]'}`}>{starredChats.includes(conv.handle) ? '★' : '☆'}</button>
+                      <div className="divide-y divide-[#18323B]">
+                        {filteredConversations.length === 0 ? (
+                          <div className="flex flex-col items-center justify-center gap-3 px-5 py-12 text-center">
+                            <span className="flex h-14 w-14 items-center justify-center rounded-full border border-[#00E5FF]/25 bg-[#00E5FF]/10 text-[#00E5FF]"><MessageCircle size={25} /></span>
+                            <div><p className="text-sm font-extrabold text-white">{conversationFilter === 'starred' ? 'No starred conversations' : conversationFilter === 'unread' ? 'You are all caught up' : 'Your conversations start here'}</p><p className="mt-1 max-w-xs text-[11px] leading-relaxed text-[#8BAAB4]">Start a conversation with someone in the BLIPNUVIA community.</p></div>
+                            <button type="button" onClick={() => { setInboxSection('contacts'); setInboxSearchQuery(''); }} className="rounded-full bg-[#00E5FF] px-4 py-2 text-[10px] font-extrabold text-[#001116]">Start a conversation</button>
                           </div>
-                        );
-                      })
-                    )}
-                  </div>
-                  </>
+                        ) : (
+                          filteredConversations.map((conv) => {
+                            const partner = handleToProfileMap[conv.handle];
+                            const unreadCount = messages.filter((message) => (profileMap[message.sender_id]?.handle || '').toLowerCase() === conv.handle.toLowerCase() && message.recipient_handle.toLowerCase() === (currentUserProfile?.handle || '').toLowerCase() && !message.read_at).length;
+                            const isPinned = pinnedChats.includes(conv.handle);
+                            const isMuted = mutedMessageChats.includes(conv.handle);
+                            const lastMessageIsMine = conv.lastMsg.sender_id === userId;
+                            return (
+                              <div key={conv.handle} className="flex items-center gap-2 py-3 transition-colors hover:bg-white/[0.025]">
+                                <button type="button" onClick={() => { setActiveConversationHandle(conv.handle); setMsgRecipientHandle(conv.handle); }} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                                  <span className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#164A59] bg-[#191B20] text-xs font-extrabold text-white">
+                                    {partner?.avatar_url ? <img src={partner.avatar_url} alt="" className="h-full w-full object-cover" /> : getInitials(partner?.full_name, conv.handle)}
+                                    {canSeeOnlineStatus(partner?.id || '') && <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-[#071318] bg-[#00D68F]" />}
+                                  </span>
+                                  <span className="min-w-0 flex-1">
+                                    <span className="flex min-w-0 items-center gap-1.5"><span className="truncate text-[13px] font-bold text-white">{partner?.full_name || `@${conv.handle}`}</span>{isPinned && <span title="Pinned conversation" className="shrink-0 text-[10px] text-[#00E5FF]">📌</span>}{isMuted && <span title="Muted conversation" className="shrink-0 text-[9px] text-[#8BAAB4]">Muted</span>}</span>
+                                    <span className="mt-1 block truncate text-[11px] text-[#8BAAB4]">{conv.lastMsg.body || (conv.lastMsg.media_url ? 'Shared an attachment' : 'Message')}</span>
+                                  </span>
+                                  <span className="flex shrink-0 flex-col items-end gap-1.5">
+                                    <span className="text-[9px] text-[#78939D]">{formatTimeAgo(conv.lastMsg.created_at)}</span>
+                                    {unreadCount > 0 ? <span className="flex min-h-4 min-w-4 items-center justify-center rounded-full bg-[#00E5FF] px-1 text-[9px] font-black text-[#001116]">{unreadCount > 99 ? '99+' : unreadCount}</span> : lastMessageIsMine && <span className="text-[9px] text-[#00B8E6]">{conv.lastMsg.read_at ? 'Read ✓✓' : conv.lastMsg.delivered_at ? 'Delivered ✓' : 'Sent ✓'}</span>}
+                                  </span>
+                                </button>
+                                <button type="button" aria-label={starredChats.includes(conv.handle) ? 'Unstar conversation' : 'Star conversation'} onClick={() => setStarredChats((current) => { const next = current.includes(conv.handle) ? current.filter((handle) => handle !== conv.handle) : [...current, conv.handle]; persistChatPrefs({ starredChats: next }); return next; })} className={`shrink-0 rounded-full px-1.5 py-2 text-base ${starredChats.includes(conv.handle) ? 'text-[#00E5FF]' : 'text-[#607D87]'}`}>{starredChats.includes(conv.handle) ? '★' : '☆'}</button>
+                              </div>
+                            );
+                          })
+                        )}
+                      </div>
+                    </section>
                   )}
                 </>
               ) : (
