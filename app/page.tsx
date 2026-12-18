@@ -1085,6 +1085,8 @@ export default function BlipNuviaApp() {
   // Inbox & Enhanced Chat Controls
   const [inboxSection, setInboxSection] = useState<'chats' | 'contacts' | 'calls' | 'video'>('chats');
 const [inboxSearchQuery, setInboxSearchQuery] = useState('');
+  const [chatsSearchQuery, setChatsSearchQuery] = useState('');
+  const [blipSpaceSearchQuery, setBlipSpaceSearchQuery] = useState('');
   const [conversationFilter, setConversationFilter] = useState<'all' | 'unread' | 'starred' | 'requests'>('all');
   const [starredChats, setStarredChats] = useState<string[]>([]);
   const [showInboxSearch, setShowInboxSearch] = useState(false);
@@ -4156,7 +4158,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         map[partnerHandle].count += 1;
       }
     });
-    const q = inboxSearchQuery.trim().toLowerCase();
+    const q = chatsSearchQuery.trim().toLowerCase();
     return Object.values(map)
       .filter((c) => {
         if (!q) return true;
@@ -4178,7 +4180,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     userId,
     currentUserProfile,
     profileMap,
-    inboxSearchQuery,
+    chatsSearchQuery,
     handleToProfileMap,
     pinnedChats,
   ]);
@@ -7849,7 +7851,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 </div>
                 {!activeConversationHandle ? (
                   <div className="flex items-center gap-2">
-                    <button type="button" aria-label="Search inbox" onClick={() => setShowInboxSearch((value) => !value)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#124D60] bg-[#071923] text-[#00E5FF]"><Search size={18} /></button>
+                    
                     <button type="button" aria-label="Compose message" onClick={() => { setInboxSection("contacts"); setShowInboxSearch(true); setInboxSearchQuery(""); }} className="flex h-10 w-10 items-center justify-center rounded-full bg-[#00E5FF] text-[#001116] shadow-[0_0_16px_rgba(0,229,255,0.22)]"><Pencil size={18} /></button>
                     <button type="button" aria-label="Inbox options" onClick={() => setShowTopMoreMenu((value) => !value)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#124D60] bg-[#071923] text-white"><MoreVertical size={18} /></button>
                   </div>
@@ -7886,7 +7888,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     <section className="min-h-0 flex-1 space-y-4 overflow-y-auto pb-36">
                       <div className="relative">
                         <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8BAAB4]" />
-                        <input value={inboxSearchQuery} onChange={(event) => setInboxSearchQuery(event.target.value)} placeholder="Search people, usernames or phone numbers..." aria-label="Search Blip Space contacts" className="w-full rounded-full border border-[#164A59] bg-[#101216] py-2.5 pl-10 pr-4 text-sm text-white outline-none transition focus:border-[#00E5FF]" />
+                        <input value={blipSpaceSearchQuery} onChange={(event) => setBlipSpaceSearchQuery(event.target.value)} placeholder="Search people or contacts..." aria-label="Search Blip Space contacts" className="w-full rounded-full border border-[#00E5FF]/25 bg-[#071923]/90 py-3 pl-10 pr-11 text-sm text-white outline-none transition duration-200 focus:border-[#00E5FF] focus:shadow-[0_0_18px_rgba(0,229,255,0.16)]" />
+                        {blipSpaceSearchQuery && <button type="button" aria-label="Clear people search" onClick={() => setBlipSpaceSearchQuery('')} className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#00E5FF] hover:bg-[#00E5FF]/10"><X size={15}/></button>
                       </div>
                       <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
                         {([{id:'all',label:'All'},{id:'blipnuvia',label:'BLIPNUVIA'},{id:'phone',label:'Phone Contacts'},{id:'favourites',label:'Favourites'}] as const).map((item) => <button key={item.id} type="button" onClick={() => setBlipSpaceFilter(item.id)} className={`shrink-0 rounded-full px-3.5 py-2 text-[10px] font-bold transition ${blipSpaceFilter === item.id ? 'bg-[#00E5FF] text-[#001116]' : 'bg-[#101A20] text-[#A6BAC2] hover:text-white'}`}>{item.label}</button>)}
@@ -7896,7 +7899,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         <span className="text-[10px] text-[#8BAAB4]">{profiles.filter((person) => person.id !== userId).length} users</span>
                       </div>
                       <div className="divide-y divide-[#18323B]">
-                        {profiles.filter((person) => (blipSpaceFilter === 'all' || blipSpaceFilter === 'blipnuvia') && person.id !== userId && `${person.full_name || ''} ${person.handle || ''}`.toLowerCase().includes(inboxSearchQuery.trim().toLowerCase())).map((person) => (
+                        {profiles.filter((person) => (blipSpaceFilter === 'all' || blipSpaceFilter === 'blipnuvia') && person.id !== userId && `${person.full_name || ''} ${person.handle || ''}`.toLowerCase().includes(blipSpaceSearchQuery.trim().toLowerCase())).map((person) => (
                           <div key={person.id} className="flex items-center gap-3 py-3">
                             <button type="button" onClick={() => openUserProfile(person.id)} aria-label={`View ${person.full_name || person.handle || 'user'} profile`} className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#164A59] bg-[#191B20] text-xs font-bold text-white">
                               {person.avatar_url ? <img src={person.avatar_url} alt="" className="h-full w-full object-cover" /> : getInitials(person.full_name, person.handle)}
@@ -7908,12 +7911,12 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                             <button type="button" disabled={!person.handle} onClick={() => { if (!person.handle) return; setInboxSection('chats'); setActiveConversationHandle(person.handle); setMsgRecipientHandle(person.handle); }} className="shrink-0 rounded-full bg-[#00E5FF] px-3.5 py-2 text-[10px] font-extrabold text-[#001116] transition hover:bg-[#00B8E6] disabled:cursor-not-allowed disabled:opacity-40">Message</button>
                           </div>
                         ))}
-                        {savedLocalContacts.filter((contact) => blipSpaceFilter === 'all' || blipSpaceFilter === 'phone').filter((contact) => `${contact.firstName} ${contact.lastName} ${contact.phone} ${contact.username}`.toLowerCase().includes(inboxSearchQuery.trim().toLowerCase())).map((contact) => <div key={contact.id} className="flex items-center gap-3 py-3"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#164A59] bg-[#191B20] text-[#00E5FF]"><UserRound size={19}/></span><span className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-white">{contact.firstName} {contact.lastName}</p><p className="truncate text-[11px] text-[#8BAAB4]">{contact.username ? `@${contact.username}` : contact.phone}</p></span><button type="button" onClick={() => { if (contact.username) { setInboxSection('chats'); setActiveConversationHandle(contact.username); setMsgRecipientHandle(contact.username); } else alert('This saved contact is not a BLIPNUVIA account. Invite or account matching requires the secure contact lookup backend.'); }} className="shrink-0 rounded-full border border-[#00E5FF]/40 px-3.5 py-2 text-[10px] font-extrabold text-[#00E5FF]">{contact.username ? 'Message' : 'Invite'}</button></div>)}
-                        {profiles.filter((person) => person.id !== userId && `${person.full_name || ''} ${person.handle || ''}`.toLowerCase().includes(inboxSearchQuery.trim().toLowerCase())).length === 0 && savedLocalContacts.length === 0 && (
+                        {savedLocalContacts.filter((contact) => blipSpaceFilter === 'all' || blipSpaceFilter === 'phone').filter((contact) => `${contact.firstName} ${contact.lastName} ${contact.phone} ${contact.username}`.toLowerCase().includes(blipSpaceSearchQuery.trim().toLowerCase())).map((contact) => <div key={contact.id} className="flex items-center gap-3 py-3"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#164A59] bg-[#191B20] text-[#00E5FF]"><UserRound size={19}/></span><span className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-white">{contact.firstName} {contact.lastName}</p><p className="truncate text-[11px] text-[#8BAAB4]">{contact.username ? `@${contact.username}` : contact.phone}</p></span><button type="button" onClick={() => { if (contact.username) { setInboxSection('chats'); setActiveConversationHandle(contact.username); setMsgRecipientHandle(contact.username); } else alert('This saved contact is not a BLIPNUVIA account. Invite or account matching requires the secure contact lookup backend.'); }} className="shrink-0 rounded-full border border-[#00E5FF]/40 px-3.5 py-2 text-[10px] font-extrabold text-[#00E5FF]">{contact.username ? 'Message' : 'Invite'}</button></div>)}
+                        {profiles.filter((person) => person.id !== userId && `${person.full_name || ''} ${person.handle || ''}`.toLowerCase().includes(blipSpaceSearchQuery.trim().toLowerCase())).length === 0 && savedLocalContacts.length === 0 && (
                           <div className="py-12 text-center"><Users size={25} className="mx-auto text-[#00B8E6]" /><p className="mt-3 text-sm font-bold text-white">No matching people</p><p className="mt-1 text-xs text-[#8BAAB4]">Try another name or username.</p></div>
                         )}
                       </div>
-                      <button type="button" aria-label="Create or connect" onClick={() => setShowCreateMenu(true)} className="fixed bottom-[calc(9.1rem+env(safe-area-inset-bottom))] right-5 z-30 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#00E5FF] text-[#001116] shadow-[0_8px_24px_rgba(0,229,255,0.22)] transition hover:scale-105 active:scale-95 md:bottom-24"><UserPlus size={24} strokeWidth={2.4} /></button>
+                      <button type="button" aria-label="Create or connect" onClick={() => setShowCreateMenu(true)} className="sticky ml-auto bottom-2 mr-1 z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#00E5FF] text-[#001116] shadow-[0_8px_24px_rgba(0,229,255,0.22)] transition hover:scale-105 active:scale-95"><UserPlus size={24} strokeWidth={2.4} /></button>
                     </section>
                   ) : inboxSection === 'calls' ? (
                     <section className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 px-6 pb-36 text-center">
@@ -7933,12 +7936,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     </section>
                   ) : (
                     <section className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-36">
-                      {showInboxSearch && (
-                        <div className="relative">
-                          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8BAAB4]" />
-                          <input autoFocus value={inboxSearchQuery} onChange={(event) => setInboxSearchQuery(event.target.value)} placeholder="Search conversations or messages" aria-label="Search conversations" className="w-full rounded-full border border-[#164A59] bg-[#101216] py-2.5 pl-10 pr-4 text-xs text-white outline-none transition focus:border-[#00E5FF]" />
-                        </div>
-                      )}
+                      <div className="relative">
+                        <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8BAAB4]" />
+                        <input value={chatsSearchQuery} onChange={(event) => setChatsSearchQuery(event.target.value)} placeholder="Search conversations or messages..." aria-label="Search conversations or messages" className="w-full rounded-full border border-[#00E5FF]/25 bg-[#071923]/90 py-3 pl-11 pr-11 text-sm text-white outline-none transition duration-200 focus:border-[#00E5FF] focus:shadow-[0_0_18px_rgba(0,229,255,0.16)]" />
+                        {chatsSearchQuery && <button type="button" aria-label="Clear conversation search" onClick={() => setChatsSearchQuery('')} className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#00E5FF] hover:bg-[#00E5FF]/10"><X size={15}/></button>}
+                      </div>
                       <div className="flex items-center justify-between gap-3">
                         <div><h2 className="text-sm font-extrabold text-white">Your conversations</h2><p className="mt-0.5 text-[10px] text-[#8BAAB4]">Messages from people you connect with.</p></div>
                         {unreadInboxCount > 0 && <span className="shrink-0 rounded-full bg-[#00E5FF]/10 px-2.5 py-1 text-[10px] font-extrabold text-[#00E5FF]">{unreadInboxCount} unread</span>}
