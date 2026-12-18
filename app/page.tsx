@@ -7889,7 +7889,16 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       <div className="relative">
                         <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8BAAB4]" />
                         <input value={blipSpaceSearchQuery} onChange={(event) => setBlipSpaceSearchQuery(event.target.value)} placeholder="Search people or contacts..." aria-label="Search Blip Space contacts" className="w-full rounded-full border border-[#00E5FF]/25 bg-[#071923]/90 py-3 pl-10 pr-11 text-sm text-white outline-none transition duration-200 focus:border-[#00E5FF] focus:shadow-[0_0_18px_rgba(0,229,255,0.16)]" />
-                        {blipSpaceSearchQuery && <button type="button" aria-label="Clear people search" onClick={() => setBlipSpaceSearchQuery('')} className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#00E5FF] hover:bg-[#00E5FF]/10"><X size={15}/></button>
+                        {blipSpaceSearchQuery ? (
+                          <button
+                            type="button"
+                            aria-label="Clear people search"
+                            onClick={() => setBlipSpaceSearchQuery('')}
+                            className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#00E5FF] hover:bg-[#00E5FF]/10"
+                          >
+                            <X size={15} />
+                          </button>
+                        ) : null}
                       </div>
                       <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
                         {([{id:'all',label:'All'},{id:'blipnuvia',label:'BLIPNUVIA'},{id:'phone',label:'Phone Contacts'},{id:'favourites',label:'Favourites'}] as const).map((item) => <button key={item.id} type="button" onClick={() => setBlipSpaceFilter(item.id)} className={`shrink-0 rounded-full px-3.5 py-2 text-[10px] font-bold transition ${blipSpaceFilter === item.id ? 'bg-[#00E5FF] text-[#001116]' : 'bg-[#101A20] text-[#A6BAC2] hover:text-white'}`}>{item.label}</button>)}
