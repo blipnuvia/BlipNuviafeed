@@ -5,6 +5,7 @@
  
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
+import { BlipCallOverlay, type CallSessionRecord } from '@/components/BlipCallOverlay';
 import {
   Search,
   Home,
@@ -76,6 +77,77 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 const supabase =
   supabaseUrl && supabaseAnonKey ? createClient(supabaseUrl, supabaseAnonKey) : null;
+
+
+// Deduplicated notification creation. The database RPC enforces the deduplication window.
+export async function sendNotification({
+  recipientId,
+  type,
+  title,
+  body = null,
+  dedupKey = null,
+  dedupWindowSeconds = 60,
+}: {
+  recipientId: string;
+  type: string;
+  title: string;
+  body?: string | null;
+  dedupKey?: string | null;
+  dedupWindowSeconds?: number;
+}): Promise<string | null> {
+  if (!supabase) throw new Error('Supabase client is not configured.');
+  const { data, error } = await supabase.rpc('create_notification_dedup', {
+    p_recipient_id: recipientId,
+    p_type: type,
+    p_title: title,
+    p_body: body,
+    p_dedup_key: dedupKey,
+    p_dedup_window_seconds: dedupWindowSeconds,
+  });
+  if (error) throw error;
+  return data as string | null;
+}
+
+// Connection-request decisions are performed by the database RPC.
+export async function respondToConnectionRequest(
+  requestId: string,
+  action: 'accept' | 'decline'
+): Promise<{ request_id: string; status: 'accepted' | 'declined' }> {
+  if (!supabase) throw new Error('Supabase client is not configured.');
+  const { data, error } = await supabase.rpc('respond_connection_request', {
+    p_request_id: requestId,
+    p_action: action,
+  });
+  if (error) throw error;
+  return data as { request_id: string; status: 'accepted' | 'declined' };
+}
+
+// Private media is exposed only through short-lived signed URLs.
+export async function getPrivateSignedUrl(
+  bucket: 'blipnuvia-message-media' | 'blipnuvia-sounds-private',
+  path: string,
+  expiresInSeconds = 3600
+): Promise<string> {
+  if (!supabase) throw new Error('Supabase client is not configured.');
+  const { data, error } = await supabase.storage
+    .from(bucket)
+    .createSignedUrl(path, expiresInSeconds);
+  if (error) throw error;
+  return data.signedUrl;
+}
+
+function upsertById<T extends { id?: string | number }>(
+  previous: T[],
+  incoming: T | null | undefined
+): T[] {
+  if (incoming?.id === undefined || incoming.id === null) return previous;
+  const rows = new Map<string | number, T>();
+  previous.forEach((item) => {
+    if (item.id !== undefined && item.id !== null) rows.set(item.id, item);
+  });
+  rows.set(incoming.id, { ...rows.get(incoming.id), ...incoming });
+  return Array.from(rows.values());
+}
  
 type Screen =
   | 'home'
@@ -966,6 +1038,12 @@ export default function BlipNuviaApp() {
   const [savedPosts, setSavedPosts] = useState<SavedPost[]>([]);
   const [stories, setStories] = useState<StoryItem[]>([]);
   const [messages, setMessages] = useState<MessageItem[]>([]);
+  const [liveNotifications, setLiveNotifications] = useState<NotificationItem[]>([]);
+  const [connectionRequests, setConnectionRequests] = useState<Array<Record<string, unknown> & { id: string }>>([]);
+  const [activeCall, setActiveCall] = useState<CallSessionRecord | null>(null);
+  const [callHistory, setCallHistory] = useState<CallSessionRecord[]>([]);
+  const activeRealtimeChannelRef = useRef<ReturnType<NonNullable<typeof supabase>['channel']> | null>(null);
+  const subscribedRealtimeUserRef = useRef<string | null>(null);
   const [communities, setCommunities] = useState<Community[]>([]);
   const [communityMembers, setCommunityMembers] = useState<CommunityMember[]>([]);
   const [loadingData, setLoadingData] = useState(true);
@@ -1111,6 +1189,9 @@ const [inboxSearchQuery, setInboxSearchQuery] = useState('');
   const [showChatPlusMenu, setShowChatPlusMenu] = useState(false);
   const [showChatStickers, setShowChatStickers] = useState(false);
   const [showChatThreeDotMenu, setShowChatThreeDotMenu] = useState(false);
+  const [showChatComposer, setShowChatComposer] = useState(false);
+  const [chatComposerQuery, setChatComposerQuery] = useState('');
+  const [showBlipSpaceManagementMenu, setShowBlipSpaceManagementMenu] = useState(false);
   const [showSharePostToChatModal, setShowSharePostToChatModal] = useState(false);
   const [chatCallNotice, setChatCallNotice] = useState<'voice' | 'video' | null>(null);
   const [pinnedChats, setPinnedChats] = useState<string[]>([]);
@@ -2242,28 +2323,158 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setLoadingData(false);
       return;
     }
-    supabase.auth.getSession().then(({ data }) => {
-      const sessionUser = data.session?.user || null;
-      setUserId(sessionUser?.id || null);
-      setUserEmail(sessionUser?.email || null);
+
+    let mounted = true;
+    let channelGeneration = 0;
+
+    const teardownRealtimeChannel = async () => {
+      channelGeneration += 1;
+      const channel = activeRealtimeChannelRef.current;
+      activeRealtimeChannelRef.current = null;
+      subscribedRealtimeUserRef.current = null;
+      if (channel) await supabase.removeChannel(channel);
+    };
+
+    const attachRealtimeChannel = async (activeUserId: string) => {
+      if (!mounted) return;
+      if (
+        subscribedRealtimeUserRef.current === activeUserId &&
+        activeRealtimeChannelRef.current
+      ) return;
+
+      const generation = ++channelGeneration;
+      const oldChannel = activeRealtimeChannelRef.current;
+      activeRealtimeChannelRef.current = null;
+      subscribedRealtimeUserRef.current = null;
+      if (oldChannel) await supabase.removeChannel(oldChannel);
+      if (!mounted || generation !== channelGeneration) return;
+
+      const channel = supabase
+        .channel(`blipnuvia-live-${activeUserId}`)
+        .on(
+          'postgres_changes',
+          { event: 'INSERT', schema: 'public', table: 'messages' },
+          (payload) => {
+            const incoming = payload.new as MessageItem;
+            if (incoming?.id !== undefined) {
+              setMessages((previous) => upsertById(previous, incoming));
+            }
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: 'INSERT', schema: 'public', table: 'community_messages' },
+          (payload) => {
+            // Community messages are currently loaded by their community views.
+            // Keep this event observable without assuming a client-side table shape.
+            console.info('New BLIPNUVIA community message:', payload.new);
+          }
+        )
+        .on(
+          'postgres_changes',
+          {
+            event: 'INSERT',
+            schema: 'public',
+            table: 'notifications',
+            filter: `user_id=eq.${activeUserId}`,
+          },
+          (payload) => {
+            const row = payload.new as Record<string, unknown>;
+            const item: NotificationItem = {
+              id: String(row.id ?? `live-${Date.now()}`),
+              type: (typeof row.type === 'string' ? row.type : 'system') as NotificationItem['type'],
+              text: [row.title, row.body].filter((value) => typeof value === 'string' && value).join(' — ') || 'You have a new notification.',
+              created_at: typeof row.created_at === 'string' ? row.created_at : new Date().toISOString(),
+              actor_id: typeof row.actor_id === 'string' ? row.actor_id : undefined,
+              post_id: typeof row.post_id === 'number' ? row.post_id : undefined,
+              community_id: typeof row.community_id === 'number' ? row.community_id : undefined,
+            };
+            setLiveNotifications((previous) => upsertById(previous, item));
+          }
+        )
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'connection_requests',
+            filter: `recipient_id=eq.${activeUserId}`,
+          },
+          (payload) => {
+            if (payload.eventType === 'DELETE') {
+              const removedId = (payload.old as { id?: string | number }).id;
+              if (removedId !== undefined) {
+                setConnectionRequests((previous) => previous.filter((item) => item.id !== String(removedId)));
+              }
+              return;
+            }
+            const row = payload.new as Record<string, unknown> & { id?: string | number };
+            if (row?.id !== undefined && row?.id !== null) {
+              setConnectionRequests((previous) =>
+                upsertById(previous, { ...row, id: String(row.id) })
+              );
+            }
+          }
+        )
+        .subscribe((status) => {
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            console.error('BLIPNUVIA realtime subscription status:', status);
+          }
+        });
+
+      if (!mounted || generation !== channelGeneration) {
+        await supabase.removeChannel(channel);
+        return;
+      }
+      activeRealtimeChannelRef.current = channel;
+      subscribedRealtimeUserRef.current = activeUserId;
+    };
+
+    const applySession = async (session: { user?: { id: string; email?: string } } | null) => {
+      if (!mounted) return;
+      const sessionUser = session?.user ?? null;
+      const activeUserId = sessionUser?.id ?? null;
+      setUserId(activeUserId);
+      setUserEmail(sessionUser?.email ?? null);
+
+      if (activeUserId) {
+        await attachRealtimeChannel(activeUserId);
+        if (!mounted) return;
+        loadAllData(activeUserId);
+      } else {
+        await teardownRealtimeChannel();
+        if (!mounted) return;
+        setLiveNotifications([]);
+        setConnectionRequests([]);
+        setMessages([]);
+        loadAllData(null);
+      }
+    };
+
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!mounted) return;
+      const sessionUser = data.session?.user ?? null;
       if (sessionUser) {
         setScreen('home');
         setHomeTab('For You');
       }
-      loadAllData(sessionUser?.id || null);
+      void applySession(data.session);
     });
+
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
-      const sessionUser = session?.user || null;
-      setUserId(sessionUser?.id || null);
-      setUserEmail(sessionUser?.email || null);
-      if (event === 'SIGNED_IN' && sessionUser) {
+      if (!mounted) return;
+      if (event === 'SIGNED_IN' && session?.user) {
         setScreen('home');
         setHomeTab('For You');
       }
-      loadAllData(sessionUser?.id || null);
+      // Defer work outside the synchronous auth callback to avoid blocking Supabase auth.
+      Promise.resolve().then(() => applySession(session));
     });
+
     return () => {
+      mounted = false;
       listener.subscription.unsubscribe();
+      void teardownRealtimeChannel();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -3281,6 +3492,161 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     await loadAllData(userId);
   }
  
+  // BLIPNUVIA audio/video calling — Supabase call_sessions + LiveKit token route.
+  async function getCallAccessToken(): Promise<string> {
+    if (!supabase) throw new Error('Supabase client is not configured.');
+    const { data, error } = await supabase.auth.getSession();
+    if (error) throw error;
+    const token = data.session?.access_token;
+    if (!token) throw new Error('Your session has expired. Please sign in again.');
+    return token;
+  }
+
+  async function loadCallHistory(userId: string) {
+    if (!supabase || !userId) return;
+    const { data, error } = await supabase
+      .from('call_sessions')
+      .select('*')
+      .or(`caller_id.eq.${userId},callee_id.eq.${userId}`)
+      .order('created_at', { ascending: false })
+      .limit(50);
+    if (error) {
+      console.error('Could not load BLIPNUVIA call history:', error);
+      return;
+    }
+    const rows = (data || []) as CallSessionRecord[];
+    setCallHistory(rows);
+    const incoming = rows.find((row) => row.callee_id === userId && row.status === 'ringing');
+    setActiveCall(incoming || null);
+  }
+
+  function upsertCallSession(row: CallSessionRecord, userId: string) {
+    if (!row?.id) return;
+    setCallHistory((previous) => [row, ...previous.filter((item) => item.id !== row.id)]
+      .sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime())
+      .slice(0, 50));
+    setActiveCall((current) => {
+      if (['ended', 'declined', 'missed'].includes(row.status)) {
+        return current?.id === row.id ? null : current;
+      }
+      if (row.status === 'ringing' && row.callee_id === userId) return row;
+      if (current?.id === row.id) return row;
+      return current;
+    });
+  }
+
+  async function startCall(calleeId: string, callType: 'audio' | 'video') {
+    if (!supabase || !userId) { setShowAuthModal(true); return; }
+    if (!calleeId || calleeId === userId) return;
+    const targetProfile = profiles.find((profile) => profile.id === calleeId);
+    const targetHandle = (targetProfile?.handle || '').toLowerCase();
+    if (targetHandle && blockedHandles.some((handle) => handle.replace(/^@/, '').toLowerCase() === targetHandle)) {
+      showToast('You cannot call an account you have blocked.');
+      return;
+    }
+    if (targetHandle && mutedCallChats.some((handle) => handle.replace(/^@/, '').toLowerCase() === targetHandle)) {
+      showToast('Calls from this conversation are muted.');
+      return;
+    }
+    try {
+      const roomName = `blipnuvia-${callType}-${userId.slice(0, 8)}-${calleeId.slice(0, 8)}-${typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`}`;
+      const { data, error } = await supabase.from('call_sessions').insert({
+        room_name: roomName,
+        caller_id: userId,
+        callee_id: calleeId,
+        call_type: callType,
+        status: 'ringing',
+      }).select('*').single();
+      if (error) throw error;
+      const row = data as CallSessionRecord;
+      upsertCallSession(row, userId);
+      setActiveCall(row);
+      if (typeof sendNotification === 'function') {
+        try {
+          await sendNotification({
+            recipientId: calleeId,
+            type: callType === 'video' ? 'incoming_video_call' : 'incoming_audio_call',
+            title: callType === 'video' ? 'Incoming video call' : 'Incoming audio call',
+            body: `${currentUserProfile?.full_name || currentUserProfile?.handle || 'Someone'} is calling you.`,
+            dedupKey: `call:${row.id}`,
+            dedupWindowSeconds: 30,
+          });
+        } catch (notificationError) {
+          console.warn('Call created, but notification could not be sent:', notificationError);
+        }
+      }
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Could not start the call.');
+    }
+  }
+
+  async function acceptCall(call: CallSessionRecord) {
+    if (!supabase || !userId) return;
+    const startedAt = new Date().toISOString();
+    const { data, error } = await supabase.from('call_sessions')
+      .update({ status: 'accepted', started_at: startedAt })
+      .eq('id', call.id).eq('callee_id', userId).select('*').single();
+    if (error) { showToast(error.message); return; }
+    upsertCallSession(data as CallSessionRecord, userId);
+  }
+
+  async function declineCall(call: CallSessionRecord) {
+    if (!supabase || !userId) return;
+    const { data, error } = await supabase.from('call_sessions')
+      .update({ status: 'declined', ended_at: new Date().toISOString() })
+      .eq('id', call.id).eq('callee_id', userId).select('*').single();
+    if (error) { showToast(error.message); return; }
+    upsertCallSession(data as CallSessionRecord, userId);
+    setActiveCall(null);
+  }
+
+  async function hangUpCall(call: CallSessionRecord) {
+    if (!supabase || !userId) return;
+    const endedAt = new Date();
+    const startedAt = call.started_at ? new Date(call.started_at) : new Date(call.created_at);
+    const durationSeconds = call.status === 'accepted' && Number.isFinite(startedAt.getTime())
+      ? Math.max(0, Math.floor((endedAt.getTime() - startedAt.getTime()) / 1000)) : 0;
+    const { data, error } = await supabase.from('call_sessions')
+      .update({ status: 'ended', ended_at: endedAt.toISOString(), duration_seconds: durationSeconds })
+      .eq('id', call.id).select('*').single();
+    if (error) { showToast(error.message); return; }
+    upsertCallSession(data as CallSessionRecord, userId);
+    setActiveCall(null);
+  }
+
+  useEffect(() => {
+    if (!supabase || !userId) {
+      setCallHistory([]);
+      setActiveCall(null);
+      return;
+    }
+    let mounted = true;
+    void loadCallHistory(userId);
+    const channel = supabase.channel(`call-sessions-${userId}`)
+      .on('postgres_changes', {
+        event: '*', schema: 'public', table: 'call_sessions', filter: `callee_id=eq.${userId}`,
+      }, (payload) => {
+        if (!mounted || payload.eventType === 'DELETE') return;
+        upsertCallSession(payload.new as CallSessionRecord, userId);
+      })
+      .on('postgres_changes', {
+        event: '*', schema: 'public', table: 'call_sessions', filter: `caller_id=eq.${userId}`,
+      }, (payload) => {
+        if (!mounted || payload.eventType === 'DELETE') return;
+        upsertCallSession(payload.new as CallSessionRecord, userId);
+      })
+      .subscribe((status) => {
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          console.error('BLIPNUVIA call realtime subscription status:', status);
+        }
+      });
+    return () => {
+      mounted = false;
+      void supabase?.removeChannel(channel);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId]);
+
   // Chat Voice Note Helpers
   async function startChatVoiceRecording() {
     try {
@@ -4090,6 +4456,9 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         });
       }
     });
+    liveNotifications.forEach((notification) => {
+      items.push(notification);
+    });
     if (currentUserProfile?.handle) {
       messages.forEach((m) => {
         if (
@@ -4111,7 +4480,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     return items.sort(
       (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     );
-  }, [userId, posts, likes, comments, follows, messages, profileMap, currentUserProfile]);
+  }, [userId, posts, likes, comments, follows, messages, liveNotifications, profileMap, currentUserProfile]);
  
   const newFollowersNotifications = useMemo(
     () => derivedNotifications.filter((n) => n.type === 'follow'),
@@ -7863,13 +8232,15 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     <button type="button" aria-label={inboxSection === 'contacts' ? 'Create group' : 'Compose new message'} onClick={() => {
                       if (inboxSection === 'contacts') {
                         setShowCreateMenu(true);
+                      } else if (inboxSection === 'chats') {
+                        setChatComposerQuery('');
+                        setShowChatComposer(true);
                       } else {
                         setInboxSection('contacts');
-                        setShowInboxSearch(true);
-                        setInboxSearchQuery('');
+                        setBlipSpaceSearchQuery('');
                       }
-                    }} className="flex h-10 w-10 items-center justify-center rounded-full bg-[#00E5FF] text-[#001116] shadow-[0_0_16px_rgba(0,229,255,0.22)]">{inboxSection === 'contacts' ? <Users size={19} /> : <Pencil size={18} />}</button>
-                    <button type="button" aria-label="Inbox options" onClick={() => setShowTopMoreMenu((value) => !value)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#124D60] bg-[#071923] text-white"><MoreVertical size={18} /></button>
+                    }} className="flex h-10 w-10 items-center justify-center rounded-full bg-[#00E5FF] text-[#001116] shadow-[0_0_16px_rgba(0,229,255,0.22)]">{inboxSection === 'contacts' ? <UserPlus size={19} /> : <Pencil size={18} />}</button>
+                    <button type="button" aria-label="Inbox options" onClick={() => inboxSection === 'contacts' ? setShowBlipSpaceManagementMenu((value) => !value) : setShowChatThreeDotMenu((value) => !value)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#124D60] bg-[#071923] text-white"><MoreVertical size={18} /></button>
                   </div>
                 ) : <button type="button" onClick={() => { setActiveConversationHandle(''); setShowChatThreeDotMenu(false); setShowWallpaperPicker(false); }} className="rounded-full border border-[#00E5FF]/40 px-3 py-2 text-xs font-bold text-[#00E5FF]">← Inbox</button>}
               </div>
@@ -7929,10 +8300,10 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                               <p className="truncate text-sm font-bold text-white">{person.full_name || person.handle || 'BLIPNUVIA user'}</p>
                               <p className="truncate text-[11px] text-[#8BAAB4]">@{person.handle || 'username'}</p>
                             </button>
-                            <button type="button" disabled={!person.handle} onClick={() => { if (!person.handle) return; setInboxSection('chats'); setActiveConversationHandle(person.handle); setMsgRecipientHandle(person.handle); }} className="shrink-0 rounded-full bg-[#00E5FF] px-3.5 py-2 text-[10px] font-extrabold text-[#001116] transition hover:bg-[#00B8E6] disabled:cursor-not-allowed disabled:opacity-40">Message</button>
+                            <button type="button" disabled={!person.handle} onClick={() => { if (!person.handle) return; setInboxSection('chats'); setActiveConversationHandle(person.handle); setMsgRecipientHandle(person.handle); setShowChatComposer(false); }} className="shrink-0 rounded-full bg-[#00E5FF] px-3.5 py-2 text-[10px] font-extrabold text-[#001116] transition hover:bg-[#00B8E6] disabled:cursor-not-allowed disabled:opacity-40">Message</button>
                           </div>
                         ))}
-                        {savedLocalContacts.filter((contact) => blipSpaceFilter === 'all' || blipSpaceFilter === 'phone').filter((contact) => `${contact.firstName} ${contact.lastName} ${contact.phone} ${contact.username}`.toLowerCase().includes(blipSpaceSearchQuery.trim().toLowerCase())).map((contact) => <div key={contact.id} className="flex items-center gap-3 py-3"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#164A59] bg-[#191B20] text-[#00E5FF]"><UserRound size={19}/></span><span className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-white">{contact.firstName} {contact.lastName}</p><p className="truncate text-[11px] text-[#8BAAB4]">{contact.username ? `@${contact.username}` : contact.phone}</p></span><button type="button" onClick={() => { if (contact.username) { setInboxSection('chats'); setActiveConversationHandle(contact.username); setMsgRecipientHandle(contact.username); } else alert('This saved contact is not a BLIPNUVIA account. Invite or account matching requires the secure contact lookup backend.'); }} className="shrink-0 rounded-full border border-[#00E5FF]/40 px-3.5 py-2 text-[10px] font-extrabold text-[#00E5FF]">{contact.username ? 'Message' : 'Invite'}</button></div>)}
+                        {savedLocalContacts.filter((contact) => blipSpaceFilter === 'all' || blipSpaceFilter === 'phone').filter((contact) => `${contact.firstName} ${contact.lastName} ${contact.phone} ${contact.username}`.toLowerCase().includes(blipSpaceSearchQuery.trim().toLowerCase())).map((contact) => <div key={contact.id} className="flex items-center gap-3 py-3"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#164A59] bg-[#191B20] text-[#00E5FF]"><UserRound size={19}/></span><span className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-white">{contact.firstName} {contact.lastName}</p><p className="truncate text-[11px] text-[#8BAAB4]">{contact.username ? `@${contact.username}` : contact.phone}</p></span><button type="button" onClick={() => { if (contact.username) { setInboxSection('chats'); setActiveConversationHandle(contact.username); setMsgRecipientHandle(contact.username); setShowChatComposer(false); } else alert('This saved contact is not a BLIPNUVIA account. Invite or account matching requires the secure contact lookup backend.'); }} className="shrink-0 rounded-full border border-[#00E5FF]/40 px-3.5 py-2 text-[10px] font-extrabold text-[#00E5FF]">{contact.username ? 'Message' : 'Invite'}</button></div>)}
                         {blipSpaceSearchQuery.trim().length > 0 &&
                           profiles.filter((person) => person.id !== userId &&
                             (blipSpaceFilter === 'all' || blipSpaceFilter === 'blipnuvia') &&
@@ -7942,23 +8313,35 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           <div className="py-12 text-center"><Users size={25} className="mx-auto text-[#00B8E6]" /><p className="mt-3 text-sm font-bold text-white">No matching people</p><p className="mt-1 text-xs text-[#8BAAB4]">Try another name or username.</p></div>
                         )}
                       </div>
-                      <button type="button" aria-label="Create or connect" onClick={() => setShowCreateMenu(true)} className="sticky ml-auto bottom-2 mr-1 z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#00E5FF] text-[#001116] shadow-[0_8px_24px_rgba(0,229,255,0.22)] transition hover:scale-105 active:scale-95"><UserPlus size={24} strokeWidth={2.4} /></button>
+                      <button type="button" aria-label="Create or connect" onClick={() => setShowCreateMenu(true)} className="fixed right-5 bottom-[calc(28vh+env(safe-area-inset-bottom))] z-30 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#00E5FF] text-[#001116] shadow-[0_8px_24px_rgba(0,229,255,0.22)] transition hover:scale-105 active:scale-95 md:bottom-24"><UserPlus size={24} strokeWidth={2.4} /></button>
                     </section>
                   ) : inboxSection === 'calls' ? (
-                    <section className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 px-6 pb-36 text-center">
-                      <span className="flex h-16 w-16 items-center justify-center rounded-full border border-[#00E5FF]/25 bg-[#00E5FF]/10 text-[#00E5FF]"><Phone size={27} /></span>
-                      <h2 className="text-base font-extrabold text-white">Calls</h2>
-                      <p className="max-w-sm text-xs leading-relaxed text-[#8BAAB4]">Your call history will appear here when BLIPNUVIA calling and call-event storage are connected. No sample or fabricated calls are shown.</p>
-                      <button type="button" onClick={() => { setInboxSection('contacts'); setInboxSearchQuery(''); }} className="mt-1 rounded-full border border-[#00E5FF]/40 px-4 py-2 text-[11px] font-bold text-[#00E5FF]">Find someone</button>
-                      <p className="max-w-sm text-[10px] leading-relaxed text-[#607D87]">Real voice media, secure signalling, call permissions and persisted call events are required to enable calling.</p>
+                    <section className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-36">
+                      <h2 className="px-1 text-sm font-extrabold text-white">Audio call history</h2>
+                      {callHistory.filter((call) => call.call_type === 'audio').length ? callHistory.filter((call) => call.call_type === 'audio').map((call) => {
+                        const otherId = call.caller_id === userId ? call.callee_id : call.caller_id;
+                        const other = profileMap[otherId];
+                        const incoming = call.callee_id === userId;
+                        return <article key={call.id} className="flex items-center gap-3 rounded-2xl border border-[#124D60]/70 bg-[#071923] p-3">
+                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#00E5FF]/10 text-[#00E5FF]"><Phone size={18}/></span>
+                          <div className="min-w-0 flex-1"><p className="truncate text-xs font-bold text-white">{other?.full_name || (other?.handle ? `@${other.handle}` : 'BLIPNUVIA user')}</p><p className="text-[10px] text-[#8BAAB4]">{incoming ? 'Incoming' : 'Outgoing'} · {call.status} · {call.created_at ? new Date(call.created_at).toLocaleString() : ''}</p></div>
+                          {call.status === 'ringing' && call.callee_id === userId && <button type="button" onClick={() => void acceptCall(call)} className="rounded-full bg-[#00E5FF] px-3 py-2 text-[10px] font-bold text-black">Answer</button>}
+                        </article>;
+                      }) : <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center"><span className="flex h-16 w-16 items-center justify-center rounded-full border border-[#00E5FF]/25 bg-[#00E5FF]/10 text-[#00E5FF]"><Phone size={27}/></span><h2 className="text-base font-extrabold text-white">No audio calls yet</h2><p className="max-w-sm text-xs text-[#8BAAB4]">Your incoming and outgoing audio calls will appear here.</p><button type="button" onClick={() => { setInboxSection('contacts'); setInboxSearchQuery(''); }} className="rounded-full border border-[#00E5FF]/40 px-4 py-2 text-[11px] font-bold text-[#00E5FF]">Find someone</button></div>}
                     </section>
                   ) : inboxSection === 'video' ? (
-                    <section className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 px-6 pb-36 text-center">
-                      <span className="flex h-16 w-16 items-center justify-center rounded-full border border-[#00E5FF]/25 bg-[#00E5FF]/10 text-[#00E5FF]"><Video size={27} /></span>
-                      <h2 className="text-base font-extrabold text-white">Video calls</h2>
-                      <p className="max-w-sm text-xs leading-relaxed text-[#8BAAB4]">Your video-call history will appear here when real-time video calling and call-event storage are connected. No sample calls are shown.</p>
-                      <button type="button" onClick={() => { setInboxSection('contacts'); setInboxSearchQuery(''); }} className="mt-1 rounded-full border border-[#00E5FF]/40 px-4 py-2 text-[11px] font-bold text-[#00E5FF]">Choose a contact</button>
-                      <p className="max-w-sm text-[10px] leading-relaxed text-[#607D87]">The integration point should provide camera/microphone permissions, room creation, incoming-call handling and call-event persistence.</p>
+                    <section className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-36">
+                      <h2 className="px-1 text-sm font-extrabold text-white">Video call history</h2>
+                      {callHistory.filter((call) => call.call_type === 'video').length ? callHistory.filter((call) => call.call_type === 'video').map((call) => {
+                        const otherId = call.caller_id === userId ? call.callee_id : call.caller_id;
+                        const other = profileMap[otherId];
+                        const incoming = call.callee_id === userId;
+                        return <article key={call.id} className="flex items-center gap-3 rounded-2xl border border-[#124D60]/70 bg-[#071923] p-3">
+                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#00E5FF]/10 text-[#00E5FF]"><Video size={18}/></span>
+                          <div className="min-w-0 flex-1"><p className="truncate text-xs font-bold text-white">{other?.full_name || (other?.handle ? `@${other.handle}` : 'BLIPNUVIA user')}</p><p className="text-[10px] text-[#8BAAB4]">{incoming ? 'Incoming' : 'Outgoing'} · {call.status} · {call.created_at ? new Date(call.created_at).toLocaleString() : ''}</p></div>
+                          {call.status === 'ringing' && call.callee_id === userId && <button type="button" onClick={() => void acceptCall(call)} className="rounded-full bg-[#00E5FF] px-3 py-2 text-[10px] font-bold text-black">Answer</button>}
+                        </article>;
+                      }) : <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center"><span className="flex h-16 w-16 items-center justify-center rounded-full border border-[#00E5FF]/25 bg-[#00E5FF]/10 text-[#00E5FF]"><Video size={27}/></span><h2 className="text-base font-extrabold text-white">No video calls yet</h2><p className="max-w-sm text-xs text-[#8BAAB4]">Your incoming and outgoing video calls will appear here.</p><button type="button" onClick={() => { setInboxSection('contacts'); setInboxSearchQuery(''); }} className="rounded-full border border-[#00E5FF]/40 px-4 py-2 text-[11px] font-bold text-[#00E5FF]">Choose a contact</button></div>}
                     </section>
                   ) : (
                     <section className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-36">
@@ -7971,9 +8354,9 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         <div><h2 className="text-sm font-extrabold text-white">Chats</h2></div>
                         {unreadInboxCount > 0 && <span className="shrink-0 rounded-full bg-[#00E5FF]/10 px-2.5 py-1 text-[10px] font-extrabold text-[#00E5FF]">{unreadInboxCount} unread</span>}
                       </div>
-                      <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Conversation filters">
+                      <div className="grid grid-cols-5 gap-1.5 pb-1" role="tablist" aria-label="Conversation filters">
                         {([['all', 'All'], ['unread', 'Unread'], ['starred', 'Starred'], ['archived', 'Archived'], ['favourites', 'Favourites']] as const).map(([filter, label]) => (
-                          <button key={filter} type="button" role="tab" aria-selected={conversationFilter === filter} onClick={() => setConversationFilter(filter)} className={`shrink-0 rounded-full px-3.5 py-1.5 text-[10px] font-extrabold transition ${conversationFilter === filter ? 'bg-[#00E5FF] text-[#001116]' : 'bg-[#191B20] text-[#A8C0C8] hover:bg-[#22262C]'}`}>{label}</button>
+                          <button key={filter} type="button" role="tab" aria-selected={conversationFilter === filter} onClick={() => setConversationFilter(filter)} className={`min-w-0 whitespace-nowrap rounded-full px-1.5 py-2 text-[9px] font-extrabold transition sm:px-2.5 sm:text-[10px] ${conversationFilter === filter ? 'bg-[#00E5FF] text-[#001116]' : 'bg-[#191B20] text-[#A8C0C8] hover:bg-[#22262C]'}`}>{label}</button>
                         ))}
                       </div>
                       <div className="divide-y divide-[#18323B]">
@@ -7981,7 +8364,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           <div className="flex flex-col items-center justify-center gap-3 px-5 py-12 text-center">
                             <span className="flex h-14 w-14 items-center justify-center rounded-full border border-[#00E5FF]/25 bg-[#00E5FF]/10 text-[#00E5FF]"><MessageCircle size={25} /></span>
                             <div><p className="text-sm font-extrabold text-white">{conversationFilter === 'starred' ? 'No starred conversations' : conversationFilter === 'unread' ? 'You are all caught up' : 'Your conversations start here'}</p><p className="mt-1 max-w-xs text-[11px] leading-relaxed text-[#8BAAB4]">Start a conversation with someone in the BLIPNUVIA community.</p></div>
-                            <button type="button" onClick={() => { setInboxSection('contacts'); setInboxSearchQuery(''); }} className="rounded-full bg-[#00E5FF] px-4 py-2 text-[10px] font-extrabold text-[#001116]">Start a conversation</button>
+                            <button type="button" onClick={() => { setChatComposerQuery(''); setShowChatComposer(true); }} className="rounded-full bg-[#00E5FF] px-4 py-2 text-[10px] font-extrabold text-[#001116]">Start a conversation</button>
                           </div>
                         ) : (
                           filteredConversations.map((conv) => {
@@ -8028,11 +8411,10 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       </span>
                       <span className="min-w-0"><span className="block truncate text-sm font-extrabold text-white">{handleToProfileMap[activeConversationHandle.toLowerCase()]?.full_name || `@${activeConversationHandle}`}</span><span className="block truncate text-[10px] text-[#8BAAB4]">@{activeConversationHandle} · Direct message</span></span>
                     </button>
-                    <button type="button" aria-label="Voice call" onClick={() => setChatCallNotice('voice')} className="rounded-full p-2 text-[#00E5FF]"><Phone size={18} /></button>
-                    <button type="button" aria-label="Video call" onClick={() => setChatCallNotice('video')} className="rounded-full p-2 text-[#00E5FF]"><Video size={18} /></button>
+                    <button type="button" aria-label="Voice call" onClick={() => { const partner = handleToProfileMap[activeConversationHandle.toLowerCase()]; if (partner?.id) void startCall(partner.id, 'audio'); else showToast('This contact is not available for calling.'); }} className="rounded-full p-2 text-[#00E5FF]"><Phone size={18} /></button>
+                    <button type="button" aria-label="Video call" onClick={() => { const partner = handleToProfileMap[activeConversationHandle.toLowerCase()]; if (partner?.id) void startCall(partner.id, 'video'); else showToast('This contact is not available for calling.'); }} className="rounded-full p-2 text-[#00E5FF]"><Video size={18} /></button>
                     <button type="button" aria-label="Conversation options" onClick={() => setShowChatThreeDotMenu((value) => !value)} className="rounded-full p-2 text-white"><MoreVertical size={18} /></button>
                   </div>
-                  {chatCallNotice && <div role="status" className="flex items-center justify-between gap-3 rounded-xl border border-[#164A59] bg-[#071923] px-3 py-2 text-[11px] text-[#B8C4CC]"><span>{chatCallNotice === 'voice' ? 'Voice calling' : 'Video calling'} is not available in this conversation yet.</span><button type="button" onClick={() => setChatCallNotice(null)} className="font-bold text-[#00E5FF]">Dismiss</button></div>}
                   <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain p-3 rounded-2xl bg-[#000000] border border-[#124D60]/70">
                     {activeThreadMessages.length === 0 ? (
                       <p className="text-xs text-[#888888] text-center py-6">
@@ -8546,6 +8928,59 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         </main>
       </div>
  
+      {showChatComposer && (
+        <div className="fixed inset-0 z-[95] flex h-[100dvh] flex-col bg-[#030B10] px-4 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1rem)]" role="dialog" aria-modal="true" aria-label="New message">
+          <header className="mb-4 flex items-center justify-between">
+            <div><h2 className="text-lg font-extrabold text-white">New Message</h2><p className="text-xs text-[#8BAAB4]">Start a conversation without leaving Chats.</p></div>
+            <button type="button" aria-label="Close new message" onClick={() => setShowChatComposer(false)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#164A59] text-white"><X size={18}/></button>
+          </header>
+          <div className="relative mb-3">
+            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8BAAB4]"/>
+            <input autoFocus value={chatComposerQuery} onChange={(e) => setChatComposerQuery(e.target.value)} placeholder="Search by name or username..." className="w-full rounded-full border border-[#00E5FF]/25 bg-[#071923] py-3 pl-11 pr-11 text-sm text-white outline-none focus:border-[#00E5FF]"/>
+            {chatComposerQuery && <button type="button" aria-label="Clear search" onClick={() => setChatComposerQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-[#00E5FF]"><X size={15}/></button>}
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-[#00B8E6]">People you can message</p>
+            {profiles.filter((person) => person.id !== userId && person.handle && `${person.full_name || ''} ${person.handle}`.toLowerCase().includes(chatComposerQuery.trim().replace(/^@/,'').toLowerCase())).map((person) => (
+              <button key={person.id} type="button" onClick={() => { if (!person.handle) return; setInboxSection('chats'); setActiveConversationHandle(person.handle); setMsgRecipientHandle(person.handle); setShowChatComposer(false); setScreen('inbox'); }} className="flex w-full items-center gap-3 border-b border-[#18323B] py-3 text-left">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#164A59] bg-[#101A20] text-white">{person.avatar_url ? <img src={person.avatar_url} alt="" className="h-full w-full object-cover"/> : getInitials(person.full_name,person.handle)}</span>
+                <span className="min-w-0 flex-1"><span className="block truncate text-sm font-bold text-white">{person.full_name || person.handle}</span><span className="block truncate text-xs text-[#8BAAB4]">@{person.handle}</span></span>
+                <MessageCircle size={18} className="text-[#00E5FF]"/>
+              </button>
+            ))}
+            {profiles.filter((person) => person.id !== userId && person.handle && `${person.full_name || ''} ${person.handle}`.toLowerCase().includes(chatComposerQuery.trim().replace(/^@/,'').toLowerCase())).length === 0 && <p className="py-10 text-center text-sm text-[#8BAAB4]">No matching people found.</p>}
+          </div>
+        </div>
+      )}
+      {showChatThreeDotMenu && !activeConversationHandle && (
+        <div className="fixed inset-0 z-[94] bg-black/55" onClick={() => setShowChatThreeDotMenu(false)}>
+          <div className="absolute bottom-[calc(5.4rem+env(safe-area-inset-bottom))] left-3 right-3 mx-auto max-w-md rounded-3xl border border-[#164A59] bg-[#071923] p-3 shadow-2xl md:bottom-auto md:left-auto md:right-6 md:top-20" onClick={(e) => e.stopPropagation()}>
+            <p className="px-3 pb-2 pt-1 text-[10px] font-bold uppercase tracking-widest text-[#00B8E6]">Chat Management</p>
+            <button type="button" onClick={async () => { setShowChatThreeDotMenu(false); if (!supabase || !currentUserProfile?.handle) { showToast('Sign in to update message read status.'); return; } const now = new Date().toISOString(); const { error } = await supabase.from('messages').update({ read_at: now }).eq('recipient_handle', currentUserProfile.handle).is('read_at', null); if (error) { showToast(`Could not mark messages as read: ${error.message}`); return; } setMessages((items) => items.map((m) => m.recipient_handle.toLowerCase() === currentUserProfile.handle!.toLowerCase() && !m.read_at ? {...m, read_at: now} : m)); showToast('All messages marked as read.'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">✓ Mark All as Read</button>
+            <button type="button" onClick={() => { setConversationFilter('starred'); setShowChatThreeDotMenu(false); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">★ Starred Messages</button>
+            <button type="button" onClick={() => { setConversationFilter('archived'); setShowChatThreeDotMenu(false); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">▣ Archived Chats</button>
+            <button type="button" onClick={() => { setShowChatThreeDotMenu(false); setShowCreateMenu(true); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">◎ Manage Group Chats</button>
+            <button type="button" onClick={() => { setShowChatThreeDotMenu(false); setScreen('settings'); setActiveSettingsSection('notifications'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">♧ Notification Settings</button>
+            <button type="button" onClick={() => { setShowChatThreeDotMenu(false); setScreen('settings'); setActiveSettingsSection('overview'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">⚙ Chat Settings</button>
+          </div>
+        </div>
+      )}
+      {showBlipSpaceManagementMenu && (
+        <div className="fixed inset-0 z-[94] bg-black/55" onClick={() => setShowBlipSpaceManagementMenu(false)}>
+          <div className="absolute bottom-[calc(5.4rem+env(safe-area-inset-bottom))] left-3 right-3 mx-auto max-w-md rounded-3xl border border-[#164A59] bg-[#071923] p-3 shadow-2xl md:bottom-auto md:left-auto md:right-6 md:top-20" onClick={(e) => e.stopPropagation()}>
+            <p className="px-3 pb-2 pt-1 text-[10px] font-bold uppercase tracking-widest text-[#00B8E6]">Blip Space</p>
+            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setBlipSpaceSearchQuery(''); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">⌕ Find People</button>
+            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setBlipSpaceFilter('blipnuvia'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">♙ My Connections</button>
+            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); showToast(connectionRequests.length ? `${connectionRequests.length} pending connection request${connectionRequests.length === 1 ? '' : 's'}.` : 'You have no pending connection requests.'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">↗ Connection Requests{connectionRequests.length > 0 ? ` (${connectionRequests.length})` : ''}</button>
+            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setBlipSpaceFilter('favourites'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">♥ Favourites</button>
+            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setBlipSpaceFilter('phone'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">▤ Phone Contacts</button>
+            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setShowCreateMenu(true); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">◎ My Groups</button>
+            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setShowQrModal(true); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">▦ My QR Identity</button>
+            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); showToast('QR scanning requires camera scanning and a validated QR resolution endpoint.'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">▣ Scan QR Code</button>
+            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setScreen('settings'); setActiveSettingsSection('overview'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">⚙ Blip Space Settings</button>
+          </div>
+        </div>
+      )}
       {showCreateMenu && <div className="fixed inset-0 z-[70] flex h-[100dvh] w-full flex-col overflow-y-auto bg-[#000000] px-5 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1.25rem)]">
         <header className="mb-6 flex items-center justify-between"><button type="button" onClick={() => setShowCreateMenu(false)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#18323B] bg-[#0B151B] text-white"><ArrowLeft size={19}/></button><div className="text-center"><h2 className="text-lg font-extrabold text-white">Create &amp; Connect</h2><p className="text-[10px] text-[#8BAAB4]">What would you like to do?</p></div><span className="w-10"/></header>
         <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-3">
@@ -9905,6 +10340,15 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           </div>
         </div>
       )}
+    <BlipCallOverlay
+      currentUserId={userId || ''}
+      activeCall={activeCall}
+      peerName={(activeCall ? profileMap[activeCall.caller_id === userId ? activeCall.callee_id : activeCall.caller_id]?.full_name || profileMap[activeCall.caller_id === userId ? activeCall.callee_id : activeCall.caller_id]?.handle || 'BLIPNUVIA user' : (handleToProfileMap[activeConversationHandle.toLowerCase()]?.full_name || handleToProfileMap[activeConversationHandle.toLowerCase()]?.handle || 'BLIPNUVIA user'))}
+      getAccessToken={getCallAccessToken}
+      onAccept={acceptCall}
+      onDecline={declineCall}
+      onHangUp={hangUpCall}
+    />
     </div>
   );
 }
