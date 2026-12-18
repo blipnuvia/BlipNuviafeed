@@ -1089,6 +1089,16 @@ const [inboxSearchQuery, setInboxSearchQuery] = useState('');
   const [starredChats, setStarredChats] = useState<string[]>([]);
   const [showInboxSearch, setShowInboxSearch] = useState(false);
   const [showCreateMenu, setShowCreateMenu] = useState(false);
+  const [showNewContactForm, setShowNewContactForm] = useState(false);
+  const [newContactFirstName, setNewContactFirstName] = useState('');
+  const [newContactLastName, setNewContactLastName] = useState('');
+  const [newContactPhone, setNewContactPhone] = useState('');
+  const [newContactCountryCode, setNewContactCountryCode] = useState('+234');
+  const [newContactUsername, setNewContactUsername] = useState('');
+  const [newContactEmail, setNewContactEmail] = useState('');
+  const [savedLocalContacts, setSavedLocalContacts] = useState<Array<{ id: string; firstName: string; lastName: string; phone: string; username: string; email: string }>>([]);
+  const [blipSpaceFilter, setBlipSpaceFilter] = useState<'all' | 'blipnuvia' | 'phone' | 'favourites'>('all');
+  const [callHistoryFilter, setCallHistoryFilter] = useState<'all' | 'missed' | 'incoming' | 'outgoing'>('all');
   const [activeConversationHandle, setActiveConversationHandle] = useState<string>('');
   const [msgRecipientHandle, setMsgRecipientHandle] = useState('');
   const [msgBody, setMsgBody] = useState('');
@@ -7835,7 +7845,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               <div className="sticky top-0 z-20 -mx-4 flex items-center justify-between gap-3 border-b border-[#00E5FF]/20 bg-[rgba(3,15,21,0.94)] px-4 py-3 backdrop-blur-2xl">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <BlipNuviaOrbitalBLogo iconOnly size={36} />
-                  <span className="min-w-0"><span className="block text-base font-extrabold tracking-tight text-white">{inboxSection === 'contacts' ? 'Contacts' : inboxSection === 'calls' ? 'Calls' : inboxSection === 'video' ? 'Video Calls' : 'Chats'}</span><span className="block text-[9px] font-semibold tracking-[0.08em] text-[#00E5FF]">Connect • Belong</span></span>
+                  <span className="min-w-0"><span className="block text-base font-extrabold tracking-tight text-white">{inboxSection === 'contacts' ? 'Blip Space' : inboxSection === 'calls' ? 'Calls' : inboxSection === 'video' ? 'Video Calls' : 'Chats'}</span><span className="block text-[9px] font-semibold tracking-[0.08em] text-[#00E5FF]">Connect • Belong</span></span>
                 </div>
                 {!activeConversationHandle ? (
                   <div className="flex items-center gap-2">
@@ -7848,7 +7858,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
               {!activeConversationHandle && userId && (
                 <nav aria-label="Inbox sections" className="fixed bottom-[calc(5.45rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex h-[66px] w-[min(74vw,420px)] -translate-x-1/2 items-center justify-between gap-0.5 rounded-full border border-[#00E5FF]/25 bg-[rgba(4,18,25,0.88)] px-2 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.48),0_0_18px_rgba(0,229,255,0.10)] backdrop-blur-2xl md:bottom-5">
-                  {([{ id: 'chats', label: 'Chats', Icon: MessageCircle }, { id: 'contacts', label: 'Contacts', Icon: Users }, { id: 'calls', label: 'Calls', Icon: Phone }, { id: 'video', label: 'Video Calls', Icon: Video }] as const).map(({ id, label, Icon }) => {
+                  {([{ id: 'chats', label: 'Chats', Icon: MessageCircle }, { id: 'contacts', label: 'Blip Space', Icon: Users }, { id: 'calls', label: 'Calls', Icon: Phone }, { id: 'video', label: 'Video Calls', Icon: Video }] as const).map(({ id, label, Icon }) => {
                     const active = inboxSection === id;
                     return (
                       <button key={id} type="button" onClick={() => { setInboxSection(id); setInboxSearchQuery(''); setShowInboxSearch(false); }} aria-label={label} aria-current={active ? 'page' : undefined} className={`relative flex h-10 min-w-0 items-center justify-center rounded-full transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5FF] ${active ? 'gap-1.5 bg-[#00E5FF]/15 px-2 text-[#00E5FF] shadow-[inset_0_0_0_1px_rgba(0,229,255,0.28),0_0_14px_rgba(0,229,255,0.12)]' : 'w-9 px-0 text-[#A6BAC2] hover:bg-white/[0.06] hover:text-white'}`}>
@@ -7876,14 +7886,17 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     <section className="min-h-0 flex-1 space-y-4 overflow-y-auto pb-36">
                       <div className="relative">
                         <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8BAAB4]" />
-                        <input value={inboxSearchQuery} onChange={(event) => setInboxSearchQuery(event.target.value)} placeholder="Search people or usernames" aria-label="Search contacts" className="w-full rounded-full border border-[#164A59] bg-[#101216] py-2.5 pl-10 pr-4 text-sm text-white outline-none transition focus:border-[#00E5FF]" />
+                        <input value={inboxSearchQuery} onChange={(event) => setInboxSearchQuery(event.target.value)} placeholder="Search people, usernames or phone numbers..." aria-label="Search Blip Space contacts" className="w-full rounded-full border border-[#164A59] bg-[#101216] py-2.5 pl-10 pr-4 text-sm text-white outline-none transition focus:border-[#00E5FF]" />
+                      </div>
+                      <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+                        {([{id:'all',label:'All'},{id:'blipnuvia',label:'BLIPNUVIA'},{id:'phone',label:'Phone Contacts'},{id:'favourites',label:'Favourites'}] as const).map((item) => <button key={item.id} type="button" onClick={() => setBlipSpaceFilter(item.id)} className={`shrink-0 rounded-full px-3.5 py-2 text-[10px] font-bold transition ${blipSpaceFilter === item.id ? 'bg-[#00E5FF] text-[#001116]' : 'bg-[#101A20] text-[#A6BAC2] hover:text-white'}`}>{item.label}</button>)}
                       </div>
                       <div className="flex items-center justify-between">
-                        <div><h2 className="text-sm font-extrabold text-white">People on BLIPNUVIA</h2><p className="mt-0.5 text-[10px] text-[#8BAAB4]">Find a person and start a conversation.</p></div>
+                        <div><h2 className="text-sm font-extrabold text-white">Your people. Your connections.</h2><p className="mt-0.5 text-[10px] text-[#8BAAB4]">Discover BLIPNUVIA users and start conversations.</p></div>
                         <span className="text-[10px] text-[#8BAAB4]">{profiles.filter((person) => person.id !== userId).length} users</span>
                       </div>
                       <div className="divide-y divide-[#18323B]">
-                        {profiles.filter((person) => person.id !== userId && `${person.full_name || ''} ${person.handle || ''}`.toLowerCase().includes(inboxSearchQuery.trim().toLowerCase())).map((person) => (
+                        {profiles.filter((person) => (blipSpaceFilter === 'all' || blipSpaceFilter === 'blipnuvia') && person.id !== userId && `${person.full_name || ''} ${person.handle || ''}`.toLowerCase().includes(inboxSearchQuery.trim().toLowerCase())).map((person) => (
                           <div key={person.id} className="flex items-center gap-3 py-3">
                             <button type="button" onClick={() => openUserProfile(person.id)} aria-label={`View ${person.full_name || person.handle || 'user'} profile`} className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#164A59] bg-[#191B20] text-xs font-bold text-white">
                               {person.avatar_url ? <img src={person.avatar_url} alt="" className="h-full w-full object-cover" /> : getInitials(person.full_name, person.handle)}
@@ -7895,24 +7908,26 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                             <button type="button" disabled={!person.handle} onClick={() => { if (!person.handle) return; setInboxSection('chats'); setActiveConversationHandle(person.handle); setMsgRecipientHandle(person.handle); }} className="shrink-0 rounded-full bg-[#00E5FF] px-3.5 py-2 text-[10px] font-extrabold text-[#001116] transition hover:bg-[#00B8E6] disabled:cursor-not-allowed disabled:opacity-40">Message</button>
                           </div>
                         ))}
-                        {profiles.filter((person) => person.id !== userId && `${person.full_name || ''} ${person.handle || ''}`.toLowerCase().includes(inboxSearchQuery.trim().toLowerCase())).length === 0 && (
+                        {savedLocalContacts.filter((contact) => blipSpaceFilter === 'all' || blipSpaceFilter === 'phone').filter((contact) => `${contact.firstName} ${contact.lastName} ${contact.phone} ${contact.username}`.toLowerCase().includes(inboxSearchQuery.trim().toLowerCase())).map((contact) => <div key={contact.id} className="flex items-center gap-3 py-3"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#164A59] bg-[#191B20] text-[#00E5FF]"><UserRound size={19}/></span><span className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-white">{contact.firstName} {contact.lastName}</p><p className="truncate text-[11px] text-[#8BAAB4]">{contact.username ? `@${contact.username}` : contact.phone}</p></span><button type="button" onClick={() => { if (contact.username) { setInboxSection('chats'); setActiveConversationHandle(contact.username); setMsgRecipientHandle(contact.username); } else alert('This saved contact is not a BLIPNUVIA account. Invite or account matching requires the secure contact lookup backend.'); }} className="shrink-0 rounded-full border border-[#00E5FF]/40 px-3.5 py-2 text-[10px] font-extrabold text-[#00E5FF]">{contact.username ? 'Message' : 'Invite'}</button></div>)}
+                        {profiles.filter((person) => person.id !== userId && `${person.full_name || ''} ${person.handle || ''}`.toLowerCase().includes(inboxSearchQuery.trim().toLowerCase())).length === 0 && savedLocalContacts.length === 0 && (
                           <div className="py-12 text-center"><Users size={25} className="mx-auto text-[#00B8E6]" /><p className="mt-3 text-sm font-bold text-white">No matching people</p><p className="mt-1 text-xs text-[#8BAAB4]">Try another name or username.</p></div>
                         )}
                       </div>
+                      <button type="button" aria-label="Create or connect" onClick={() => setShowCreateMenu(true)} className="fixed bottom-[calc(9.1rem+env(safe-area-inset-bottom))] right-5 z-30 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#00E5FF] text-[#001116] shadow-[0_8px_24px_rgba(0,229,255,0.22)] transition hover:scale-105 active:scale-95 md:bottom-24"><UserPlus size={24} strokeWidth={2.4} /></button>
                     </section>
                   ) : inboxSection === 'calls' ? (
                     <section className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 px-6 pb-36 text-center">
                       <span className="flex h-16 w-16 items-center justify-center rounded-full border border-[#00E5FF]/25 bg-[#00E5FF]/10 text-[#00E5FF]"><Phone size={27} /></span>
-                      <h2 className="text-base font-extrabold text-white">Voice calls</h2>
-                      <p className="max-w-sm text-xs leading-relaxed text-[#8BAAB4]">Voice calling and call history are not connected yet. Your current messaging backend does not expose call records or real-time call signalling, so this section will not display invented calls.</p>
+                      <h2 className="text-base font-extrabold text-white">Calls</h2>
+                      <p className="max-w-sm text-xs leading-relaxed text-[#8BAAB4]">Your call history will appear here when BLIPNUVIA calling and call-event storage are connected. No sample or fabricated calls are shown.</p>
                       <button type="button" onClick={() => { setInboxSection('contacts'); setInboxSearchQuery(''); }} className="mt-1 rounded-full border border-[#00E5FF]/40 px-4 py-2 text-[11px] font-bold text-[#00E5FF]">Find someone</button>
-                      <p className="max-w-sm text-[10px] leading-relaxed text-[#607D87]">A real voice provider, signalling service, permissions and persisted call events are required before calls can be enabled.</p>
+                      <p className="max-w-sm text-[10px] leading-relaxed text-[#607D87]">Real voice media, secure signalling, call permissions and persisted call events are required to enable calling.</p>
                     </section>
                   ) : inboxSection === 'video' ? (
                     <section className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 px-6 pb-36 text-center">
                       <span className="flex h-16 w-16 items-center justify-center rounded-full border border-[#00E5FF]/25 bg-[#00E5FF]/10 text-[#00E5FF]"><Video size={27} /></span>
                       <h2 className="text-base font-extrabold text-white">Video calls</h2>
-                      <p className="max-w-sm text-xs leading-relaxed text-[#8BAAB4]">Video calling is not connected yet. No video call history or active sessions are shown until a real calling provider and signalling backend are configured.</p>
+                      <p className="max-w-sm text-xs leading-relaxed text-[#8BAAB4]">Your video-call history will appear here when real-time video calling and call-event storage are connected. No sample calls are shown.</p>
                       <button type="button" onClick={() => { setInboxSection('contacts'); setInboxSearchQuery(''); }} className="mt-1 rounded-full border border-[#00E5FF]/40 px-4 py-2 text-[11px] font-bold text-[#00E5FF]">Choose a contact</button>
                       <p className="max-w-sm text-[10px] leading-relaxed text-[#607D87]">The integration point should provide camera/microphone permissions, room creation, incoming-call handling and call-event persistence.</p>
                     </section>
@@ -8501,19 +8516,28 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         </main>
       </div>
  
-      {showCreateMenu && <div className="fixed inset-0 z-[60] flex flex-col justify-end bg-black/75 backdrop-blur-sm" onClick={() => setShowCreateMenu(false)}>
-        <section className="w-full rounded-t-[2rem] border border-[#124D60] bg-[#071318] p-5 pb-[max(env(safe-area-inset-bottom),1.5rem)]" onClick={(e) => e.stopPropagation()}>
-          <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-white/20" />
-          <div className="mb-4 flex items-center justify-between"><div><p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#00D4FF]">BLIPNUVIA CREATE</p><h2 className="text-xl font-extrabold text-white">Create something new</h2></div><button onClick={() => setShowCreateMenu(false)} className="rounded-full bg-[#0D2028] p-2 text-white"><X size={18} /></button></div>
-          <div className="grid grid-cols-3 gap-3">
-            <button onClick={() => { setShowCreateMenu(false); setScreen('editor'); }} className="flex flex-col items-center gap-2 rounded-2xl border border-[#124D60] bg-[#0D2028] p-4 text-center"><Video className="text-[#00D4FF]" /><span className="text-xs font-bold text-white">Video</span><span className="text-[10px] text-[#91AAB2]">Camera / Upload</span></button>
-            <button onClick={() => { setShowCreateMenu(false); setComposerMode('post'); setPostType('photo'); setShowComposer(true); }} className="flex flex-col items-center gap-2 rounded-2xl border border-[#124D60] bg-[#0D2028] p-4 text-center"><ImageIcon className="text-[#00D4FF]" /><span className="text-xs font-bold text-white">Photo post</span><span className="text-[10px] text-[#91AAB2]">Share a moment</span></button>
-            <button onClick={() => { setShowCreateMenu(false); setScreen('sounds'); }} className="flex flex-col items-center gap-2 rounded-2xl border border-[#124D60] bg-[#0D2028] p-4 text-center"><Music className="text-[#00D4FF]" /><span className="text-xs font-bold text-white">Sound / Blip</span><span className="text-[10px] text-[#91AAB2]">Create audio</span></button>
-          </div>
-          <button onClick={() => { setShowCreateMenu(false); setComposerMode('post'); setPostType('text'); setShowComposer(true); }} className="mt-3 w-full rounded-full border border-[#00D4FF]/40 py-3 text-xs font-bold text-[#00D4FF]">Write a text post</button>
-        </section>
+      {showCreateMenu && <div className="fixed inset-0 z-[70] flex h-[100dvh] w-full flex-col overflow-y-auto bg-[#000000] px-5 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1.25rem)]">
+        <header className="mb-6 flex items-center justify-between"><button type="button" onClick={() => setShowCreateMenu(false)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#18323B] bg-[#0B151B] text-white"><ArrowLeft size={19}/></button><div className="text-center"><h2 className="text-lg font-extrabold text-white">Create &amp; Connect</h2><p className="text-[10px] text-[#8BAAB4]">What would you like to do?</p></div><span className="w-10"/></header>
+        <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-3">
+          <button type="button" onClick={() => { setShowCreateMenu(false); setShowNewContactForm(true); }} className="flex items-center gap-4 rounded-3xl border border-[#142B35] bg-[#0B151B] p-4 text-left transition hover:border-[#00E5FF]/40"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#00E5FF]/10 text-[#00E5FF]"><UserPlus size={25}/></span><span className="min-w-0 flex-1"><strong className="block text-sm text-white">New Contact</strong><small className="mt-1 block text-xs text-[#91AAB2]">Add someone using their phone number or BLIPNUVIA username.</small></span><ChevronRight className="text-[#8BAAB4]"/></button>
+          <button type="button" onClick={() => { setShowCreateMenu(false); setInboxSection('contacts'); setInboxSearchQuery(''); }} className="flex items-center gap-4 rounded-3xl border border-[#142B35] bg-[#0B151B] p-4 text-left transition hover:border-[#00E5FF]/40"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#00E5FF]/10 text-[#00E5FF]"><Users size={25}/></span><span className="min-w-0 flex-1"><strong className="block text-sm text-white">New Group</strong><small className="mt-1 block text-xs text-[#91AAB2]">Find people to start a group conversation. Group creation depends on the existing chat backend.</small></span><ChevronRight className="text-[#8BAAB2]"/></button>
+          <button type="button" onClick={() => { setShowCreateMenu(false); setShowCommunityModal(true); }} className="flex items-center gap-4 rounded-3xl border border-[#142B35] bg-[#0B151B] p-4 text-left transition hover:border-[#00E5FF]/40"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#00E5FF]/10 text-[#00E5FF]"><Users size={25}/></span><span className="min-w-0 flex-1"><strong className="block text-sm text-white">New Community</strong><small className="mt-1 block text-xs text-[#91AAB2]">Create a community using the existing community workflow.</small></span><ChevronRight className="text-[#8BAAB4]"/></button>
+          <div className="flex items-center gap-4 rounded-3xl border border-[#142B35] bg-[#0B151B] p-4 text-left"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#00E5FF]/10 text-[#00E5FF]"><Clock size={25}/></span><span className="min-w-0 flex-1"><strong className="block text-sm text-white">New Event</strong><small className="mt-1 block text-xs text-[#91AAB2]">Event creation is not available in the current source/backend yet; no event is created by this placeholder.</small></span><ChevronRight className="text-[#8BAAB4]"/></div>
+        </div>
       </div>}
- 
+      {showNewContactForm && <div className="fixed inset-0 z-[80] flex h-[100dvh] flex-col overflow-y-auto bg-[#000000] px-5 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1.25rem)]">
+        <header className="mb-5 flex items-center gap-3"><button type="button" onClick={() => setShowNewContactForm(false)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#18323B] bg-[#0B151B] text-white"><ArrowLeft size={19}/></button><h2 className="text-lg font-extrabold text-white">New Contact</h2></header>
+        <form className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4" onSubmit={(event) => { event.preventDefault(); const first = newContactFirstName.trim(); const phone = newContactPhone.trim(); if (!first || !phone) return; if (savedLocalContacts.some((contact) => contact.phone === `${newContactCountryCode}${phone.replace(/^0+/, '')}` || (newContactUsername && contact.username.toLowerCase() === newContactUsername.trim().replace(/^@/, '').toLowerCase()))) { alert('This contact already exists.'); return; } setSavedLocalContacts((current) => [...current, { id: `${Date.now()}`, firstName: first, lastName: newContactLastName.trim(), phone: `${newContactCountryCode}${phone.replace(/^0+/, '')}`, username: newContactUsername.trim().replace(/^@/, ''), email: newContactEmail.trim() }]); setNewContactFirstName(''); setNewContactLastName(''); setNewContactPhone(''); setNewContactUsername(''); setNewContactEmail(''); setShowNewContactForm(false); alert('Contact saved in this session. Persistent contact storage requires a Supabase contact table/API.'); }}>
+          <div className="mx-auto mb-2 flex h-28 w-28 items-center justify-center rounded-full border border-[#00E5FF]/25 bg-[#0D2028] text-[#00E5FF]"><UserRound size={40}/></div><p className="text-center text-xs font-bold text-[#00E5FF]">Add profile photo (not connected yet)</p>
+          <label className="text-[10px] font-bold text-[#91AAB2]">FIRST NAME<input required value={newContactFirstName} onChange={(e) => setNewContactFirstName(e.target.value)} placeholder="Enter first name" className="mt-2 w-full rounded-2xl border border-[#18323B] bg-[#101A20] px-4 py-4 text-sm text-white outline-none focus:border-[#00E5FF]"/></label>
+          <label className="text-[10px] font-bold text-[#91AAB2]">LAST NAME<input value={newContactLastName} onChange={(e) => setNewContactLastName(e.target.value)} placeholder="Enter last name" className="mt-2 w-full rounded-2xl border border-[#18323B] bg-[#101A20] px-4 py-4 text-sm text-white outline-none focus:border-[#00E5FF]"/></label>
+          <label className="text-[10px] font-bold text-[#91AAB2]">PHONE NUMBER<div className="mt-2 flex gap-2"><select value={newContactCountryCode} onChange={(e) => setNewContactCountryCode(e.target.value)} className="rounded-2xl border border-[#18323B] bg-[#101A20] px-3 text-sm text-white"><option value="+234">+234</option><option value="+1">+1</option><option value="+44">+44</option><option value="+91">+91</option><option value="+27">+27</option></select><input required inputMode="tel" value={newContactPhone} onChange={(e) => setNewContactPhone(e.target.value.replace(/[^0-9]/g, ''))} placeholder="Enter phone number" className="min-w-0 flex-1 rounded-2xl border border-[#18323B] bg-[#101A20] px-4 py-4 text-sm text-white outline-none focus:border-[#00E5FF]"/></div></label>
+          <label className="text-[10px] font-bold text-[#91AAB2]">BLIPNUVIA USERNAME (OPTIONAL)<input value={newContactUsername} onChange={(e) => setNewContactUsername(e.target.value)} placeholder="@username" className="mt-2 w-full rounded-2xl border border-[#18323B] bg-[#101A20] px-4 py-4 text-sm text-white outline-none focus:border-[#00E5FF]"/></label>
+          <label className="text-[10px] font-bold text-[#91AAB2]">EMAIL ADDRESS (OPTIONAL)<input type="email" value={newContactEmail} onChange={(e) => setNewContactEmail(e.target.value)} placeholder="Enter email address" className="mt-2 w-full rounded-2xl border border-[#18323B] bg-[#101A20] px-4 py-4 text-sm text-white outline-none focus:border-[#00E5FF]"/></label>
+          <button type="submit" className="mt-auto rounded-full bg-[#00B8E6] px-5 py-4 text-sm font-extrabold text-[#001116]">Save Contact</button>
+        </form>
+      </div>}
+
       {/* COMPACT FLOATING BLIPNUVIA NAVIGATION */}
       {!showComposer && !activeConversationHandle && screen !== 'ai' && !activeStory && <nav aria-label="Main navigation" className="md:hidden fixed bottom-[calc(env(safe-area-inset-bottom)+0.65rem)] left-1/2 z-40 flex h-[66px] w-[min(74vw,420px)] -translate-x-1/2 items-center justify-between gap-0.5 rounded-full border border-[#00E5FF]/25 bg-[rgba(4,18,25,0.88)] px-2 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.48),0_0_18px_rgba(0,229,255,0.10)] backdrop-blur-2xl">
         {([
