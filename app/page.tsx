@@ -1087,7 +1087,9 @@ export default function BlipNuviaApp() {
 const [inboxSearchQuery, setInboxSearchQuery] = useState('');
   const [chatsSearchQuery, setChatsSearchQuery] = useState('');
   const [blipSpaceSearchQuery, setBlipSpaceSearchQuery] = useState('');
-  const [conversationFilter, setConversationFilter] = useState<'all' | 'unread' | 'starred' | 'requests'>('all');
+  const [conversationFilter, setConversationFilter] = useState<'all' | 'unread' | 'starred' | 'archived' | 'favourites'>('all');
+  const [archivedChats, setArchivedChats] = useState<string[]>([]);
+  const [favouriteChats, setFavouriteChats] = useState<string[]>([]);
   const [starredChats, setStarredChats] = useState<string[]>([]);
   const [showInboxSearch, setShowInboxSearch] = useState(false);
   const [showCreateMenu, setShowCreateMenu] = useState(false);
@@ -1558,6 +1560,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         const parsed = JSON.parse(rawChatPrefs);
         if (Array.isArray(parsed.pinnedChats)) setPinnedChats(parsed.pinnedChats);
         if (Array.isArray(parsed.starredChats)) setStarredChats(parsed.starredChats);
+        if (Array.isArray(parsed.archivedChats)) setArchivedChats(parsed.archivedChats);
+        if (Array.isArray(parsed.favouriteChats)) setFavouriteChats(parsed.favouriteChats);
         if (Array.isArray(parsed.mutedMessageChats)) setMutedMessageChats(parsed.mutedMessageChats);
         if (Array.isArray(parsed.mutedCallChats)) setMutedCallChats(parsed.mutedCallChats);
         if (Array.isArray(parsed.blockedHandles)) setBlockedHandles(parsed.blockedHandles);
@@ -1595,6 +1599,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
   function persistChatPrefs(next: {
     pinnedChats?: string[];
     starredChats?: string[];
+    archivedChats?: string[];
+    favouriteChats?: string[];
     mutedMessageChats?: string[];
     mutedCallChats?: string[];
     blockedHandles?: string[];
@@ -1603,6 +1609,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     const payload = {
       pinnedChats: next.pinnedChats ?? pinnedChats,
       starredChats: next.starredChats ?? starredChats,
+      archivedChats: next.archivedChats ?? archivedChats,
+      favouriteChats: next.favouriteChats ?? favouriteChats,
       mutedMessageChats: next.mutedMessageChats ?? mutedMessageChats,
       mutedCallChats: next.mutedCallChats ?? mutedCallChats,
       blockedHandles: next.blockedHandles ?? blockedHandles,
@@ -4197,12 +4205,12 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       });
       if (conversationFilter === 'unread') return incomingUnread;
       if (conversationFilter === 'starred') return starredChats.includes(conversation.handle);
-      // Message-request records are not represented in the supplied page.tsx schema.
-      // Keep this filter available without fabricating requests.
-      if (conversationFilter === 'requests') return false;
+      if (conversationFilter === 'archived') return archivedChats.includes(conversation.handle);
+      if (conversationFilter === 'favourites') return favouriteChats.includes(conversation.handle);
+      if (archivedChats.includes(conversation.handle)) return false;
       return true;
     });
-  }, [conversations, messages, profileMap, currentUserProfile, conversationFilter, starredChats]);
+  }, [conversations, messages, profileMap, currentUserProfile, conversationFilter, starredChats, archivedChats, favouriteChats]);
  
   const activeThreadMessages = useMemo(() => {
     if (!userId || !activeConversationHandle) return [];
@@ -7852,7 +7860,15 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 {!activeConversationHandle ? (
                   <div className="flex items-center gap-2">
                     
-                    <button type="button" aria-label="Compose message" onClick={() => { setInboxSection("contacts"); setShowInboxSearch(true); setInboxSearchQuery(""); }} className="flex h-10 w-10 items-center justify-center rounded-full bg-[#00E5FF] text-[#001116] shadow-[0_0_16px_rgba(0,229,255,0.22)]"><Pencil size={18} /></button>
+                    <button type="button" aria-label={inboxSection === 'contacts' ? 'Create group' : 'Compose new message'} onClick={() => {
+                      if (inboxSection === 'contacts') {
+                        setShowCreateMenu(true);
+                      } else {
+                        setInboxSection('contacts');
+                        setShowInboxSearch(true);
+                        setInboxSearchQuery('');
+                      }
+                    }} className="flex h-10 w-10 items-center justify-center rounded-full bg-[#00E5FF] text-[#001116] shadow-[0_0_16px_rgba(0,229,255,0.22)]">{inboxSection === 'contacts' ? <Users size={19} /> : <Pencil size={18} />}</button>
                     <button type="button" aria-label="Inbox options" onClick={() => setShowTopMoreMenu((value) => !value)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#124D60] bg-[#071923] text-white"><MoreVertical size={18} /></button>
                   </div>
                 ) : <button type="button" onClick={() => { setActiveConversationHandle(''); setShowChatThreeDotMenu(false); setShowWallpaperPicker(false); }} className="rounded-full border border-[#00E5FF]/40 px-3 py-2 text-xs font-bold text-[#00E5FF]">← Inbox</button>}
@@ -7903,10 +7919,6 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
                         {([{id:'all',label:'All'},{id:'blipnuvia',label:'BLIPNUVIA'},{id:'phone',label:'Phone Contacts'},{id:'favourites',label:'Favourites'}] as const).map((item) => <button key={item.id} type="button" onClick={() => setBlipSpaceFilter(item.id)} className={`shrink-0 rounded-full px-3.5 py-2 text-[10px] font-bold transition ${blipSpaceFilter === item.id ? 'bg-[#00E5FF] text-[#001116]' : 'bg-[#101A20] text-[#A6BAC2] hover:text-white'}`}>{item.label}</button>)}
                       </div>
-                      <div className="flex items-center justify-between">
-                        <div><h2 className="text-sm font-extrabold text-white">Your people. Your connections.</h2><p className="mt-0.5 text-[10px] text-[#8BAAB4]">Discover BLIPNUVIA users and start conversations.</p></div>
-                        <span className="text-[10px] text-[#8BAAB4]">{profiles.filter((person) => person.id !== userId).length} users</span>
-                      </div>
                       <div className="divide-y divide-[#18323B]">
                         {profiles.filter((person) => (blipSpaceFilter === 'all' || blipSpaceFilter === 'blipnuvia') && person.id !== userId && `${person.full_name || ''} ${person.handle || ''}`.toLowerCase().includes(blipSpaceSearchQuery.trim().toLowerCase())).map((person) => (
                           <div key={person.id} className="flex items-center gap-3 py-3">
@@ -7921,7 +7933,12 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           </div>
                         ))}
                         {savedLocalContacts.filter((contact) => blipSpaceFilter === 'all' || blipSpaceFilter === 'phone').filter((contact) => `${contact.firstName} ${contact.lastName} ${contact.phone} ${contact.username}`.toLowerCase().includes(blipSpaceSearchQuery.trim().toLowerCase())).map((contact) => <div key={contact.id} className="flex items-center gap-3 py-3"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#164A59] bg-[#191B20] text-[#00E5FF]"><UserRound size={19}/></span><span className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-white">{contact.firstName} {contact.lastName}</p><p className="truncate text-[11px] text-[#8BAAB4]">{contact.username ? `@${contact.username}` : contact.phone}</p></span><button type="button" onClick={() => { if (contact.username) { setInboxSection('chats'); setActiveConversationHandle(contact.username); setMsgRecipientHandle(contact.username); } else alert('This saved contact is not a BLIPNUVIA account. Invite or account matching requires the secure contact lookup backend.'); }} className="shrink-0 rounded-full border border-[#00E5FF]/40 px-3.5 py-2 text-[10px] font-extrabold text-[#00E5FF]">{contact.username ? 'Message' : 'Invite'}</button></div>)}
-                        {profiles.filter((person) => person.id !== userId && `${person.full_name || ''} ${person.handle || ''}`.toLowerCase().includes(blipSpaceSearchQuery.trim().toLowerCase())).length === 0 && savedLocalContacts.length === 0 && (
+                        {blipSpaceSearchQuery.trim().length > 0 &&
+                          profiles.filter((person) => person.id !== userId &&
+                            (blipSpaceFilter === 'all' || blipSpaceFilter === 'blipnuvia') &&
+                            `${person.full_name || ''} ${person.handle || ''}`.toLowerCase().includes(blipSpaceSearchQuery.trim().toLowerCase())).length === 0 &&
+                          savedLocalContacts.filter((contact) => blipSpaceFilter === 'all' || blipSpaceFilter === 'phone')
+                            .filter((contact) => `${contact.firstName} ${contact.lastName} ${contact.phone} ${contact.username}`.toLowerCase().includes(blipSpaceSearchQuery.trim().toLowerCase())).length === 0 && (
                           <div className="py-12 text-center"><Users size={25} className="mx-auto text-[#00B8E6]" /><p className="mt-3 text-sm font-bold text-white">No matching people</p><p className="mt-1 text-xs text-[#8BAAB4]">Try another name or username.</p></div>
                         )}
                       </div>
@@ -7951,11 +7968,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         {chatsSearchQuery && <button type="button" aria-label="Clear conversation search" onClick={() => setChatsSearchQuery('')} className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#00E5FF] hover:bg-[#00E5FF]/10"><X size={15}/></button>}
                       </div>
                       <div className="flex items-center justify-between gap-3">
-                        <div><h2 className="text-sm font-extrabold text-white">Your conversations</h2><p className="mt-0.5 text-[10px] text-[#8BAAB4]">Messages from people you connect with.</p></div>
+                        <div><h2 className="text-sm font-extrabold text-white">Chats</h2></div>
                         {unreadInboxCount > 0 && <span className="shrink-0 rounded-full bg-[#00E5FF]/10 px-2.5 py-1 text-[10px] font-extrabold text-[#00E5FF]">{unreadInboxCount} unread</span>}
                       </div>
                       <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Conversation filters">
-                        {([['all', 'All'], ['unread', 'Unread'], ['starred', 'Starred']] as const).map(([filter, label]) => (
+                        {([['all', 'All'], ['unread', 'Unread'], ['starred', 'Starred'], ['archived', 'Archived'], ['favourites', 'Favourites']] as const).map(([filter, label]) => (
                           <button key={filter} type="button" role="tab" aria-selected={conversationFilter === filter} onClick={() => setConversationFilter(filter)} className={`shrink-0 rounded-full px-3.5 py-1.5 text-[10px] font-extrabold transition ${conversationFilter === filter ? 'bg-[#00E5FF] text-[#001116]' : 'bg-[#191B20] text-[#A8C0C8] hover:bg-[#22262C]'}`}>{label}</button>
                         ))}
                       </div>
@@ -7990,6 +8007,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                   </span>
                                 </button>
                                 <button type="button" aria-label={starredChats.includes(conv.handle) ? 'Unstar conversation' : 'Star conversation'} onClick={() => setStarredChats((current) => { const next = current.includes(conv.handle) ? current.filter((handle) => handle !== conv.handle) : [...current, conv.handle]; persistChatPrefs({ starredChats: next }); return next; })} className={`shrink-0 rounded-full px-1.5 py-2 text-base ${starredChats.includes(conv.handle) ? 'text-[#00E5FF]' : 'text-[#607D87]'}`}>{starredChats.includes(conv.handle) ? '★' : '☆'}</button>
+                                <button type="button" aria-label={favouriteChats.includes(conv.handle) ? 'Remove from favourites' : 'Add to favourites'} onClick={() => setFavouriteChats((current) => { const next = current.includes(conv.handle) ? current.filter((handle) => handle !== conv.handle) : [...current, conv.handle]; persistChatPrefs({ favouriteChats: next }); return next; })} className={`shrink-0 rounded-full px-1.5 py-2 text-xs ${favouriteChats.includes(conv.handle) ? 'text-[#00E5FF]' : 'text-[#607D87]'}`}>♥</button>
+                                <button type="button" aria-label={archivedChats.includes(conv.handle) ? 'Unarchive conversation' : 'Archive conversation'} onClick={() => setArchivedChats((current) => { const next = current.includes(conv.handle) ? current.filter((handle) => handle !== conv.handle) : [...current, conv.handle]; persistChatPrefs({ archivedChats: next }); return next; })} className="shrink-0 rounded-full px-1.5 py-2 text-[10px] text-[#607D87] hover:text-[#00E5FF]">{archivedChats.includes(conv.handle) ? '↩' : 'Archive'}</button>
                               </div>
                             );
                           })
@@ -8985,8 +9004,9 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
       {/* MODAL 4: IN-EDITOR ADD SOUND DRAWER */}
       {showEditorSoundSheet && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-[#071923] border border-[#124D60] p-5 space-y-3.5 max-h-[88dvh] flex flex-col">
+        <div className="fixed inset-0 z-[90] h-[100dvh] w-full overflow-hidden bg-[#030B10] flex items-stretch justify-stretch" role="dialog" aria-modal="true" aria-label="Add sound to video">
+          <div className="flex h-full min-h-0 w-full flex-col bg-[radial-gradient(circle_at_top_right,rgba(0,229,255,0.10),transparent_42%),#030B10] px-4 pb-[max(env(safe-area-inset-bottom),1rem)] pt-[max(env(safe-area-inset-top),1rem)] sm:px-8">
+            <div className="mx-auto flex h-full min-h-0 w-full max-w-4xl flex-col gap-3.5">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-base font-extrabold text-[#FFFFFF]">Add Sound to Video</h3>
@@ -9052,6 +9072,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               ) : (
                 filteredEditorSoundsList.map((s) => renderSoundRow(s, 'editor'))
               )}
+            </div>
             </div>
           </div>
         </div>
@@ -9750,8 +9771,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
       {/* MODAL: BLIPNUVIA QR & SHARE IDENTITY */}
       {showQrModal && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-sm rounded-3xl bg-[#071923] border border-[#124D60] p-5 space-y-4 text-center">
+        <div className="fixed inset-0 z-[90] h-[100dvh] w-full overflow-y-auto overscroll-contain bg-[#030B10] px-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] pt-[max(env(safe-area-inset-top),1.25rem)]" role="dialog" aria-modal="true" aria-label="BLIPNUVIA QR Identity">
+          <div className="mx-auto flex min-h-full w-full max-w-xl flex-col items-center justify-center gap-5 py-6 text-center">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-extrabold text-[#FFFFFF]">BlipNuvia QR Identity</h3>
               <button
