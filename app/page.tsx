@@ -77,8 +77,8 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 const supabase =
   supabaseUrl && supabaseAnonKey ? createClient(supabaseUrl, supabaseAnonKey) : null;
-
-
+ 
+ 
 // Deduplicated notification creation. The database RPC enforces the deduplication window.
 async function sendNotification({
   recipientId,
@@ -107,7 +107,7 @@ async function sendNotification({
   if (error) throw error;
   return data as string | null;
 }
-
+ 
 // Connection-request decisions are performed by the database RPC.
 async function respondToConnectionRequest(
   requestId: string,
@@ -121,7 +121,7 @@ async function respondToConnectionRequest(
   if (error) throw error;
   return data as { request_id: string; status: 'accepted' | 'declined' };
 }
-
+ 
 // Private media is exposed only through short-lived signed URLs.
 async function getPrivateSignedUrl(
   bucket: 'blipnuvia-message-media' | 'blipnuvia-sounds-private',
@@ -135,7 +135,7 @@ async function getPrivateSignedUrl(
   if (error) throw error;
   return data.signedUrl;
 }
-
+ 
 function upsertById<T extends { id?: string | number }>(
   previous: T[],
   incoming: T | null | undefined
@@ -2323,10 +2323,10 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setLoadingData(false);
       return;
     }
-
+ 
     let mounted = true;
     let channelGeneration = 0;
-
+ 
     const teardownRealtimeChannel = async () => {
       channelGeneration += 1;
       const channel = activeRealtimeChannelRef.current;
@@ -2334,21 +2334,21 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       subscribedRealtimeUserRef.current = null;
       if (channel) await supabase.removeChannel(channel);
     };
-
+ 
     const attachRealtimeChannel = async (activeUserId: string) => {
       if (!mounted) return;
       if (
         subscribedRealtimeUserRef.current === activeUserId &&
         activeRealtimeChannelRef.current
       ) return;
-
+ 
       const generation = ++channelGeneration;
       const oldChannel = activeRealtimeChannelRef.current;
       activeRealtimeChannelRef.current = null;
       subscribedRealtimeUserRef.current = null;
       if (oldChannel) await supabase.removeChannel(oldChannel);
       if (!mounted || generation !== channelGeneration) return;
-
+ 
       const channel = supabase
         .channel(`blipnuvia-live-${activeUserId}`)
         .on(
@@ -2421,7 +2421,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             console.error('BLIPNUVIA realtime subscription status:', status);
           }
         });
-
+ 
       if (!mounted || generation !== channelGeneration) {
         await supabase.removeChannel(channel);
         return;
@@ -2429,14 +2429,14 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       activeRealtimeChannelRef.current = channel;
       subscribedRealtimeUserRef.current = activeUserId;
     };
-
+ 
     const applySession = async (session: { user?: { id: string; email?: string } } | null) => {
       if (!mounted) return;
       const sessionUser = session?.user ?? null;
       const activeUserId = sessionUser?.id ?? null;
       setUserId(activeUserId);
       setUserEmail(sessionUser?.email ?? null);
-
+ 
       if (activeUserId) {
         await attachRealtimeChannel(activeUserId);
         if (!mounted) return;
@@ -2450,7 +2450,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         loadAllData(null);
       }
     };
-
+ 
     void supabase.auth.getSession().then(({ data }) => {
       if (!mounted) return;
       const sessionUser = data.session?.user ?? null;
@@ -2460,7 +2460,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       }
       void applySession(data.session);
     });
-
+ 
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (!mounted) return;
       if (event === 'SIGNED_IN' && session?.user) {
@@ -2470,7 +2470,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       // Defer work outside the synchronous auth callback to avoid blocking Supabase auth.
       Promise.resolve().then(() => applySession(session));
     });
-
+ 
     return () => {
       mounted = false;
       listener.subscription.unsubscribe();
@@ -3501,7 +3501,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     if (!token) throw new Error('Your session has expired. Please sign in again.');
     return token;
   }
-
+ 
   async function loadCallHistory(userId: string) {
     if (!supabase || !userId) return;
     const { data, error } = await supabase
@@ -3519,7 +3519,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     const incoming = rows.find((row) => row.callee_id === userId && row.status === 'ringing');
     setActiveCall(incoming || null);
   }
-
+ 
   function upsertCallSession(row: CallSessionRecord, userId: string) {
     if (!row?.id) return;
     setCallHistory((previous) => [row, ...previous.filter((item) => item.id !== row.id)]
@@ -3534,7 +3534,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       return current;
     });
   }
-
+ 
   async function startCall(calleeId: string, callType: 'audio' | 'video') {
     if (!supabase || !userId) { setShowAuthModal(true); return; }
     if (!calleeId || calleeId === userId) return;
@@ -3544,4 +3544,4 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       showToast('You cannot call an account you have blocked.');
       return;
     }
-    if (targetHandle && 
+    i
