@@ -6,6 +6,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { BlipCallOverlay, type CallSessionRecord } from '@/components/BlipCallOverlay';
+import { LiveShelf } from '@/components/live/LiveShelf';
 import {
   Search,
   Home,
@@ -5335,6 +5336,18 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   })}
                 </div>
               </div>
+ 
+              {/* BLIPNUVIA LIVE shelf — shown only to authenticated users. */}
+              {supabase && userId && (
+                <LiveShelf
+                  supabase={supabase}
+                  currentUserId={userId}
+                  getAccessToken={async () => {
+                    const { data } = await supabase.auth.getSession();
+                    return data.session?.access_token ?? null;
+                  }}
+                />
+              )}
  
               {/* Stories Row */}
               <section className="w-full min-w-0 pb-3 border-b border-[#124D60]/70">
