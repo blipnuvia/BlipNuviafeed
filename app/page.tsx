@@ -6,7 +6,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { BlipCallOverlay, type CallSessionRecord } from '@/components/BlipCallOverlay';
-import { LiveShelf } from '@/components/live/LiveShelf';
 import {
   Search,
   Home,
@@ -1109,6 +1108,7 @@ export default function BlipNuviaApp() {
  
   // Composer & Story Modal (Real File Upload + Camera + Drafts + Visibility + Hashtags/Mentions/Permissions + Sound)
   const [showComposer, setShowComposer] = useState(false);
+ const [publishingMenuOpen, setPublishingMenuOpen] = useState(false);
   const [composerMode, setComposerMode] = useState<'post' | 'story' | 'live'>('post');
   const [postTitle, setPostTitle] = useState('');
   const [postBody, setPostBody] = useState('');
@@ -1151,6 +1151,11 @@ export default function BlipNuviaApp() {
   const [followModalTargetId, setFollowModalTargetId] = useState<string | null>(null);
   const [showProfileDrawer, setShowProfileDrawer] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
+  const [showQrScanner, setShowQrScanner] = useState(false);
+  const [qrScanResult, setQrScanResult] = useState('');
+  const [qrAccent, setQrAccent] = useState<'00E5FF' | '8B5CF6' | 'F59E0B'>('00E5FF');
+  const qrVideoRef = useRef<HTMLVideoElement | null>(null);
+  const qrStreamRef = useRef<MediaStream | null>(null);
   const [showActivityModal, setShowActivityModal] = useState(false);
   const [showSwitchAccountModal, setShowSwitchAccountModal] = useState(false);
   const [shareToast, setShareToast] = useState<string>('');
@@ -3430,6 +3435,111 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     await loadAllData(userId);
   }
  
+  useEffect(() => {
+    if (!showQrScanner) {
+      qrStreamRef.current?.getTracks().forEach((track) => track.stop());
+      qrStreamRef.current = null;
+      return;
+    }
+    let cancelled = false;
+    let scanTimer: ReturnType<typeof setTimeout> | null = null;
+    (async () => {
+      try {
+        if (!navigator.mediaDevices?.getUserMedia) {
+          setQrScanResult('Camera access is unavailable in this browser. Use HTTPS and a supported browser.');
+          return;
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false,
+        });
+        if (cancelled) {
+          stream.getTracks().forEach((track) => track.stop());
+          return;
+        }
+        qrStreamRef.current = stream;
+        if (qrVideoRef.current) {
+          qrVideoRef.current.srcObject = stream;
+          await qrVideoRef.current.play().catch(() => undefined);
+        }
+        const BarcodeDetectorCtor = (window as Window & {
+          BarcodeDetector?: new (options?: { formats: string[] }) => {
+            detect: (source: HTMLVideoElement) => Promise<Array<{ rawValue: string }>>;
+          };
+        }).BarcodeDetector;
+        if (!BarcodeDetectorCtor) {
+          setQrScanResult('Live camera preview is ready. QR auto-detection is not supported by this browser; open this scanner in an updated Chrome browser.');
+          return;
+        }
+        const detector = new BarcodeDetectorCtor({ formats: ['qr_code'] });
+        const scan = async () => {
+          if (cancelled || !qrVideoRef.current) return;
+          try {
+            if (qrVideoRef.current.readyState >= 2) {
+              const codes = await detector.detect(qrVideoRef.current);
+              if (codes[0]?.rawValue) {
+                const value = codes[0].rawValue;
+                setQrScanResult(value);
+                const parsed = (() => { try { return new URL(value); } catch { return null; } })();
+                if (parsed && parsed.origin === window.location.origin) {
+                  const profileId = parsed.searchParams.get('profile');
+                  if (profileId) {
+                    setShowQrScanner(false);
+                    setShowQrModal(false);
+                    setViewingProfileId(profileId);
+                    setScreen('public_profile');
+                    return;
+                  }
+                }
+              }
+            }
+          } catch {
+            // Continue scanning; transient camera frames can fail detection.
+          }
+          scanTimer = setTimeout(scan, 350);
+        };
+        scanTimer = setTimeout(scan, 350);
+      } catch (error) {
+        setQrScanResult(error instanceof Error ? error.message : 'Camera permission was denied or the camera is unavailable.');
+      }
+    })();
+    return () => {
+      cancelled = true;
+      if (scanTimer) clearTimeout(scanTimer);
+      qrStreamRef.current?.getTracks().forEach((track) => track.stop());
+      qrStreamRef.current = null;
+    };
+  }, [showQrScanner]);
+ 
+  useEffect(() => {
+    if (!userId || !supabase) {
+      setSavedLocalContacts([]);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await supabase
+        .from('user_contacts')
+        .select('id, first_name, last_name, phone, username, email')
+        .eq('owner_id', userId)
+        .order('created_at', { ascending: false });
+      if (cancelled) return;
+      if (error) {
+        if (error.code !== '42P01') showToast(`Could not load saved contacts: ${error.message}`);
+        return;
+      }
+      setSavedLocalContacts((data || []).map((row) => ({
+        id: String(row.id),
+        firstName: row.first_name || '',
+        lastName: row.last_name || '',
+        phone: row.phone || '',
+        username: row.username || '',
+        email: row.email || '',
+      })));
+    })();
+    return () => { cancelled = true; };
+  }, [userId]);
+ 
   async function handleCreateCommunity(e: React.FormEvent) {
     e.preventDefault();
     if (!supabase || !userId) {
@@ -5336,20 +5446,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   })}
                 </div>
               </div>
- 
-              {/* BLIPNUVIA LIVE shelf — shown only to authenticated users. */}
-              {supabase && userId && (
-                <LiveShelf
-                  supabase={supabase}
-                  currentUserId={userId}
-                  getAccessToken={async () => {
-                    const { data } = await supabase.auth.getSession();
-                    return data.session?.access_token ?? null;
-                  }}
-                />
-              )}
- 
-              {/* Stories Row */}
+{/* Stories Row */}
               <section className="w-full min-w-0 pb-3 border-b border-[#124D60]/70">
                 <div data-no-main-swipe className="flex min-w-0 max-w-full items-start gap-4 overflow-x-auto">
                   <button
@@ -8316,7 +8413,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                             <button type="button" disabled={!person.handle} onClick={() => { if (!person.handle) return; setInboxSection('chats'); setActiveConversationHandle(person.handle); setMsgRecipientHandle(person.handle); setShowChatComposer(false); }} className="shrink-0 rounded-full bg-[#00E5FF] px-3.5 py-2 text-[10px] font-extrabold text-[#001116] transition hover:bg-[#00B8E6] disabled:cursor-not-allowed disabled:opacity-40">Message</button>
                           </div>
                         ))}
-                        {savedLocalContacts.filter((contact) => blipSpaceFilter === 'all' || blipSpaceFilter === 'phone').filter((contact) => `${contact.firstName} ${contact.lastName} ${contact.phone} ${contact.username}`.toLowerCase().includes(blipSpaceSearchQuery.trim().toLowerCase())).map((contact) => <div key={contact.id} className="flex items-center gap-3 py-3"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#164A59] bg-[#191B20] text-[#00E5FF]"><UserRound size={19}/></span><span className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-white">{contact.firstName} {contact.lastName}</p><p className="truncate text-[11px] text-[#8BAAB4]">{contact.username ? `@${contact.username}` : contact.phone}</p></span><button type="button" onClick={() => { if (contact.username) { setInboxSection('chats'); setActiveConversationHandle(contact.username); setMsgRecipientHandle(contact.username); setShowChatComposer(false); } else alert('This saved contact is not a BLIPNUVIA account. Invite or account matching requires the secure contact lookup backend.'); }} className="shrink-0 rounded-full border border-[#00E5FF]/40 px-3.5 py-2 text-[10px] font-extrabold text-[#00E5FF]">{contact.username ? 'Message' : 'Invite'}</button></div>)}
+                        {savedLocalContacts.filter((contact) => blipSpaceFilter === 'all' || blipSpaceFilter === 'phone').filter((contact) => `${contact.firstName} ${contact.lastName} ${contact.phone} ${contact.username}`.toLowerCase().includes(blipSpaceSearchQuery.trim().toLowerCase())).map((contact) => <div key={contact.id} className="flex items-center gap-3 py-3"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#164A59] bg-[#191B20] text-[#00E5FF]"><UserRound size={19}/></span><span className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-white">{contact.firstName} {contact.lastName}</p><p className="truncate text-[11px] text-[#8BAAB4]">{contact.username ? `@${contact.username}` : contact.phone}</p></span><button type="button" onClick={() => { if (contact.username) { setInboxSection('chats'); setActiveConversationHandle(contact.username); setMsgRecipientHandle(contact.username); setShowChatComposer(false); } else showToast('This phone contact is saved. BLIPNUVIA account matching and invitations will be enabled after secure phone verification is connected.'); }} className="shrink-0 rounded-full border border-[#00E5FF]/40 px-3.5 py-2 text-[10px] font-extrabold text-[#00E5FF]">{contact.username ? 'Message' : 'Invite'}</button></div>)}
                         {blipSpaceSearchQuery.trim().length > 0 &&
                           profiles.filter((person) => person.id !== userId &&
                             (blipSpaceFilter === 'all' || blipSpaceFilter === 'blipnuvia') &&
@@ -8363,10 +8460,6 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         <input value={chatsSearchQuery} onChange={(event) => setChatsSearchQuery(event.target.value)} placeholder="Search conversations or messages..." aria-label="Search conversations or messages" className="w-full rounded-full border border-[#00E5FF]/25 bg-[#071923]/90 py-3 pl-11 pr-11 text-sm text-white outline-none transition duration-200 focus:border-[#00E5FF] focus:shadow-[0_0_18px_rgba(0,229,255,0.16)]" />
                         {chatsSearchQuery && <button type="button" aria-label="Clear conversation search" onClick={() => setChatsSearchQuery('')} className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#00E5FF] hover:bg-[#00E5FF]/10"><X size={15}/></button>}
                       </div>
-                      <div className="flex items-center justify-between gap-3">
-                        <div><h2 className="text-sm font-extrabold text-white">Chats</h2></div>
-                        {unreadInboxCount > 0 && <span className="shrink-0 rounded-full bg-[#00E5FF]/10 px-2.5 py-1 text-[10px] font-extrabold text-[#00E5FF]">{unreadInboxCount} unread</span>}
-                      </div>
                       <div className="grid grid-cols-5 gap-1.5 pb-1" role="tablist" aria-label="Conversation filters">
                         {([['all', 'All'], ['unread', 'Unread'], ['starred', 'Starred'], ['archived', 'Archived'], ['favourites', 'Favourites']] as const).map(([filter, label]) => (
                           <button key={filter} type="button" role="tab" aria-selected={conversationFilter === filter} onClick={() => setConversationFilter(filter)} className={`min-w-0 whitespace-nowrap rounded-full px-1.5 py-2 text-[9px] font-extrabold transition sm:px-2.5 sm:text-[10px] ${conversationFilter === filter ? 'bg-[#00E5FF] text-[#001116]' : 'bg-[#191B20] text-[#A8C0C8] hover:bg-[#22262C]'}`}>{label}</button>
@@ -8375,9 +8468,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       <div className="divide-y divide-[#18323B]">
                         {filteredConversations.length === 0 ? (
                           <div className="flex flex-col items-center justify-center gap-3 px-5 py-12 text-center">
-                            <span className="flex h-14 w-14 items-center justify-center rounded-full border border-[#00E5FF]/25 bg-[#00E5FF]/10 text-[#00E5FF]"><MessageCircle size={25} /></span>
-                            <div><p className="text-sm font-extrabold text-white">{conversationFilter === 'starred' ? 'No starred conversations' : conversationFilter === 'unread' ? 'You are all caught up' : 'Your conversations start here'}</p><p className="mt-1 max-w-xs text-[11px] leading-relaxed text-[#8BAAB4]">Start a conversation with someone in the BLIPNUVIA community.</p></div>
-                            <button type="button" onClick={() => { setChatComposerQuery(''); setShowChatComposer(true); }} className="rounded-full bg-[#00E5FF] px-4 py-2 text-[10px] font-extrabold text-[#001116]">Start a conversation</button>
+                            <button type="button" onClick={() => { setChatComposerQuery(''); setShowChatComposer(true); }} className="rounded-full bg-[#00E5FF] px-5 py-3 text-sm font-extrabold text-[#001116]">Start a conversation</button>
                           </div>
                         ) : (
                           filteredConversations.map((conv) => {
@@ -8701,8 +8792,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   {isOwnProfile && <div className="mt-4 rounded-2xl border border-[#00D4E8]/20 bg-[#071923]/80 p-3 shadow-[0_0_20px_rgba(0,212,232,0.05)]">
                     <div className="flex items-center gap-3">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#00D4E8]/50 bg-[#0D2028] text-xs font-black text-white">{currentUserProfile?.avatar_url ? <img src={currentUserProfile.avatar_url} alt="Your avatar" className="h-full w-full object-cover" /> : getInitials(currentUserProfile?.full_name, currentUserProfile?.handle)}</div>
-                      <button type="button" onClick={() => { setComposerMode('post'); setPostType('text'); setShowComposer(true); }} className="min-w-0 flex-1 rounded-full border border-[#164A59] bg-[#03090D] px-4 py-3 text-left text-xs text-[#91AAB2]">What&apos;s on your mind?</button>
-                      <button type="button" onClick={() => { setComposerMode('post'); setPostType('photo'); setShowComposer(true); }} aria-label="Attach media" className="rounded-full p-2 text-[#00D4E8]"><Camera size={19} /></button>
+                      <button type="button" onClick={() => setPublishingMenuOpen(true)} className="min-w-0 flex-1 rounded-full border border-[#164A59] bg-[#03090D] px-4 py-3 text-left text-xs text-[#91AAB2]">What&apos;s on your mind?</button>
+                      <button type="button" onClick={() => setPublishingMenuOpen(true)} aria-label="Attach media" className="rounded-full p-2 text-[#00D4E8]"><Camera size={19} /></button>
                     </div>
                   </div>}
  
@@ -8979,9 +9070,10 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         </div>
       )}
       {showBlipSpaceManagementMenu && (
-        <div className="fixed inset-0 z-[94] bg-black/55" onClick={() => setShowBlipSpaceManagementMenu(false)}>
-          <div className="absolute bottom-[calc(5.4rem+env(safe-area-inset-bottom))] left-3 right-3 mx-auto max-w-md rounded-3xl border border-[#164A59] bg-[#071923] p-3 shadow-2xl md:bottom-auto md:left-auto md:right-6 md:top-20" onClick={(e) => e.stopPropagation()}>
-            <p className="px-3 pb-2 pt-1 text-[10px] font-bold uppercase tracking-widest text-[#00B8E6]">Blip Space</p>
+        <div className="fixed inset-0 z-[94] flex h-[100dvh] min-h-[100svh] w-full flex-col overflow-y-auto overscroll-contain bg-[#06151C] px-5 pt-[max(env(safe-area-inset-top),1.25rem)] pb-[max(env(safe-area-inset-bottom),1.25rem)]" onClick={() => setShowBlipSpaceManagementMenu(false)}>
+          <div className="mx-auto flex min-h-full w-full max-w-2xl flex-col justify-center py-6" onClick={(e) => e.stopPropagation()}>
+            <header className="mb-5 flex items-center justify-between"><div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#00B8E6]">BLIPNUVIA</p><h2 className="mt-1 text-xl font-extrabold text-white">Blip Space</h2><p className="text-xs text-[#8BAAB4]">Connect • Belong</p></div><button type="button" aria-label="Close Blip Space menu" onClick={() => setShowBlipSpaceManagementMenu(false)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#164A59] text-white"><X size={18}/></button></header>
+            <div className="rounded-[2rem] border border-[#164A59] bg-[#071923] p-3 sm:p-5">
             <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setBlipSpaceSearchQuery(''); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">⌕ Find People</button>
             <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setBlipSpaceFilter('blipnuvia'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">♙ My Connections</button>
             <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); showToast(connectionRequests.length ? `${connectionRequests.length} pending connection request${connectionRequests.length === 1 ? '' : 's'}.` : 'You have no pending connection requests.'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">↗ Connection Requests{connectionRequests.length > 0 ? ` (${connectionRequests.length})` : ''}</button>
@@ -8989,9 +9081,39 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setBlipSpaceFilter('phone'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">▤ Phone Contacts</button>
             <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setShowCreateMenu(true); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">◎ My Groups</button>
             <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setShowQrModal(true); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">▦ My QR Identity</button>
-            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); showToast('QR scanning requires camera scanning and a validated QR resolution endpoint.'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">▣ Scan QR Code</button>
+            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setShowQrModal(true); setShowQrScanner(true); setQrScanResult(''); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">▣ Scan QR Code</button>
             <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setScreen('settings'); setActiveSettingsSection('overview'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">⚙ Blip Space Settings</button>
+            </div>
           </div>
+        </div>
+      )}
+ 
+      {publishingMenuOpen && (
+        <div className="fixed inset-0 z-[95] flex min-h-[100dvh] w-full flex-col overflow-y-auto bg-[#020609] px-5 pt-[max(env(safe-area-inset-top),1.25rem)] pb-[max(env(safe-area-inset-bottom),1.25rem)] animate-in fade-in duration-200">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-[#00394A]/45 via-[#05202B]/20 to-transparent" />
+          <header className="relative mx-auto mb-8 flex w-full max-w-2xl items-center justify-between">
+            <div><p className="text-[10px] font-bold uppercase tracking-[0.32em] text-[#00DDF5]">BLIPNUVIA</p><h2 className="mt-1 text-2xl font-black tracking-tight text-white">Create something</h2><p className="mt-1 text-xs text-[#91AAB2]">Your next moment starts here.</p></div>
+            <button type="button" aria-label="Close create menu" onClick={() => setPublishingMenuOpen(false)} className="flex h-11 w-11 items-center justify-center rounded-full border border-[#1B3B47] bg-[#0A151B] text-white transition hover:border-[#00E5FF]"><X size={20}/></button>
+          </header>
+          <div className="relative mx-auto grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
+            {[
+              { id: 'reel', title: 'Reel', desc: 'Record, edit and share a video.', icon: Film, action: () => { setPublishingMenuOpen(false); setEditorStage('create'); setScreen('editor'); } },
+              { id: 'post', title: 'Post', desc: 'Share photos, videos and thoughts.', icon: ImageIcon, action: () => { setPublishingMenuOpen(false); if (!userId) { setShowAuthModal(true); return; } setComposerMode('post'); setShowComposer(true); } },
+              { id: 'story', title: 'Story', desc: 'Share a moment for 24 hours.', icon: Camera, action: () => { setPublishingMenuOpen(false); if (!userId) { setShowAuthModal(true); return; } setComposerMode('story'); setShowComposer(true); } },
+              { id: 'highlight', title: 'Story Highlight', desc: 'Organise stories into profile collections.', icon: Disc, action: () => { setPublishingMenuOpen(false); showToast('Story Highlights need a verified collection backend before they can be created.'); } },
+              { id: 'live', title: 'Live', desc: 'Start a real-time broadcast.', icon: Radio, action: () => { setPublishingMenuOpen(false); showToast('LIVE Studio integration is not present in this page. Existing LIVE backend must be connected in a separate component.'); } },
+              { id: 'ai', title: 'AI', desc: 'Create with BLIPNUVIA AI.', icon: Sparkles, action: () => { setPublishingMenuOpen(false); setScreen('ai'); } },
+              { id: 'channel', title: 'Channel', desc: 'Build a space for your audience.', icon: Users, action: () => { setPublishingMenuOpen(false); showToast('Channel creation requires an existing channel backend or a Stage 2 implementation.'); } },
+            ].map((item) => {
+              const Icon = item.icon;
+              return <button key={item.id} type="button" onClick={item.action} className="group flex min-h-[104px] items-center gap-4 rounded-[1.6rem] border border-[#164451]/80 bg-gradient-to-br from-[#0B1A22] to-[#050B10] p-4 text-left shadow-[0_12px_36px_rgba(0,0,0,0.22)] transition duration-200 hover:-translate-y-0.5 hover:border-[#00DDF5]/70 hover:shadow-[0_12px_34px_rgba(0,221,245,0.10)] active:scale-[0.985]">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#00DDF5]/20 bg-gradient-to-br from-[#00DDF5]/15 to-[#087BBD]/10 text-[#00DDF5] transition group-hover:border-[#00DDF5]/50"><Icon size={25} strokeWidth={1.8}/></span>
+                <span className="min-w-0 flex-1"><strong className="block text-[15px] font-extrabold text-white">{item.title}</strong><span className="mt-1 block text-xs leading-relaxed text-[#91AAB2]">{item.desc}</span></span>
+                <ChevronRight size={18} className="shrink-0 text-[#52717B] group-hover:text-[#00DDF5]"/>
+              </button>;
+            })}
+          </div>
+          <p className="relative mx-auto mt-7 w-full max-w-2xl text-center text-[10px] tracking-wide text-[#55717B]">MAKE IT YOURS · SHARE IT WITH THE WORLD</p>
         </div>
       )}
       {showCreateMenu && <div className="fixed inset-0 z-[70] flex h-[100dvh] w-full flex-col overflow-y-auto bg-[#000000] px-5 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1.25rem)]">
@@ -9005,7 +9127,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       </div>}
       {showNewContactForm && <div className="fixed inset-0 z-[80] flex h-[100dvh] flex-col overflow-y-auto bg-[#000000] px-5 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1.25rem)]">
         <header className="mb-5 flex items-center gap-3"><button type="button" onClick={() => setShowNewContactForm(false)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#18323B] bg-[#0B151B] text-white"><ArrowLeft size={19}/></button><h2 className="text-lg font-extrabold text-white">New Contact</h2></header>
-        <form className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4" onSubmit={(event) => { event.preventDefault(); const first = newContactFirstName.trim(); const phone = newContactPhone.trim(); if (!first || !phone) return; if (savedLocalContacts.some((contact) => contact.phone === `${newContactCountryCode}${phone.replace(/^0+/, '')}` || (newContactUsername && contact.username.toLowerCase() === newContactUsername.trim().replace(/^@/, '').toLowerCase()))) { alert('This contact already exists.'); return; } setSavedLocalContacts((current) => [...current, { id: `${Date.now()}`, firstName: first, lastName: newContactLastName.trim(), phone: `${newContactCountryCode}${phone.replace(/^0+/, '')}`, username: newContactUsername.trim().replace(/^@/, ''), email: newContactEmail.trim() }]); setNewContactFirstName(''); setNewContactLastName(''); setNewContactPhone(''); setNewContactUsername(''); setNewContactEmail(''); setShowNewContactForm(false); alert('Contact saved in this session. Persistent contact storage requires a Supabase contact table/API.'); }}>
+        <form className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4" onSubmit={async (event) => { event.preventDefault(); const first = newContactFirstName.trim(); const phone = `${newContactCountryCode}${newContactPhone.trim().replace(/^0+/, '')}`; const username = newContactUsername.trim().replace(/^@/, '').toLowerCase(); if (!first || !newContactPhone.trim()) return; if (!supabase || !userId) { setShowAuthModal(true); return; } if (savedLocalContacts.some((contact) => contact.phone === phone || (username && contact.username.toLowerCase() === username))) { showToast('This contact is already saved.'); return; } const payload = { owner_id: userId, first_name: first, last_name: newContactLastName.trim(), phone, username: username || null, email: newContactEmail.trim() || null }; const { data, error } = await supabase.from('user_contacts').insert(payload).select('id, first_name, last_name, phone, username, email').single(); if (error || !data) { showToast(`Could not save contact: ${error?.message || 'Unknown error'}`); return; } setSavedLocalContacts((current) => [{ id: String(data.id), firstName: data.first_name || '', lastName: data.last_name || '', phone: data.phone || '', username: data.username || '', email: data.email || '' }, ...current]); setNewContactFirstName(''); setNewContactLastName(''); setNewContactPhone(''); setNewContactUsername(''); setNewContactEmail(''); setShowNewContactForm(false); showToast('Contact saved to your BLIPNUVIA account.'); }}>
           <div className="mx-auto mb-2 flex h-28 w-28 items-center justify-center rounded-full border border-[#00E5FF]/25 bg-[#0D2028] text-[#00E5FF]"><UserRound size={40}/></div><p className="text-center text-xs font-bold text-[#00E5FF]">Add profile photo (not connected yet)</p>
           <label className="text-[10px] font-bold text-[#91AAB2]">FIRST NAME<input required value={newContactFirstName} onChange={(e) => setNewContactFirstName(e.target.value)} placeholder="Enter first name" className="mt-2 w-full rounded-2xl border border-[#18323B] bg-[#101A20] px-4 py-4 text-sm text-white outline-none focus:border-[#00E5FF]"/></label>
           <label className="text-[10px] font-bold text-[#91AAB2]">LAST NAME<input value={newContactLastName} onChange={(e) => setNewContactLastName(e.target.value)} placeholder="Enter last name" className="mt-2 w-full rounded-2xl border border-[#18323B] bg-[#101A20] px-4 py-4 text-sm text-white outline-none focus:border-[#00E5FF]"/></label>
@@ -9837,10 +9959,10 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
       {/* MODAL 8: CREATE COMMUNITY MODAL */}
       {showCommunityModal && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-black/80 p-0 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm sm:items-center sm:p-4">
+        <div className="fixed inset-0 z-[96] flex h-[100dvh] min-h-[100svh] w-full overflow-y-auto overscroll-contain bg-[#071923] px-5 pt-[max(env(safe-area-inset-top),1.25rem)] pb-[max(env(safe-area-inset-bottom),1.25rem)]">
           <form
             onSubmit={handleCreateCommunity}
-            className="flex min-h-[min(88dvh,42rem)] w-full max-w-md flex-col justify-center rounded-t-3xl border border-[#124D60] bg-[#071923] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-3 sm:min-h-0 sm:rounded-3xl"
+            className="mx-auto flex min-h-full w-full max-w-2xl flex-col justify-center gap-4 py-8"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-base font-extrabold text-[#FFFFFF]">Create Community</h3>
@@ -10219,37 +10341,47 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
       {/* MODAL: BLIPNUVIA QR & SHARE IDENTITY */}
       {showQrModal && (
-        <div className="fixed inset-0 z-[90] h-[100dvh] w-full overflow-y-auto overscroll-contain bg-[#030B10] px-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] pt-[max(env(safe-area-inset-top),1.25rem)]" role="dialog" aria-modal="true" aria-label="BLIPNUVIA QR Identity">
-          <div className="mx-auto flex min-h-full w-full max-w-xl flex-col items-center justify-center gap-5 py-6 text-center">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-[#FFFFFF]">BlipNuvia QR Identity</h3>
-              <button
-                type="button"
-                onClick={() => setShowQrModal(false)}
-                className="text-[#888888] hover:text-[#FFFFFF]"
-              >
-                <X size={16} />
-              </button>
+        <div className="fixed inset-0 z-[97] flex h-[100dvh] min-h-[100svh] w-full flex-col overflow-y-auto overscroll-contain bg-[#030B10] px-5 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1rem)]" role="dialog" aria-modal="true" aria-label="BLIPNUVIA QR Identity">
+          <header className="mx-auto flex w-full max-w-2xl items-center justify-between border-b border-[#164A59] py-4">
+            <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#00B8E6]">BLIPNUVIA IDENTITY</p><h2 className="mt-1 text-xl font-extrabold text-white">Your QR code</h2></div>
+            <button type="button" onClick={() => { setShowQrModal(false); setShowQrScanner(false); }} aria-label="Close QR identity" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#164A59] text-white"><X size={18}/></button>
+          </header>
+          <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-5 py-6 text-center">
+            <div className="flex w-full rounded-full border border-[#164A59] bg-[#071923] p-1">
+              <button type="button" onClick={() => setShowQrScanner(false)} className={`flex-1 rounded-full px-4 py-3 text-sm font-bold ${!showQrScanner ? 'bg-[#00E5FF] text-[#001116]' : 'text-[#9BB2BB]'}`}>My QR code</button>
+              <button type="button" onClick={() => { setQrScanResult(''); setShowQrScanner(true); }} className={`flex-1 rounded-full px-4 py-3 text-sm font-bold ${showQrScanner ? 'bg-[#00E5FF] text-[#001116]' : 'text-[#9BB2BB]'}`}>Scan QR code</button>
             </div>
-            <div className="mx-auto w-48 h-48 rounded-2xl bg-[#FFFFFF] p-3 flex items-center justify-center">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(
-                  typeof window !== 'undefined' && userId
-                    ? `${window.location.origin}/?profile=${userId}`
-                    : (typeof window !== 'undefined' ? window.location.origin : '')
-                )}`}
-                alt="BlipNuvia Profile QR Code"
-                className="w-full h-full object-contain"
-              />
-            </div>
-            <p className="text-xs text-[#B8C4CC]">
-              @{currentUserProfile?.handle || 'member'} · Scan to open your BlipNuvia profile
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={async () => { if (typeof window !== 'undefined' && userId) { const link = `${window.location.origin}/?profile=${userId}`; await navigator.clipboard?.writeText(link); showToast('Profile link copied!'); } }} className="rounded-full bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] py-2.5 text-xs font-extrabold text-[#000000]">Copy link</button>
-              <button type="button" onClick={async () => { if (typeof window !== 'undefined' && userId) { const link = `${window.location.origin}/?profile=${userId}`; if (navigator.share) { try { await navigator.share({ title: 'My BLIPNUVIA profile', url: link }); } catch { /* User cancelled sharing. */ } } else { await navigator.clipboard?.writeText(link); showToast('Profile link copied!'); } } }} className="rounded-full border border-[#00E5FF]/40 py-2.5 text-xs font-extrabold text-[#00E5FF]">Share profile</button>
-            </div>
+            {!showQrScanner ? (
+              <>
+                <div className="w-full rounded-[2rem] border border-[#164A59] bg-[#071923] p-6">
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#8BAAB4]">PERSONAL BLIPNUVIA ID</p>
+                  <h3 className="mt-2 text-2xl font-black text-white">{currentUserProfile?.full_name || currentUserProfile?.handle || 'BLIPNUVIA Member'}</h3>
+                  <p className="mt-1 text-sm text-[#00E5FF]">@{currentUserProfile?.handle || 'member'}</p>
+                  <div className="mx-auto mt-5 flex h-64 w-64 max-w-full items-center justify-center rounded-2xl bg-white p-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=12&color=${qrAccent}&bgcolor=FFFFFF&data=${encodeURIComponent(typeof window !== 'undefined' && userId ? `${window.location.origin}/?profile=${userId}` : '')}`} alt={`${currentUserProfile?.handle || 'Member'} BLIPNUVIA QR code`} className="h-full w-full object-contain"/>
+                  </div>
+                  <p className="mt-3 text-xs text-[#B8C4CC]">{currentUserProfile?.handle ? `${currentUserProfile.handle} QR Code` : 'Your BLIPNUVIA QR Code'}</p>
+                  <div className="mt-4 flex items-center justify-center gap-3">
+                    {(['00E5FF','8B5CF6','F59E0B'] as const).map((color) => <button key={color} type="button" aria-label={`Set QR colour ${color}`} onClick={() => setQrAccent(color)} className={`h-8 w-8 rounded-full border-2 ${qrAccent === color ? 'border-white ring-2 ring-[#00E5FF]/50' : 'border-transparent'}`} style={{backgroundColor:`#${color}`}}/>)}
+                  </div>
+                </div>
+                <div className="grid w-full grid-cols-2 gap-3">
+                  <button type="button" onClick={async () => { if (typeof window !== 'undefined' && userId) { const link = `${window.location.origin}/?profile=${userId}`; await navigator.clipboard?.writeText(link); showToast('Profile link copied!'); } }} className="rounded-full bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] py-3 text-sm font-extrabold text-[#001116]">Copy profile link</button>
+                  <button type="button" onClick={async () => { if (typeof window !== 'undefined' && userId) { const link = `${window.location.origin}/?profile=${userId}`; if (navigator.share) { try { await navigator.share({ title: `${currentUserProfile?.handle || 'My'} BLIPNUVIA QR identity`, url: link }); } catch { /* Share cancelled. */ } } else { await navigator.clipboard?.writeText(link); showToast('Profile link copied!'); } } }} className="rounded-full border border-[#00E5FF]/40 py-3 text-sm font-bold text-[#00E5FF]">Share identity</button>
+                </div>
+              </>
+            ) : (
+              <div className="w-full rounded-[2rem] border border-[#164A59] bg-[#071923] p-4">
+                <h3 className="mb-3 text-left text-base font-extrabold text-white">Scan a member QR code</h3>
+                <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-black">
+                  <video ref={qrVideoRef} muted playsInline className="h-full w-full object-cover"/>
+                  <div className="pointer-events-none absolute inset-8 rounded-2xl border-2 border-[#00E5FF] shadow-[0_0_24px_rgba(0,229,255,.25)]"/>
+                </div>
+                <p className="mt-3 text-left text-xs text-[#A8C0C8]">{qrScanResult || 'Allow camera access and point the camera at a BLIPNUVIA QR code.'}</p>
+                <button type="button" onClick={() => { setShowQrScanner(false); setQrScanResult(''); }} className="mt-4 w-full rounded-full border border-[#00E5FF]/40 py-3 text-sm font-bold text-[#00E5FF]">Stop scanning</button>
+              </div>
+            )}
           </div>
         </div>
       )}
