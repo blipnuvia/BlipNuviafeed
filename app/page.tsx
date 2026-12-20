@@ -6,6 +6,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { BlipCallOverlay, type CallSessionRecord } from '@/components/BlipCallOverlay';
+import { GoLiveModal } from '@/components/live/GoLiveModal';
+import { LiveRoomOverlay } from '@/components/live/LiveRoomOverlay';
+import type { LiveSession } from '@/lib/live/types';
 import {
   Search,
   Home,
@@ -1041,6 +1044,8 @@ export default function BlipNuviaApp() {
   const [liveNotifications, setLiveNotifications] = useState<NotificationItem[]>([]);
   const [connectionRequests, setConnectionRequests] = useState<Array<Record<string, unknown> & { id: string }>>([]);
   const [activeCall, setActiveCall] = useState<CallSessionRecord | null>(null);
+  const [goLiveOpen, setGoLiveOpen] = useState(false);
+  const [activeLiveSession, setActiveLiveSession] = useState<LiveSession | null>(null);
   const [callHistory, setCallHistory] = useState<CallSessionRecord[]>([]);
   const activeRealtimeChannelRef = useRef<ReturnType<NonNullable<typeof supabase>['channel']> | null>(null);
   const subscribedRealtimeUserRef = useRef<string | null>(null);
@@ -5451,14 +5456,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 <div data-no-main-swipe className="flex min-w-0 max-w-full items-start gap-4 overflow-x-auto">
                   <button
                     type="button"
-                    onClick={() => {
-                      if (!userId) {
-                        setShowAuthModal(true);
-                        return;
-                      }
-                      setComposerMode('story');
-                      setShowComposer(true);
-                    }}
+                    onClick={() => setPublishingMenuOpen(true)}
                     className="flex flex-col items-center gap-1.5 flex-shrink-0"
                   >
                     <div className="h-16 w-16 rounded-full border-2 border-dashed border-[#00E5FF] bg-[#071923] flex items-center justify-center text-[#00E5FF] text-2xl font-bold">
@@ -8792,7 +8790,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   {isOwnProfile && <div className="mt-4 rounded-2xl border border-[#00D4E8]/20 bg-[#071923]/80 p-3 shadow-[0_0_20px_rgba(0,212,232,0.05)]">
                     <div className="flex items-center gap-3">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#00D4E8]/50 bg-[#0D2028] text-xs font-black text-white">{currentUserProfile?.avatar_url ? <img src={currentUserProfile.avatar_url} alt="Your avatar" className="h-full w-full object-cover" /> : getInitials(currentUserProfile?.full_name, currentUserProfile?.handle)}</div>
-                      <button type="button" onClick={() => setPublishingMenuOpen(true)} className="min-w-0 flex-1 rounded-full border border-[#164A59] bg-[#03090D] px-4 py-3 text-left text-xs text-[#91AAB2]">What&apos;s on your mind?</button>
+                      <button type="button" onClick={() => { if (!userId) { setShowAuthModal(true); return; } setComposerMode('post'); setShowComposer(true); }} className="min-w-0 flex-1 rounded-full border border-[#164A59] bg-[#03090D] px-4 py-3 text-left text-xs text-[#91AAB2]">What&apos;s on your mind?</button>
                       <button type="button" onClick={() => setPublishingMenuOpen(true)} aria-label="Attach media" className="rounded-full p-2 text-[#00D4E8]"><Camera size={19} /></button>
                     </div>
                   </div>}
@@ -9101,8 +9099,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               { id: 'post', title: 'Post', desc: 'Share photos, videos and thoughts.', icon: ImageIcon, action: () => { setPublishingMenuOpen(false); if (!userId) { setShowAuthModal(true); return; } setComposerMode('post'); setShowComposer(true); } },
               { id: 'story', title: 'Story', desc: 'Share a moment for 24 hours.', icon: Camera, action: () => { setPublishingMenuOpen(false); if (!userId) { setShowAuthModal(true); return; } setComposerMode('story'); setShowComposer(true); } },
               { id: 'highlight', title: 'Story Highlight', desc: 'Organise stories into profile collections.', icon: Disc, action: () => { setPublishingMenuOpen(false); showToast('Story Highlights need a verified collection backend before they can be created.'); } },
-              { id: 'live', title: 'Live', desc: 'Start a real-time broadcast.', icon: Radio, action: () => { setPublishingMenuOpen(false); showToast('LIVE Studio integration is not present in this page. Existing LIVE backend must be connected in a separate component.'); } },
-              { id: 'ai', title: 'AI', desc: 'Create with BLIPNUVIA AI.', icon: Sparkles, action: () => { setPublishingMenuOpen(false); setScreen('ai'); } },
+              { id: 'live', title: 'Live', desc: 'Start a real-time broadcast.', icon: Radio, action: () => { setPublishingMenuOpen(false); if (!userId || !supabase) { setShowAuthModal(true); return; } setGoLiveOpen(true); } },
               { id: 'channel', title: 'Channel', desc: 'Build a space for your audience.', icon: Users, action: () => { setPublishingMenuOpen(false); showToast('Channel creation requires an existing channel backend or a Stage 2 implementation.'); } },
             ].map((item) => {
               const Icon = item.icon;
@@ -10485,6 +10482,29 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           </div>
         </div>
       )}
+    {goLiveOpen && supabase && userId && (
+      <GoLiveModal
+        supabase={supabase}
+        currentUserId={userId}
+        onClose={() => setGoLiveOpen(false)}
+        onSessionCreated={(created) => {
+          setGoLiveOpen(false);
+          setActiveLiveSession(created);
+        }}
+      />
+    )}
+    {activeLiveSession && supabase && userId && (
+      <LiveRoomOverlay
+        supabase={supabase}
+        currentUserId={userId}
+        session={activeLiveSession}
+        getAccessToken={async () => {
+          const { data } = await supabase.auth.getSession();
+          return data.session?.access_token ?? null;
+        }}
+        onClose={() => setActiveLiveSession(null)}
+      />
+    )}
     <BlipCallOverlay
       currentUserId={userId || ''}
       activeCall={activeCall}
