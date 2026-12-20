@@ -8374,7 +8374,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               <div className="sticky top-0 z-20 -mx-4 flex items-center justify-between gap-3 border-b border-[#00E5FF]/20 bg-[rgba(3,15,21,0.94)] px-4 py-3 backdrop-blur-2xl">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <BlipNuviaOrbitalBLogo iconOnly size={36} />
-                  <span className="min-w-0"><span className="block text-base font-extrabold tracking-tight text-white">{inboxSection === 'contacts' ? 'Blip Space' : inboxSection === 'calls' ? 'Calls' : inboxSection === 'video' ? 'Video Calls' : 'Chats'}</span><span className="block text-[9px] font-semibold tracking-[0.08em] text-[#00E5FF]">Connect • Belong</span></span>
+                  <span className="min-w-0"><span className="block text-base font-extrabold tracking-tight text-white">{inboxSection === 'contacts' ? 'Blip Space' : inboxSection === 'calls' ? 'Voice Calls' : inboxSection === 'video' ? 'Video Calls' : 'Messages'}</span><span className="block text-[9px] font-semibold tracking-[0.08em] text-[#00E5FF]">Connect • Belong</span></span>
                 </div>
                 {!activeConversationHandle ? (
                   <div className="flex items-center gap-2">
@@ -8397,7 +8397,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
               {!activeConversationHandle && userId && (
                 <nav aria-label="Inbox sections" className="fixed bottom-[calc(5.45rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex h-[66px] w-[min(74vw,420px)] -translate-x-1/2 items-center justify-between gap-0.5 rounded-full border border-[#00E5FF]/25 bg-[rgba(4,18,25,0.88)] px-2 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.48),0_0_18px_rgba(0,229,255,0.10)] backdrop-blur-2xl md:bottom-5">
-                  {([{ id: 'chats', label: 'Chats', Icon: MessageCircle }, { id: 'contacts', label: 'Blip Space', Icon: Users }, { id: 'calls', label: 'Calls', Icon: Phone }, { id: 'video', label: 'Video Calls', Icon: Video }] as const).map(({ id, label, Icon }) => {
+                  {([{ id: 'chats', label: 'Messages', Icon: MessageCircle }, { id: 'contacts', label: 'Blip Space', Icon: Users }, { id: 'calls', label: 'Voice Calls', Icon: Phone }, { id: 'video', label: 'Video Calls', Icon: Video }] as const).map(({ id, label, Icon }) => {
                     const active = inboxSection === id;
                     return (
                       <button key={id} type="button" onClick={() => { setInboxSection(id); setInboxSearchQuery(''); setShowInboxSearch(false); }} aria-label={label} aria-current={active ? 'page' : undefined} className={`relative flex h-10 min-w-0 items-center justify-center rounded-full transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5FF] ${active ? 'gap-1.5 bg-[#00E5FF]/15 px-2 text-[#00E5FF] shadow-[inset_0_0_0_1px_rgba(0,229,255,0.28),0_0_14px_rgba(0,229,255,0.12)]' : 'w-9 px-0 text-[#A6BAC2] hover:bg-white/[0.06] hover:text-white'}`}>
@@ -9179,10 +9179,10 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       </div>}
  
       {/* COMPACT FLOATING BLIPNUVIA NAVIGATION */}
-      {!showComposer && !activeConversationHandle && screen !== 'ai' && !activeStory && <nav aria-label="Main navigation" className="md:hidden fixed bottom-[calc(env(safe-area-inset-bottom)+0.65rem)] left-1/2 z-40 flex h-[66px] w-[min(74vw,420px)] -translate-x-1/2 items-center justify-between gap-0.5 rounded-full border border-[#00E5FF]/25 bg-[rgba(4,18,25,0.88)] px-2 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.48),0_0_18px_rgba(0,229,255,0.10)] backdrop-blur-2xl">
+      {!showComposer && screen !== 'ai' && !activeStory && <nav aria-label="Main navigation" className="md:hidden fixed bottom-[calc(env(safe-area-inset-bottom)+0.65rem)] left-1/2 z-[60] flex h-[66px] w-[min(74vw,420px)] -translate-x-1/2 items-center justify-between gap-0.5 rounded-full border border-[#00E5FF]/25 bg-[rgba(4,18,25,0.88)] px-2 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.48),0_0_18px_rgba(0,229,255,0.10)] backdrop-blur-2xl">
         {([
           { id: 'home', label: 'Home', Icon: Home, active: screen === 'home' },
-          { id: 'discover', label: 'Discover', Icon: Compass, active: screen === 'discover' },
+          { id: 'discover', label: 'Explore', Icon: Compass, active: screen === 'discover' },
           { id: 'search', label: 'Search', Icon: Search, active: screen === 'search' },
           { id: 'inbox', label: 'Inbox', Icon: MessageCircle, active: screen === 'inbox' },
           { id: 'profile', label: 'Profile', Icon: UserRound, active: screen === 'profile' },
