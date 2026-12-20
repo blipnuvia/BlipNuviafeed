@@ -8371,7 +8371,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           {/* INBOX SCREEN */}
           {screen === 'inbox' && (
             <div className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col overflow-y-auto bg-[#071318] px-0 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)]">
-              <div className="sticky top-0 z-20 -mx-4 flex items-center justify-between gap-3 border-b border-[#00E5FF]/20 bg-[rgba(3,15,21,0.94)] px-4 py-3 backdrop-blur-2xl">
+              <div className="sticky top-0 z-20 mx-0 flex items-center justify-between gap-3 border-b border-[#00E5FF]/20 bg-[rgba(3,15,21,0.94)] px-4 py-3 backdrop-blur-2xl">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <BlipNuviaOrbitalBLogo iconOnly size={36} />
                   <span className="min-w-0"><span className="block text-base font-extrabold tracking-tight text-white">{inboxSection === 'contacts' ? 'Blip Space' : inboxSection === 'calls' ? 'Voice Calls' : inboxSection === 'video' ? 'Video Calls' : 'Messages'}</span><span className="block text-[9px] font-semibold tracking-[0.08em] text-[#00E5FF]">Connect • Belong</span></span>
@@ -8422,10 +8422,10 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               ) : !activeConversationHandle ? (
                 <>
                   {inboxSection === 'contacts' ? (
-                    <section className="min-h-0 flex-1 space-y-4 overflow-y-auto pb-36">
+                    <section className="mx-auto min-h-0 w-full max-w-3xl flex-1 space-y-4 overflow-y-auto px-4 pb-36 pt-4 sm:px-6">
                       <div className="relative">
                         <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8BAAB4]" />
-                        <input value={blipSpaceSearchQuery} onChange={(event) => setBlipSpaceSearchQuery(event.target.value)} placeholder="Search people or contacts..." aria-label="Search Blip Space contacts" className="w-full rounded-full border border-[#00E5FF]/25 bg-[#071923]/90 py-3 pl-10 pr-11 text-sm text-white outline-none transition duration-200 focus:border-[#00E5FF] focus:shadow-[0_0_18px_rgba(0,229,255,0.16)]" />
+                        <input value={blipSpaceSearchQuery} onChange={(event) => setBlipSpaceSearchQuery(event.target.value)} placeholder="Search people or contacts..." aria-label="Search Blip Space contacts" className="w-full rounded-full border border-[#00E5FF]/25 bg-[#071923]/90 py-2.5 pl-10 pr-11 text-[13px] text-white outline-none transition duration-200 focus:border-[#00E5FF] focus:shadow-[0_0_18px_rgba(0,229,255,0.16)] sm:py-3 sm:text-sm" />
                         {blipSpaceSearchQuery ? (
                           <button
                             type="button"
@@ -8437,8 +8437,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           </button>
                         ) : null}
                       </div>
-                      <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-                        {([{id:'all',label:'All'},{id:'blipnuvia',label:'BLIPNUVIA'},{id:'phone',label:'Phone Contacts'},{id:'favourites',label:'Favourites'}] as const).map((item) => <button key={item.id} type="button" onClick={() => setBlipSpaceFilter(item.id)} className={`shrink-0 rounded-full px-3.5 py-2 text-[10px] font-bold transition ${blipSpaceFilter === item.id ? 'bg-[#00E5FF] text-[#001116]' : 'bg-[#101A20] text-[#A6BAC2] hover:text-white'}`}>{item.label}</button>)}
+                      <div className="flex w-full items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+                        {([{id:'all',label:'All'},{id:'blipnuvia',label:'BLIPNUVIA'},{id:'phone',label:'Phone Contacts'},{id:'favourites',label:'Favourites'}] as const).map((item) => <button key={item.id} type="button" onClick={() => setBlipSpaceFilter(item.id)} className={`shrink-0 rounded-full px-3.5 py-2.5 text-[11px] font-bold transition ${blipSpaceFilter === item.id ? 'bg-[#00E5FF] text-[#001116]' : 'bg-[#101A20] text-[#A6BAC2] hover:text-white'}`}>{item.label}</button>)}
                       </div>
                       <div className="divide-y divide-[#18323B]">
                         {profiles.filter((person) => (blipSpaceFilter === 'all' || blipSpaceFilter === 'blipnuvia') && person.id !== userId && `${person.full_name || ''} ${person.handle || ''}`.toLowerCase().includes(blipSpaceSearchQuery.trim().toLowerCase())).map((person) => (
@@ -8466,7 +8466,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       <button type="button" aria-label="Create or connect" onClick={() => setShowCreateMenu(true)} className="fixed right-5 bottom-[calc(28vh+env(safe-area-inset-bottom))] z-30 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#00E5FF] text-[#001116] shadow-[0_8px_24px_rgba(0,229,255,0.22)] transition hover:scale-105 active:scale-95 md:bottom-24"><UserPlus size={24} strokeWidth={2.4} /></button>
                     </section>
                   ) : inboxSection === 'calls' ? (
-                    <section className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-36">
+                    <section className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-3 overflow-y-auto px-4 pb-36 pt-4 sm:px-6">
                       <h2 className="px-1 text-sm font-extrabold text-white">Audio call history</h2>
                       {callHistory.filter((call) => call.call_type === 'audio').length ? callHistory.filter((call) => call.call_type === 'audio').map((call) => {
                         const otherId = call.caller_id === userId ? call.callee_id : call.caller_id;
@@ -8480,7 +8480,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       }) : <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center"><span className="flex h-16 w-16 items-center justify-center rounded-full border border-[#00E5FF]/25 bg-[#00E5FF]/10 text-[#00E5FF]"><Phone size={27}/></span><h2 className="text-base font-extrabold text-white">No audio calls yet</h2><p className="max-w-sm text-xs text-[#8BAAB4]">Your incoming and outgoing audio calls will appear here.</p><button type="button" onClick={() => { setInboxSection('contacts'); setInboxSearchQuery(''); }} className="rounded-full border border-[#00E5FF]/40 px-4 py-2 text-[11px] font-bold text-[#00E5FF]">Find someone</button></div>}
                     </section>
                   ) : inboxSection === 'video' ? (
-                    <section className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-36">
+                    <section className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-3 overflow-y-auto px-4 pb-36 pt-4 sm:px-6">
                       <h2 className="px-1 text-sm font-extrabold text-white">Video call history</h2>
                       {callHistory.filter((call) => call.call_type === 'video').length ? callHistory.filter((call) => call.call_type === 'video').map((call) => {
                         const otherId = call.caller_id === userId ? call.callee_id : call.caller_id;
@@ -8494,15 +8494,15 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       }) : <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center"><span className="flex h-16 w-16 items-center justify-center rounded-full border border-[#00E5FF]/25 bg-[#00E5FF]/10 text-[#00E5FF]"><Video size={27}/></span><h2 className="text-base font-extrabold text-white">No video calls yet</h2><p className="max-w-sm text-xs text-[#8BAAB4]">Your incoming and outgoing video calls will appear here.</p><button type="button" onClick={() => { setInboxSection('contacts'); setInboxSearchQuery(''); }} className="rounded-full border border-[#00E5FF]/40 px-4 py-2 text-[11px] font-bold text-[#00E5FF]">Choose a contact</button></div>}
                     </section>
                   ) : (
-                    <section className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-36">
+                    <section className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-3 overflow-y-auto px-4 pb-36 pt-4 sm:px-6">
                       <div className="relative">
                         <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8BAAB4]" />
-                        <input value={chatsSearchQuery} onChange={(event) => setChatsSearchQuery(event.target.value)} placeholder="Search conversations or messages..." aria-label="Search conversations or messages" className="w-full rounded-full border border-[#00E5FF]/25 bg-[#071923]/90 py-3 pl-11 pr-11 text-sm text-white outline-none transition duration-200 focus:border-[#00E5FF] focus:shadow-[0_0_18px_rgba(0,229,255,0.16)]" />
+                        <input value={chatsSearchQuery} onChange={(event) => setChatsSearchQuery(event.target.value)} placeholder="Search conversations or messages..." aria-label="Search conversations or messages" className="w-full rounded-full border border-[#00E5FF]/25 bg-[#071923]/90 py-2.5 pl-11 pr-11 text-[13px] text-white outline-none transition duration-200 focus:border-[#00E5FF] focus:shadow-[0_0_18px_rgba(0,229,255,0.16)] sm:py-3 sm:text-sm" />
                         {chatsSearchQuery && <button type="button" aria-label="Clear conversation search" onClick={() => setChatsSearchQuery('')} className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#00E5FF] hover:bg-[#00E5FF]/10"><X size={15}/></button>}
                       </div>
-                      <div className="grid grid-cols-5 gap-1.5 pb-1" role="tablist" aria-label="Conversation filters">
+                      <div className="grid grid-cols-5 gap-2 pb-1" role="tablist" aria-label="Conversation filters">
                         {([['all', 'All'], ['unread', 'Unread'], ['starred', 'Starred'], ['archived', 'Archived'], ['favourites', 'Favourites']] as const).map(([filter, label]) => (
-                          <button key={filter} type="button" role="tab" aria-selected={conversationFilter === filter} onClick={() => setConversationFilter(filter)} className={`min-w-0 whitespace-nowrap rounded-full px-1.5 py-2 text-[9px] font-extrabold transition sm:px-2.5 sm:text-[10px] ${conversationFilter === filter ? 'bg-[#00E5FF] text-[#001116]' : 'bg-[#191B20] text-[#A8C0C8] hover:bg-[#22262C]'}`}>{label}</button>
+                          <button key={filter} type="button" role="tab" aria-selected={conversationFilter === filter} onClick={() => setConversationFilter(filter)} className={`min-w-0 whitespace-nowrap rounded-full px-1 py-2.5 text-[9px] font-extrabold transition sm:px-2.5 sm:text-[10px] ${conversationFilter === filter ? 'bg-[#00E5FF] text-[#001116]' : 'bg-[#191B20] text-[#A8C0C8] hover:bg-[#22262C]'}`}>{label}</button>
                         ))}
                       </div>
                       <div className="divide-y divide-[#18323B]">
