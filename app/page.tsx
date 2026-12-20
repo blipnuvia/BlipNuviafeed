@@ -1149,6 +1149,13 @@ export default function BlipNuviaApp() {
  
   // Public Profile & Social Modals + Profile Menu (Three Slanted Lines) + QR Code
   const [viewingProfileId, setViewingProfileId] = useState<string | null>(null);
+  const [quickActionProfile, setQuickActionProfile] = useState<Profile | null>(null);
+  const [contactInfoProfile, setContactInfoProfile] = useState<Profile | null>(null);
+  const [contactMenuOpen, setContactMenuOpen] = useState(false);
+  const [contactChatLocked, setContactChatLocked] = useState<Record<string, boolean>>({});
+  const [contactChatRestricted, setContactChatRestricted] = useState<Record<string, boolean>>({});
+  const [avatarUploading, setAvatarUploading] = useState(false);
+  const profileAvatarInputRef = useRef<HTMLInputElement | null>(null);
   const [profileTab, setProfileTab] = useState<
     'posts' | 'videos' | 'saved' | 'liked' | 'photos' | 'communities' | 'about' | 'private' | 'reposts'
   >('posts');
@@ -4241,6 +4248,45 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     }
   }
  
+  function openAvatarQuickActions(targetUid: string) {
+    if (!targetUid || targetUid === userId) return;
+    const target = profileMap[targetUid];
+    if (target) setQuickActionProfile(target);
+  }
+
+  async function handleQuickAvatarUpload(file?: File) {
+    if (!file) return;
+    if (!supabase || !userId) { setShowAuthModal(true); return; }
+    if (!file.type.startsWith('image/')) { showToast('Please choose an image file.'); return; }
+    setAvatarUploading(true);
+    try {
+      const avatarUrl = await uploadFileToSupabaseStorage(file, 'avatars');
+      const { error } = await supabase.from('profiles').update({ avatar_url: avatarUrl }).eq('id', userId);
+      if (error) throw error;
+      setProfiles((previous) => previous.map((profile) => profile.id === userId ? { ...profile, avatar_url: avatarUrl } : profile));
+      showToast('Profile photo updated.');
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Could not upload your profile photo.');
+    } finally {
+      setAvatarUploading(false);
+      if (profileAvatarInputRef.current) profileAvatarInputRef.current.value = '';
+    }
+  }
+
+  function openQuickMessage(profile: Profile) {
+    setQuickActionProfile(null);
+    setScreen('inbox');
+    setInboxSection('chats');
+    setActiveConversationHandle(profile.handle || '');
+    setMsgRecipientHandle(profile.handle || '');
+    setShowChatComposer(false);
+  }
+
+  function openQuickCall(profile: Profile, type: 'audio' | 'video') {
+    setQuickActionProfile(null);
+    void startCall(profile.id, type);
+  }
+
   function openUserProfile(targetUid: string) {
     if (!targetUid) return;
     if (targetUid === userId) {
@@ -4904,7 +4950,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             <div className="relative shrink-0">
               <button
                 type="button"
-                onClick={() => openUserProfile(authorUid)}
+                onClick={() => openAvatarQuickActions(authorUid)}
                 className="block rounded-full focus:outline-none"
               >
                 {author?.avatar_url ? (
@@ -5588,16 +5634,12 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   Loading posts...
                 </div>
               ) : filteredPosts.length === 0 ? (
-                <div className="w-full rounded-2xl p-5 bg-[#071923] border border-[#124D60]/70 text-center space-y-2">
-                  <p className="text-base font-semibold text-white">No posts yet.</p>
-                  <p className="text-sm text-slate-400 max-w-sm mx-auto">
-                    {homeTab === 'Following'
-                      ? 'No posts from people you follow yet.'
-                      : homeTab === 'Communities'
-                      ? 'No community posts yet.'
-                      : 'Sign in and tap + to publish the first real post.'}
-                  </p>
-                </div>
+                !userId ? (
+                  <div className="w-full rounded-2xl p-5 bg-[#071923] border border-[#124D60]/70 text-center space-y-2">
+                    <p className="text-base font-semibold text-white">No posts yet.</p>
+                    <p className="text-sm text-slate-400 max-w-sm mx-auto">Sign in and tap + to publish the first real post.</p>
+                  </div>
+                ) : null
               ) : (
                 <div className="space-y-5">{filteredPosts.map((post) => renderPostCard(post))}</div>
               )}
@@ -8328,7 +8370,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
           {/* INBOX SCREEN */}
           {screen === 'inbox' && (
-            <div className={`${activeConversationHandle ? 'fixed inset-0 z-40 h-[100dvh] w-full overflow-hidden rounded-none border-0 px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)]' : 'min-h-full flex-1 w-full rounded-none border-0 px-4 pb-5 pt-[max(env(safe-area-inset-top),0.5rem)]'} bg-[#071318] space-y-4 flex flex-col`}>
+            <div className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col overflow-y-auto bg-[#071318] px-0 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)]">
               <div className="sticky top-0 z-20 -mx-4 flex items-center justify-between gap-3 border-b border-[#00E5FF]/20 bg-[rgba(3,15,21,0.94)] px-4 py-3 backdrop-blur-2xl">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <BlipNuviaOrbitalBLogo iconOnly size={36} />
@@ -8401,7 +8443,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       <div className="divide-y divide-[#18323B]">
                         {profiles.filter((person) => (blipSpaceFilter === 'all' || blipSpaceFilter === 'blipnuvia') && person.id !== userId && `${person.full_name || ''} ${person.handle || ''}`.toLowerCase().includes(blipSpaceSearchQuery.trim().toLowerCase())).map((person) => (
                           <div key={person.id} className="flex items-center gap-3 py-3">
-                            <button type="button" onClick={() => openUserProfile(person.id)} aria-label={`View ${person.full_name || person.handle || 'user'} profile`} className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#164A59] bg-[#191B20] text-xs font-bold text-white">
+                            <button type="button" onClick={() => openAvatarQuickActions(person.id)} aria-label={`Quick actions for ${person.full_name || person.handle || 'user'}`} className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#164A59] bg-[#191B20] text-xs font-bold text-white">
                               {person.avatar_url ? <img src={person.avatar_url} alt="" className="h-full w-full object-cover" /> : getInitials(person.full_name, person.handle)}
                             </button>
                             <button type="button" onClick={() => openUserProfile(person.id)} className="min-w-0 flex-1 text-left">
@@ -8762,13 +8804,14 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 <div className="relative z-10 -mt-14 px-4 sm:-mt-20 sm:px-6">
                   <div className="flex flex-wrap items-end justify-between gap-3">
                     <div className="relative h-28 w-28 shrink-0 rounded-full bg-gradient-to-br from-[#00F0FF] via-[#00B8D4] to-[#087BBD] p-[3px] shadow-[0_0_25px_rgba(0,229,255,0.32)] sm:h-32 sm:w-32">
-                      <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-[3px] border-[#03090D] bg-[#0B2029] text-2xl font-black text-white">
+                      <button type="button" onClick={() => isOwnProfile ? profileAvatarInputRef.current?.click() : targetId && openAvatarQuickActions(targetId)} aria-label={isOwnProfile ? 'Upload your profile photo' : 'Open avatar quick actions'} className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full border-[3px] border-[#03090D] bg-[#0B2029] text-2xl font-black text-white">
                         {targetProfile?.avatar_url ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={targetProfile.avatar_url} alt="Profile avatar" className="h-full w-full object-cover" />
                         ) : getInitials(targetProfile?.full_name, targetProfile?.handle)}
-                      </div>
-                      {isOwnProfile && <button type="button" onClick={() => { setActiveSettingsSection('overview'); setScreen('settings'); }} aria-label="Change profile picture" className="absolute bottom-1 right-1 flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#03090D] bg-[#00D4E8] text-[#001116] shadow-[0_0_14px_rgba(0,229,255,0.45)]"><Camera size={15} /></button>}
+                        {isOwnProfile && <span className="absolute bottom-1 right-1 flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#03090D] bg-[#00D4E8] text-[#001116] shadow-[0_0_14px_rgba(0,229,255,0.45)]"><Camera size={15} /></span>}
+                      </button>
+                      {isOwnProfile && <input ref={profileAvatarInputRef} type="file" accept="image/*" disabled={avatarUploading} className="hidden" onChange={(event) => void handleQuickAvatarUpload(event.target.files?.[0])} />}
                     </div>
                     <div className="flex flex-wrap justify-end gap-2 pb-1">
                       {isOwnProfile ? <>
@@ -9045,7 +9088,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-[#00B8E6]">People you can message</p>
             {profiles.filter((person) => person.id !== userId && person.handle && `${person.full_name || ''} ${person.handle}`.toLowerCase().includes(chatComposerQuery.trim().replace(/^@/,'').toLowerCase())).map((person) => (
               <button key={person.id} type="button" onClick={() => { if (!person.handle) return; setInboxSection('chats'); setActiveConversationHandle(person.handle); setMsgRecipientHandle(person.handle); setShowChatComposer(false); setScreen('inbox'); }} className="flex w-full items-center gap-3 border-b border-[#18323B] py-3 text-left">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#164A59] bg-[#101A20] text-white">{person.avatar_url ? <img src={person.avatar_url} alt="" className="h-full w-full object-cover"/> : getInitials(person.full_name,person.handle)}</span>
+                <span onClick={(event) => { event.stopPropagation(); openAvatarQuickActions(person.id); }} className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#164A59] bg-[#101A20] text-white">{person.avatar_url ? <img src={person.avatar_url} alt="" className="h-full w-full object-cover"/> : getInitials(person.full_name,person.handle)}</span>
                 <span className="min-w-0 flex-1"><span className="block truncate text-sm font-bold text-white">{person.full_name || person.handle}</span><span className="block truncate text-xs text-[#8BAAB4]">@{person.handle}</span></span>
                 <MessageCircle size={18} className="text-[#00E5FF]"/>
               </button>
@@ -9098,9 +9141,9 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               { id: 'reel', title: 'Reel', desc: 'Record, edit and share a video.', icon: Film, action: () => { setPublishingMenuOpen(false); setEditorStage('create'); setScreen('editor'); } },
               { id: 'post', title: 'Post', desc: 'Share photos, videos and thoughts.', icon: ImageIcon, action: () => { setPublishingMenuOpen(false); if (!userId) { setShowAuthModal(true); return; } setComposerMode('post'); setShowComposer(true); } },
               { id: 'story', title: 'Story', desc: 'Share a moment for 24 hours.', icon: Camera, action: () => { setPublishingMenuOpen(false); if (!userId) { setShowAuthModal(true); return; } setComposerMode('story'); setShowComposer(true); } },
-              { id: 'highlight', title: 'Story Highlight', desc: 'Organise stories into profile collections.', icon: Disc, action: () => { setPublishingMenuOpen(false); showToast('Story Highlights need a verified collection backend before they can be created.'); } },
+              { id: 'highlight', title: 'Story Highlight', desc: 'Organise stories into profile collections.', icon: Disc, action: () => { setPublishingMenuOpen(false); showToast('Story Highlights are coming soon.'); } },
               { id: 'live', title: 'Live', desc: 'Start a real-time broadcast.', icon: Radio, action: () => { setPublishingMenuOpen(false); if (!userId || !supabase) { setShowAuthModal(true); return; } setGoLiveOpen(true); } },
-              { id: 'channel', title: 'Channel', desc: 'Build a space for your audience.', icon: Users, action: () => { setPublishingMenuOpen(false); showToast('Channel creation requires an existing channel backend or a Stage 2 implementation.'); } },
+              { id: 'channel', title: 'Channel', desc: 'Build a space for your audience.', icon: Users, action: () => { setPublishingMenuOpen(false); showToast('Channels are coming soon.'); } },
             ].map((item) => {
               const Icon = item.icon;
               return <button key={item.id} type="button" onClick={item.action} className="group flex min-h-[104px] items-center gap-4 rounded-[1.6rem] border border-[#164451]/80 bg-gradient-to-br from-[#0B1A22] to-[#050B10] p-4 text-left shadow-[0_12px_36px_rgba(0,0,0,0.22)] transition duration-200 hover:-translate-y-0.5 hover:border-[#00DDF5]/70 hover:shadow-[0_12px_34px_rgba(0,221,245,0.10)] active:scale-[0.985]">
@@ -9913,7 +9956,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           <div className="relative flex h-full w-full flex-col overflow-hidden bg-black px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)]">
             <div className="flex items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-2.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#00E5FF]/70 bg-[#071923] text-[10px] font-bold text-white">
+                <span onClick={() => openAvatarQuickActions(activeStory.author_id)} className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#00E5FF]/70 bg-[#071923] text-[10px] font-bold text-white">
                   {profileMap[activeStory.author_id]?.avatar_url ? <img src={profileMap[activeStory.author_id]!.avatar_url!} alt="" className="h-full w-full object-cover" /> : getInitials(profileMap[activeStory.author_id]?.full_name, profileMap[activeStory.author_id]?.handle)}
                 </span>
                 <span className="min-w-0 text-xs font-extrabold text-[#FFFFFF]">
@@ -10482,6 +10525,60 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           </div>
         </div>
       )}
+
+    {quickActionProfile && (
+      <div className="fixed inset-0 z-[90] flex flex-col items-center justify-center bg-black/70 px-5 backdrop-blur-sm" onClick={() => setQuickActionProfile(null)}>
+        <div className="mb-5 text-center" onClick={(event) => event.stopPropagation()}>
+          <h2 className="text-xl font-extrabold text-white">{quickActionProfile.full_name || 'BLIPNUVIA user'}</h2>
+          <p className="mt-1 text-sm text-[#00E5FF]">@{quickActionProfile.handle || 'username'}</p>
+        </div>
+        <div className="h-52 w-52 overflow-hidden rounded-full border-2 border-cyan-400/70 bg-[#0c1f29] shadow-lg shadow-cyan-500/20">
+          {quickActionProfile.avatar_url ? <img src={quickActionProfile.avatar_url} alt={quickActionProfile.full_name || 'Avatar'} className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center text-5xl font-black text-white">{getInitials(quickActionProfile.full_name, quickActionProfile.handle)}</div>}
+        </div>
+        <div className="mt-6 flex items-center justify-center gap-3" onClick={(event) => event.stopPropagation()}>
+          <button type="button" aria-label="Message" title="Message" onClick={() => openQuickMessage(quickActionProfile)} className="flex h-14 w-14 items-center justify-center rounded-full border border-cyan-400/40 bg-[#0c1f29] text-cyan-300"><MessageCircle size={22}/></button>
+          <button type="button" aria-label="Voice Call" title="Voice Call" onClick={() => openQuickCall(quickActionProfile, 'audio')} className="flex h-14 w-14 items-center justify-center rounded-full border border-cyan-400/40 bg-[#0c1f29] text-cyan-300"><Phone size={22}/></button>
+          <button type="button" aria-label="Video Call" title="Video Call" onClick={() => openQuickCall(quickActionProfile, 'video')} className="flex h-14 w-14 items-center justify-center rounded-full border border-cyan-400/40 bg-[#0c1f29] text-cyan-300"><Video size={22}/></button>
+          <button type="button" aria-label="Contact Info" title="Contact Info" onClick={() => { setContactInfoProfile(quickActionProfile); setQuickActionProfile(null); }} className="flex h-14 w-14 items-center justify-center rounded-full border border-cyan-400/40 bg-[#0c1f29] text-cyan-300"><span className="text-xl font-black">i</span></button>
+        </div>
+        <button type="button" onClick={() => setQuickActionProfile(null)} className="mt-6 text-xs font-semibold text-[#9BB4BC]">Close</button>
+      </div>
+    )}
+
+    {contactInfoProfile && (
+      <div className="fixed inset-0 z-[91] h-[100dvh] w-full overflow-y-auto bg-[#071319] px-4 pb-10 pt-[max(env(safe-area-inset-top),0.75rem)] text-white">
+        <header className="flex items-center justify-between border-b border-cyan-500/20 pb-4">
+          <button type="button" onClick={() => { setContactInfoProfile(null); setQuickActionProfile(contactInfoProfile); }} aria-label="Back" className="flex h-10 w-10 items-center justify-center rounded-full border border-cyan-500/20 text-xl text-cyan-300">←</button>
+          <h2 className="text-sm font-extrabold tracking-wide">CONTACT INFO</h2>
+          <button type="button" aria-label="More options" onClick={() => setContactMenuOpen((value) => !value)} className="flex h-10 w-10 items-center justify-center rounded-full border border-cyan-500/20 text-xl text-cyan-300">⋮</button>
+        </header>
+        {contactMenuOpen && <div className="mt-2 flex justify-end"><button type="button" onClick={() => { setContactMenuOpen(false); setContactInfoProfile(null); }} className="rounded-xl border border-cyan-500/20 bg-[#0c1f29] px-4 py-2 text-xs">Close contact info</button></div>}
+        <section className="flex flex-col items-center py-8 text-center">
+          <div className="h-32 w-32 overflow-hidden rounded-full border-2 border-cyan-400/70 bg-[#0c1f29] shadow-lg shadow-cyan-500/20">
+            {contactInfoProfile.avatar_url ? <img src={contactInfoProfile.avatar_url} alt="" className="h-full w-full object-cover"/> : <div className="flex h-full w-full items-center justify-center text-4xl font-black">{getInitials(contactInfoProfile.full_name, contactInfoProfile.handle)}</div>}
+          </div>
+          <h3 className="mt-4 text-xl font-extrabold">{contactInfoProfile.full_name || 'BLIPNUVIA user'}</h3>
+          <p className="mt-1 text-sm text-cyan-300">@{contactInfoProfile.handle || 'username'}</p>
+          <p className="mt-1 text-xs text-[#8BAAB4]">{contactInfoProfile.is_online ? 'Active now' : 'BLIPNUVIA contact'}</p>
+        </section>
+        <div className="space-y-3">
+          <div className="rounded-2xl border border-cyan-500/20 bg-[#0c1f29]/80 p-4">
+            <div className="flex items-center justify-between"><h4 className="text-sm font-bold">Media, Links & Docs</h4><span className="text-xs text-cyan-300">{messages.filter((message) => message.sender_id === contactInfoProfile.id || (message.sender_id === userId && message.recipient_handle.toLowerCase() === (contactInfoProfile.handle || '').toLowerCase())).length} items</span></div>
+            <div className="mt-3 flex gap-2"><span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#102C37] text-cyan-300"><ImageIcon/></span><span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#102C37] text-cyan-300"><Film/></span><span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#102C37] text-cyan-300"><FileText/></span></div>
+          </div>
+          {[
+            ['Manage Storage', 'Review shared media and files for this conversation.'],
+            ['Media Visibility', 'Control how shared media appears in this chat.'],
+            ['Disappearing Messages', 'Choose a message-retention duration.'],
+          ].map(([heading, description]) => <button key={heading} type="button" onClick={() => showToast(`${heading} settings are coming soon.`)} className="w-full rounded-2xl border border-cyan-500/20 bg-[#0c1f29]/80 p-4 text-left"><span className="block text-sm font-bold">{heading}</span><span className="mt-1 block text-xs text-[#8BAAB4]">{description}</span></button>)}
+          <div className="flex items-center justify-between rounded-2xl border border-cyan-500/20 bg-[#0c1f29]/80 p-4"><div><p className="text-sm font-bold">Chat Lock</p><p className="mt-1 text-xs text-[#8BAAB4]">Lock this conversation on this device.</p></div><button type="button" role="switch" aria-checked={Boolean(contactChatLocked[contactInfoProfile.id])} onClick={() => setContactChatLocked((state) => ({ ...state, [contactInfoProfile.id]: !state[contactInfoProfile.id] }))} className={`relative h-7 w-12 rounded-full transition ${contactChatLocked[contactInfoProfile.id] ? 'bg-cyan-400' : 'bg-[#38515A]'}`}><span className={`absolute top-1 h-5 w-5 rounded-full bg-white transition ${contactChatLocked[contactInfoProfile.id] ? 'left-6' : 'left-1'}`}/></button></div>
+          <button type="button" onClick={() => setContactChatRestricted((state) => ({ ...state, [contactInfoProfile.id]: !state[contactInfoProfile.id] }))} className="w-full rounded-2xl border border-cyan-500/20 bg-[#0c1f29]/80 p-4 text-left"><span className="text-sm font-bold">Restricted Chat</span><span className="mt-1 block text-xs text-[#8BAAB4]">{contactChatRestricted[contactInfoProfile.id] ? 'Restricted on this device' : 'Limit this conversation on this device'}</span></button>
+          <button type="button" onClick={() => { const handle = (contactInfoProfile.handle || '').toLowerCase(); setFavouriteChats((current) => current.includes(handle) ? current.filter((item) => item !== handle) : [...current, handle]); }} className="w-full rounded-2xl border border-cyan-500/20 bg-[#0c1f29]/80 p-4 text-left text-sm font-bold">{favouriteChats.includes((contactInfoProfile.handle || '').toLowerCase()) ? 'Remove from Favourites' : 'Add to Favourites'}</button>
+          <button type="button" onClick={async () => { const handle = (contactInfoProfile.handle || '').toLowerCase(); if (supabase && userId) { const { error } = await supabase.from('messages').delete().or(`and(sender_id.eq.${userId},recipient_handle.eq.${handle}),and(sender_id.eq.${contactInfoProfile.id},recipient_handle.eq.${(currentUserProfile?.handle || '').toLowerCase()})`); if (error) { showToast(error.message); return; } } setMessages((current) => current.filter((message) => !(message.sender_id === contactInfoProfile.id || (message.sender_id === userId && message.recipient_handle.toLowerCase() === handle)))); setContactInfoProfile(null); showToast('Chat cleared.'); }} className="w-full rounded-2xl border border-rose-400/20 bg-rose-950/30 p-4 text-left text-sm font-bold text-rose-300">Clear Chat</button>
+        </div>
+      </div>
+    )}
+
     {goLiveOpen && supabase && userId && (
       <GoLiveModal
         supabase={supabase}
