@@ -8,6 +8,9 @@ import { createClient } from '@supabase/supabase-js';
 import { BlipCallOverlay, type CallSessionRecord } from '@/components/BlipCallOverlay';
 import { GoLiveModal } from '@/components/live/GoLiveModal';
 import { LiveRoomOverlay } from '@/components/live/LiveRoomOverlay';
+import { GifPicker } from '@/components/GifPicker';
+import { StickerCreator } from '@/components/StickerCreator';
+import { StickerOverlay, type PlacedSticker } from '@/components/StickerOverlay';
 import type { LiveSession } from '@/lib/live/types';
 import {
   Search,
@@ -1113,6 +1116,12 @@ export default function BlipNuviaApp() {
  
   // Composer & Story Modal (Real File Upload + Camera + Drafts + Visibility + Hashtags/Mentions/Permissions + Sound)
   const [showComposer, setShowComposer] = useState(false);
+  const [showGifPicker, setShowGifPicker] = useState(false);
+  const [showCreator, setShowCreator] = useState(false);
+  const [placedStickers, setPlacedStickers] = useState<PlacedSticker[]>([]);
+  const [refreshStickersKey, setRefreshStickersKey] = useState(0);
+  const [selectedGifUrl, setSelectedGifUrl] = useState<string | null>(null);
+  const [selectedGifType, setSelectedGifType] = useState<'gifs' | 'stickers' | null>(null);
  const [publishingMenuOpen, setPublishingMenuOpen] = useState(false);
   const [composerMode, setComposerMode] = useState<'post' | 'story' | 'live'>('post');
   const [postTitle, setPostTitle] = useState('');
@@ -1550,6 +1559,47 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           Boolean(profileMap[story.author_id]?.full_name || profileMap[story.author_id]?.handle)
       ),
     [stories, profileMap]
+  );
+
+  const activeStoryGroups = useMemo(() => {
+    const byAuthor = new Map<string, { authorId: string; profile: Profile | null; stories: StoryItem[] }>();
+    for (const story of activeStories) {
+      const authorId = story.author_id;
+      if (!byAuthor.has(authorId)) {
+        byAuthor.set(authorId, {
+          authorId,
+          profile: profileMap[authorId] || null,
+          stories: [],
+        });
+      }
+      byAuthor.get(authorId)!.stories.push(story);
+    }
+    const groups = Array.from(byAuthor.values());
+    groups.forEach((group) => {
+      group.stories.sort(
+        (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+      );
+    });
+    groups.sort((a, b) => {
+      if (a.authorId === userId) return -1;
+      if (b.authorId === userId) return 1;
+      const aLatest = new Date(a.stories[a.stories.length - 1]?.created_at || 0).getTime();
+      const bLatest = new Date(b.stories[b.stories.length - 1]?.created_at || 0).getTime();
+      return bLatest - aLatest;
+    });
+    return groups;
+  }, [activeStories, profileMap, userId]);
+
+  const activeStoryAuthorIds = useMemo(
+    () => new Set(activeStoryGroups.map((group) => group.authorId)),
+    [activeStoryGroups]
+  );
+
+  // The current source exposes the active live room, but does not load a public live-session list.
+  // Keep LIVE indicators truthful and show one only for a session this client actually hosts.
+  const liveHostIds = useMemo(
+    () => new Set(activeLiveSession?.host_id ? [activeLiveSession.host_id] : []),
+    [activeLiveSession]
   );
  
   useEffect(() => {
@@ -2671,7 +2721,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           uploadedUrls.push(url);
         }
       }
-      const primaryMediaUrl = uploadedUrls[0] || postMediaUrl.trim() || null;
+      const uploadedMediaUrl = uploadedUrls[0] || postMediaUrl.trim() || null;
+      const primaryMediaUrl = selectedGifUrl || uploadedMediaUrl || null;
       if (composerMode === 'story') {
         const caption = postBody.trim() || postTitle.trim();
         if (!caption && !primaryMediaUrl) {
@@ -2717,7 +2768,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           content: text,
           type: resolvedType,
           media_url: primaryMediaUrl,
-          media_urls: uploadedUrls.length > 0 ? uploadedUrls : primaryMediaUrl ? [primaryMediaUrl] : null,
+          media_urls: selectedGifUrl ? [selectedGifUrl, ...uploadedUrls] : uploadedUrls.length > 0 ? uploadedUrls : primaryMediaUrl ? [primaryMediaUrl] : null,
           sound_id: composerSoundId || null,
           visibility: postVisibility,
           community_id: commId,
@@ -2730,6 +2781,9 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setPostTitle('');
       setPostBody('');
       setPostMediaUrl('');
+      setSelectedGifUrl(null);
+      setSelectedGifType(null);
+      setShowGifPicker(false);
       setPostLocationTag('');
       setPostCommunityId('');
       setComposerSoundId(null);
@@ -3278,7 +3332,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           user_id: userId,
           author_id: userId,
           tag: resolvedTag,
-          title: null,
+          title: (combinedCaption || 'Video post').slice(0, 120),
           body: combinedCaption,
           content: combinedCaption,
           type: 'video',
@@ -3313,7 +3367,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       await loadAllData(userId);
     } catch (err: unknown) {
       setEditorPublishStatus('');
-      alert(err instanceof Error ? err.message : 'Failed to publish video.');
+      alert(`Failed to publish video: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setPublishingEditedVideo(false);
     }
@@ -3532,7 +3586,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     (async () => {
       const { data, error } = await supabase
         .from('user_contacts')
-        .select('id, first_name, last_name, phone, username, email')
+        .select('id, contact_name, contact_phone, contact_email, matched_user_id')
         .eq('owner_id', userId)
         .order('created_at', { ascending: false });
       if (cancelled) return;
@@ -3540,17 +3594,27 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         if (error.code !== '42P01') showToast(`Could not load saved contacts: ${error.message}`);
         return;
       }
-      setSavedLocalContacts((data || []).map((row) => ({
-        id: String(row.id),
-        firstName: row.first_name || '',
-        lastName: row.last_name || '',
-        phone: row.phone || '',
-        username: row.username || '',
-        email: row.email || '',
-      })));
+      setSavedLocalContacts(
+        (data || []).map((row) => {
+          const nameParts = (row.contact_name || '').trim().split(/\s+/);
+          const firstName = nameParts[0] || '';
+          const lastName = nameParts.slice(1).join(' ');
+          const matchedHandle = row.matched_user_id
+            ? profileMap[row.matched_user_id]?.handle || ''
+            : '';
+          return {
+            id: String(row.id),
+            firstName,
+            lastName,
+            phone: row.contact_phone || '',
+            username: matchedHandle,
+            email: row.contact_email || '',
+          };
+        })
+      );
     })();
     return () => { cancelled = true; };
-  }, [userId]);
+  }, [userId, profileMap]);
  
   async function handleCreateCommunity(e: React.FormEvent) {
     e.preventDefault();
@@ -3833,7 +3897,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     const handle = (activeConversationHandle || msgRecipientHandle).trim().replace(/^@/, '');
     const body = (customPayload?.text ?? msgBody).trim();
     const hasVoice = Boolean(chatVoiceBlob);
-    if (!handle || (!body && !msgAttachmentFile && !hasVoice && !customPayload?.localAttachment)) {
+    if (!handle || (!body && !msgAttachmentFile && !hasVoice && !selectedGifUrl && !customPayload?.localAttachment)) {
       return;
     }
     if (msgAttachmentFile) {
@@ -3867,6 +3931,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           mediaUrl = null;
         }
       }
+      mediaUrl = selectedGifUrl || mediaUrl;
       const resolvedBody =
         body ||
         (hasVoice
@@ -3876,7 +3941,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           : customPayload?.localAttachment?.sharedPostId
           ? `Shared BlipNuvia post #${customPayload.localAttachment.sharedPostId}`
           : mediaUrl
-          ? 'Sent an attachment'
+          ? (selectedGifUrl ? (selectedGifType === 'stickers' ? 'Sent a sticker' : 'Sent a GIF') : 'Sent an attachment')
           : '');
       const payload: Record<string, unknown> = {
         sender_id: userId,
@@ -3915,6 +3980,9 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       }
       setMsgBody('');
       setMsgAttachmentFile(null);
+      setSelectedGifUrl(null);
+      setSelectedGifType(null);
+      setShowGifPicker(false);
       setShowChatPlusMenu(false);
       setShowChatStickers(false);
       setActiveConversationHandle(handle);
@@ -5347,6 +5415,39 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
   return (
     <div className="flex h-[100dvh] min-h-[100dvh] w-full min-w-0 max-w-[100vw] flex-col overflow-hidden bg-[#071318] text-[#FFFFFF]">
+      <GifPicker
+        open={showGifPicker}
+        onSelect={(
+          url: string,
+          type: 'gifs' | 'stickers',
+          meta?: { stickerType?: string; text?: string; audioUrl?: string }
+        ) => {
+          setSelectedGifUrl(url);
+          setSelectedGifType(type);
+          setPlacedStickers((current) => [
+            ...current,
+            {
+              id: crypto.randomUUID(),
+              kind: meta?.stickerType === 'live' ? 'video' : 'image',
+              text: meta?.text,
+              audioUrl: meta?.audioUrl,
+              x: 50,
+              y: 50,
+              scale: 1,
+              rotation: 0,
+            },
+          ]);
+          setShowGifPicker(false);
+        }}
+        onClose={() => setShowGifPicker(false)}
+        onOpenCreator={() => setShowCreator(true)}
+        refreshKey={refreshStickersKey}
+      />
+      <StickerCreator
+        open={showCreator}
+        onClose={() => setShowCreator(false)}
+        onCreated={() => setRefreshStickersKey((k) => k + 1)}
+      />
       {shareToast && (
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 rounded-full bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] text-[#000000] px-4 py-2 text-xs font-bold shadow-[0_0_20px_rgba(0,229,255,0.45)]">
           {shareToast}
@@ -5497,58 +5598,71 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   })}
                 </div>
               </div>
-{/* Stories Row */}
-              <section className="w-full min-w-0 pb-3 border-b border-[#124D60]/70">
+{              {/* Grouped Stories Tray */}
+              <section className="stories-tray w-full min-w-0 pb-3 border-b border-[#124D60]/70">
                 <div data-no-main-swipe className="flex min-w-0 max-w-full items-start gap-4 overflow-x-auto">
                   <button
                     type="button"
-                    onClick={() => setPublishingMenuOpen(true)}
+                    onClick={() => {
+                      const ownGroup = activeStoryGroups.find((group) => group.authorId === userId);
+                      if (ownGroup?.stories.length) setActiveStory(ownGroup.stories[0]);
+                      else setPublishingMenuOpen(true);
+                    }}
                     className="flex flex-col items-center gap-1.5 flex-shrink-0"
                   >
-                    <div className="h-16 w-16 rounded-full border-2 border-dashed border-[#00E5FF] bg-[#071923] flex items-center justify-center text-[#00E5FF] text-2xl font-bold">
-                      +
+                    <div className="relative">
+                      <div className={liveHostIds.has(userId || '') ? 'live-ring-active' : activeStoryAuthorIds.has(userId || '') ? 'story-ring-active' : 'h-16 w-16 rounded-full border-2 border-dashed border-[#00E5FF] bg-[#071923] flex items-center justify-center text-[#00E5FF] text-2xl font-bold'}>
+                        <div className="story-ring-inner h-14 w-14 overflow-hidden rounded-full bg-[#071923] flex items-center justify-center">
+                          {profileMap[userId || '']?.avatar_url ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={profileMap[userId || '']!.avatar_url!} alt="Your Story" className="h-full w-full object-cover" />
+                          ) : <span className="text-[#00E5FF] text-2xl font-bold">+</span>}
+                        </div>
+                      </div>
+                      {liveHostIds.has(userId || '') ? (
+                        <span className="live-badge-pill absolute -bottom-1 left-1/2 -translate-x-1/2">LIVE</span>
+                      ) : !activeStoryAuthorIds.has(userId || '') ? (
+                        <span className="absolute bottom-0 right-0 flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#0b0f19] bg-blue-500 text-xs font-bold text-white">+</span>
+                      ) : null}
                     </div>
-                    <span className="text-xs font-semibold text-[#B8C4CC]">Create</span>
+                    <span className="max-w-[68px] truncate text-[11px]">Your Story</span>
                   </button>
-                  {activeStories.map((story) => {
-                      const author = profileMap[story.author_id];
-                      return (
-                        <button
-                          key={story.id}
-                          type="button"
-                          onClick={() => {
-                              if (!isStoryWithin24Hours(story)) {
-                                setStories((current) => current.filter((item) => item.id !== story.id));
-                                setActiveStory(null);
-                                return;
-                              }
-                              setActiveStory(story);
-                            }}
-                          className="flex flex-col items-center gap-1.5 flex-shrink-0 max-w-[74px]"
-                        >
-                          <div className="h-16 w-16 rounded-full p-[2.5px] bg-gradient-to-tr from-[#00E5FF] via-[#00B8E6] to-[#087BBD]">
-                            <div className="h-full w-full rounded-full bg-[#071923] flex items-center justify-center overflow-hidden text-sm font-extrabold text-[#FFFFFF]">
-                              {story.media_url ? (
+                  {activeStoryGroups.filter((group) => group.authorId !== userId).map((group) => {
+                    const latestStory = group.stories[group.stories.length - 1];
+                    const isLive = liveHostIds.has(group.authorId);
+                    const label = group.profile?.handle
+                      ? `@${group.profile.handle}`
+                      : group.profile?.full_name?.split(' ')[0] || 'User';
+                    return (
+                      <button
+                        key={group.authorId}
+                        type="button"
+                        onClick={() => {
+                          const firstUnexpired = group.stories.find((story) => isStoryWithin24Hours(story));
+                          if (firstUnexpired) setActiveStory(firstUnexpired);
+                        }}
+                        className="flex max-w-[74px] shrink-0 flex-col items-center gap-1.5"
+                      >
+                        <div className="relative">
+                          <div className={isLive ? 'live-ring-active' : 'story-ring-active'}>
+                            <div className="story-ring-inner h-14 w-14 overflow-hidden rounded-full bg-[#071923] flex items-center justify-center text-sm font-extrabold text-white">
+                              {group.profile?.avatar_url ? (
                                 // eslint-disable-next-line @next/next/no-img-element
-                                <img
-                                  src={story.media_url}
-                                  alt={story.caption || 'Story'}
-                                  className="h-full w-full object-cover"
-                                />
-                              ) : (
-                                getInitials(author?.full_name, author?.handle)
-                              )}
+                                <img src={group.profile.avatar_url} alt={label} className="h-full w-full object-cover" />
+                              ) : latestStory?.media_url ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src={latestStory.media_url} alt={label} className="h-full w-full object-cover" />
+                              ) : getInitials(group.profile?.full_name, group.profile?.handle)}
                             </div>
                           </div>
-                          <span className="text-xs font-semibold text-[#B8C4CC] truncate w-full text-center">
-                            {author?.full_name || author?.handle}
-                          </span>
-                        </button>
-                      );
-                    })}
+                          {isLive && <span className="live-badge-pill absolute -bottom-1 left-1/2 -translate-x-1/2">LIVE</span>}
+                        </div>
+                        <span className="w-full truncate text-center text-[11px] font-semibold text-[#B8C4CC]">{label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </section>
- 
               {/* Communities Drawer when Communities Tab is Selected */}
               {homeTab === 'Communities' && (
                 <section className="bg-[#071923] border border-[#124D60]/70 rounded-3xl p-4 space-y-3">
@@ -8507,8 +8621,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       </div>
                       <div className="divide-y divide-[#18323B]">
                         {filteredConversations.length === 0 ? (
-                          <div className="flex flex-col items-center justify-center gap-3 px-5 py-12 text-center">
-                            <button type="button" onClick={() => { setChatComposerQuery(''); setShowChatComposer(true); }} className="rounded-full bg-[#00E5FF] px-5 py-3 text-sm font-extrabold text-[#001116]">Start a conversation</button>
+                          <div className="empty-state-message px-5 py-12 text-center text-sm text-[#91AAB2]">
+                            No conversations yet.
                           </div>
                         ) : (
                           filteredConversations.map((conv) => {
@@ -8689,8 +8803,16 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       <button type="button" onClick={() => setMsgAttachmentFile(null)} aria-label="Remove attachment" className="shrink-0 text-[#8BAAB4]"><X size={16} /></button>
                     </div>
                   )}
+                  {selectedGifUrl && (
+                    <div className="flex shrink-0 items-center justify-between gap-3 rounded-xl border border-[#00E5FF]/25 bg-[#00E5FF]/[0.06] p-2">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={selectedGifUrl} alt={selectedGifType === 'stickers' ? 'Selected sticker' : 'Selected GIF'} className="h-16 max-w-[120px] rounded-lg object-cover" />
+                      <button type="button" onClick={() => { setSelectedGifUrl(null); setSelectedGifType(null); }} className="text-xs font-semibold text-[#00E5FF]">Remove {selectedGifType === 'stickers' ? 'sticker' : 'GIF'}</button>
+                    </div>
+                  )}
                   <form onSubmit={(e) => handleSendMessage(e)} className="shrink-0 flex items-center gap-2 rounded-2xl border border-[#00E5FF]/35 bg-[#071923] p-2 pb-[max(env(safe-area-inset-bottom),0.5rem)]">
                     <button type="button" aria-label="Open attachment centre" aria-expanded={showChatPlusMenu} onClick={() => setShowChatPlusMenu((value) => !value)} className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition ${showChatPlusMenu ? 'border-[#00E5FF] bg-[#00E5FF] text-[#001116]' : 'border-[#164A59] bg-[#000000] text-[#00E5FF]'}`}><Plus size={20} /></button>
+                    <button type="button" onClick={() => setShowGifPicker(true)} className="flex h-9 shrink-0 items-center justify-center rounded-full border border-[#164A59] bg-[#000000] px-2.5 text-[10px] font-extrabold text-[#00E5FF]">GIF</button>
                     <button type="button" aria-label={isRecordingChatVoice ? 'Stop voice recording' : 'Record voice note'} disabled={Boolean(msgAttachmentFile)} onClick={() => isRecordingChatVoice ? stopChatVoiceRecording() : startChatVoiceRecording()} className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border ${isRecordingChatVoice ? 'border-red-500 bg-red-500/15 text-red-400' : 'border-[#164A59] bg-[#000000] text-[#00E5FF]'}`}><Mic size={18} /></button>
                     <input
                       type="text"
@@ -8701,7 +8823,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     />
                     <button
                       type="submit"
-                      disabled={sendingMsg || (!msgBody.trim() && !msgAttachmentFile && !chatVoiceBlob)}
+                      disabled={sendingMsg || (!msgBody.trim() && !msgAttachmentFile && !chatVoiceBlob && !selectedGifUrl)}
                       className="px-4 py-2 rounded-full bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] text-[#000000] text-xs font-bold disabled:opacity-50"
                     >
                       {sendingMsg ? 'Sending…' : 'Send'}
@@ -8797,6 +8919,9 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       <img src={targetProfile.cover_url} alt="Profile cover photo" className="h-full w-full object-cover" />
                     ) : <div className="h-full w-full bg-[radial-gradient(ellipse_at_18%_20%,rgba(0,229,255,0.24),transparent_45%),radial-gradient(ellipse_at_85%_80%,rgba(8,123,189,0.3),transparent_48%),linear-gradient(135deg,#06131A,#0A2631)]" />}
                     <div className="absolute inset-0 bg-gradient-to-t from-[#03090D]/35 to-transparent" />
+                    {targetId && liveHostIds.has(targetId) && (
+                      <div className="live-profile-banner absolute bottom-3 left-3 z-10 rounded-full bg-red-600 px-3 py-1 text-[10px] font-extrabold tracking-wider text-white">LIVE NOW</div>
+                    )}
                   </div>
                   {isOwnProfile && <button type="button" onClick={() => { setActiveSettingsSection('overview'); setScreen('settings'); }} aria-label="Change cover photo" className="absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-full border border-white/20 bg-black/65 px-3 py-2 text-[10px] font-bold text-white backdrop-blur"><Camera size={14} /> Cover</button>}
                 </div>
@@ -9167,7 +9292,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       </div>}
       {showNewContactForm && <div className="fixed inset-0 z-[80] flex h-[100dvh] flex-col overflow-y-auto bg-[#000000] px-5 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1.25rem)]">
         <header className="mb-5 flex items-center gap-3"><button type="button" onClick={() => setShowNewContactForm(false)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#18323B] bg-[#0B151B] text-white"><ArrowLeft size={19}/></button><h2 className="text-lg font-extrabold text-white">New Contact</h2></header>
-        <form className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4" onSubmit={async (event) => { event.preventDefault(); const first = newContactFirstName.trim(); const phone = `${newContactCountryCode}${newContactPhone.trim().replace(/^0+/, '')}`; const username = newContactUsername.trim().replace(/^@/, '').toLowerCase(); if (!first || !newContactPhone.trim()) return; if (!supabase || !userId) { setShowAuthModal(true); return; } if (savedLocalContacts.some((contact) => contact.phone === phone || (username && contact.username.toLowerCase() === username))) { showToast('This contact is already saved.'); return; } const payload = { owner_id: userId, first_name: first, last_name: newContactLastName.trim(), phone, username: username || null, email: newContactEmail.trim() || null }; const { data, error } = await supabase.from('user_contacts').insert(payload).select('id, first_name, last_name, phone, username, email').single(); if (error || !data) { showToast(`Could not save contact: ${error?.message || 'Unknown error'}`); return; } setSavedLocalContacts((current) => [{ id: String(data.id), firstName: data.first_name || '', lastName: data.last_name || '', phone: data.phone || '', username: data.username || '', email: data.email || '' }, ...current]); setNewContactFirstName(''); setNewContactLastName(''); setNewContactPhone(''); setNewContactUsername(''); setNewContactEmail(''); setShowNewContactForm(false); showToast('Contact saved to your BLIPNUVIA account.'); }}>
+        <form className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4" onSubmit={async (event) => { event.preventDefault(); const firstName = newContactFirstName.trim(); const lastName = newContactLastName.trim(); const phone = `${newContactCountryCode}${newContactPhone.trim().replace(/^0+/, '')}`; const username = newContactUsername.trim().replace(/^@/, '').toLowerCase(); const email = newContactEmail.trim(); if (!firstName || !newContactPhone.trim()) return; if (!supabase || !userId) { setShowAuthModal(true); return; } if (savedLocalContacts.some((contact) => contact.phone === phone || (username && contact.username.toLowerCase() === username))) { showToast('This contact is already saved.'); return; } const contactName = [firstName, lastName].filter(Boolean).join(' ').trim(); const matchedProfile = username ? Object.values(profileMap).find((profile) => profile?.handle?.toLowerCase() === username) : undefined; const { data, error } = await supabase.from('user_contacts').insert({ owner_id: userId, contact_name: contactName, contact_phone: phone || null, contact_email: email || null, matched_user_id: matchedProfile?.id || null }).select('id, contact_name, contact_phone, contact_email, matched_user_id').single(); if (error || !data) { showToast(`Could not save contact: ${error?.message || 'Unknown error'}`); return; } setSavedLocalContacts((current) => [{ id: String(data.id), firstName, lastName, phone: data.contact_phone || '', username: matchedProfile?.handle || '', email: data.contact_email || '' }, ...current]); setNewContactFirstName(''); setNewContactLastName(''); setNewContactPhone(''); setNewContactUsername(''); setNewContactEmail(''); setShowNewContactForm(false); showToast('Contact saved to your BLIPNUVIA account.'); }}>
           <div className="mx-auto mb-2 flex h-28 w-28 items-center justify-center rounded-full border border-[#00E5FF]/25 bg-[#0D2028] text-[#00E5FF]"><UserRound size={40}/></div><p className="text-center text-xs font-bold text-[#00E5FF]">Add profile photo (not connected yet)</p>
           <label className="text-[10px] font-bold text-[#91AAB2]">FIRST NAME<input required value={newContactFirstName} onChange={(e) => setNewContactFirstName(e.target.value)} placeholder="Enter first name" className="mt-2 w-full rounded-2xl border border-[#18323B] bg-[#101A20] px-4 py-4 text-sm text-white outline-none focus:border-[#00E5FF]"/></label>
           <label className="text-[10px] font-bold text-[#91AAB2]">LAST NAME<input value={newContactLastName} onChange={(e) => setNewContactLastName(e.target.value)} placeholder="Enter last name" className="mt-2 w-full rounded-2xl border border-[#18323B] bg-[#101A20] px-4 py-4 text-sm text-white outline-none focus:border-[#00E5FF]"/></label>
@@ -9833,6 +9958,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 </button>
                 <button
                   type="button"
+                  onClick={() => setShowGifPicker(true)}
+                  className="px-3.5 py-1.5 rounded-full bg-[#000000] border border-[#00E5FF]/50 text-xs font-bold text-[#00E5FF]"
+                >
+                  GIF
+                </button>
+                <button
+                  type="button"
                   onClick={() => cameraPhotoInputRef.current?.click()}
                   className="px-3.5 py-1.5 rounded-full bg-[#000000] border border-[#124D60] text-xs font-bold text-[#FFFFFF] inline-flex items-center gap-1.5"
                 >
@@ -9853,23 +9985,34 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 </button>
               </div>
  
-              {previewUrls.length > 0 && (
-                <div className="grid grid-cols-2 gap-2">
-                  {previewUrls.map((u, idx) => (
-                    <div key={u} className="relative rounded-2xl overflow-hidden bg-black">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={u} alt="Preview" className="h-28 w-full object-cover" />
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveComposerFile(idx)}
-                        className="absolute top-1.5 right-1.5 h-6 w-6 rounded-full bg-black/80 text-white flex items-center justify-center text-xs"
-                      >
-                        ×
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
+              <div className="relative">
+                {selectedGifUrl && (
+                  <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#00E5FF]/25 bg-[#00E5FF]/[0.06] p-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={selectedGifUrl} alt={selectedGifType === 'stickers' ? 'Selected sticker' : 'Selected GIF'} className="h-24 max-w-[160px] rounded-xl object-cover" />
+                    <button type="button" onClick={() => { setSelectedGifUrl(null); setSelectedGifType(null); }} className="text-xs font-semibold text-[#00E5FF]">Remove {selectedGifType === 'stickers' ? 'sticker' : 'GIF'}</button>
+                  </div>
+                )}
+
+                {previewUrls.length > 0 && (
+                  <div className="grid grid-cols-2 gap-2">
+                    {previewUrls.map((u, idx) => (
+                      <div key={u} className="relative rounded-2xl overflow-hidden bg-black">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={u} alt="Preview" className="h-28 w-full object-cover" />
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveComposerFile(idx)}
+                          className="absolute top-1.5 right-1.5 h-6 w-6 rounded-full bg-black/80 text-white flex items-center justify-center text-xs"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <StickerOverlay stickers={placedStickers} onChange={setPlacedStickers} />
+              </div>
  
               {composerMode === 'post' && (
                 <div className="grid grid-cols-2 gap-2 text-xs">
