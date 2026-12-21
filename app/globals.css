@@ -1,7 +1,7 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
- 
+
 :root {
   --bg-main: #000000;
   --bg-secondary: #080808;
@@ -16,13 +16,13 @@
   --border-subtle: #222222;
   --app-height: 100dvh;
 }
- 
+
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
- 
+
 html,
 body {
   width: 100%;
@@ -32,7 +32,7 @@ body {
   color: var(--text-main);
   color-scheme: dark;
 }
- 
+
 html {
   min-height: 100vh;
   min-height: 100dvh;
@@ -40,7 +40,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
- 
+
 body {
   min-height: 100vh;
   min-height: 100dvh;
@@ -48,25 +48,25 @@ body {
   overscroll-behavior-x: none;
   -webkit-tap-highlight-color: transparent;
 }
- 
+
 button,
 input,
 textarea,
 select {
   font: inherit;
 }
- 
+
 button {
   -webkit-tap-highlight-color: transparent;
 }
- 
+
 img,
 video,
 canvas,
 svg {
   max-width: 100%;
 }
- 
+
 .blipnuvia-logo-glow {
   box-shadow:
     -6px 0 18px rgba(0, 229, 255, 0.55),
@@ -74,19 +74,110 @@ svg {
     0 -4px 14px rgba(56, 189, 248, 0.30),
     0 4px 16px rgba(0, 229, 255, 0.35);
 }
- 
+
 .blipnuvia-neon-pill {
   background: linear-gradient(135deg, #00e5ff 0%, #38bdf8 45%, #087bbd 100%);
   box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
 }
- 
+
 .blipnuvia-neon-border {
   border: 1px solid rgba(0, 229, 255, 0.45);
   box-shadow: 0 0 16px rgba(8, 123, 189, 0.22);
 }
- 
+
+/* =========================================================
+   Stories Tray, Avatar Rings & Live Profile Banner
+   ========================================================= */
+.stories-tray {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 10px 12px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.stories-tray::-webkit-scrollbar {
+  display: none;
+}
+
+.story-ring-active {
+  padding: 2.5px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, var(--brand-cyan), var(--brand-sky), var(--brand-teal));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.story-ring-seen {
+  padding: 2.5px;
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.45);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.story-ring-inner {
+  border-radius: 9999px;
+  border: 2px solid var(--bg-main);
+  overflow: hidden;
+  display: block;
+}
+
+@keyframes blipLivePulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(239, 68, 68, 0);
+  }
+}
+
+.live-ring-active {
+  padding: 2.5px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #ef4444, #f97316);
+  animation: blipLivePulse 1.8s infinite;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.live-badge-pill {
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  border: 2px solid var(--bg-main);
+  line-height: 1.2;
+}
+
+.live-profile-banner {
+  background: linear-gradient(90deg, #dc2626, #ef4444, #f97316);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
 @supports not (height: 100dvh) {
   :root {
     --app-height: 100vh;
   }
- }
+}
