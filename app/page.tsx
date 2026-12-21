@@ -5598,7 +5598,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   })}
                 </div>
               </div>
-{              {/* Grouped Stories Tray */}
+              {/* Grouped Stories Tray */}
               <section className="stories-tray w-full min-w-0 pb-3 border-b border-[#124D60]/70">
                 <div data-no-main-swipe className="flex min-w-0 max-w-full items-start gap-4 overflow-x-auto">
                   <button
