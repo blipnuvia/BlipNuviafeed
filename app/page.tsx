@@ -8,9 +8,9 @@ import { createClient } from '@supabase/supabase-js';
 import { BlipCallOverlay, type CallSessionRecord } from '@/components/BlipCallOverlay';
 import { GoLiveModal } from '@/components/live/GoLiveModal';
 import { LiveRoomOverlay } from '@/components/live/LiveRoomOverlay';
-import { GifPicker } from '@/components/GifPicker';
-import { StickerCreator } from '@/components/StickerCreator';
-import { StickerOverlay, type PlacedSticker } from '@/components/StickerOverlay';
+import GifPicker from '@/components/GifPicker';
+import StickerCreator from '@/components/StickerCreator';
+import StickerOverlay, { type PlacedSticker } from '@/components/StickerOverlay';
 import type { LiveSession } from '@/lib/live/types';
 import {
   Search,
