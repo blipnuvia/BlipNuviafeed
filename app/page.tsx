@@ -5419,18 +5419,18 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         open={showGifPicker}
         onSelect={(
           url: string,
-          type: 'gifs' | 'stickers',
-          meta?: { stickerType?: string; text?: string; audioUrl?: string }
+          type: 'gifs' | 'stickers' | 'custom',
+          meta?: { stickerType?: string; text?: string; audioUrl?: string | null }
         ) => {
           setSelectedGifUrl(url);
-          setSelectedGifType(type);
+          setSelectedGifType(type === 'custom' ? 'stickers' : type);
           setPlacedStickers((current) => [
             ...current,
             {
               id: crypto.randomUUID(),
               kind: meta?.stickerType === 'live' ? 'video' : 'image',
               text: meta?.text,
-              audioUrl: meta?.audioUrl,
+              audioUrl: meta?.audioUrl ?? undefined,
               x: 50,
               y: 50,
               scale: 1,
