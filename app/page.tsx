@@ -5011,9 +5011,9 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     return (
       <article
         key={post.id}
-        className="w-full min-w-0 bg-[rgba(7,25,35,0.82)] border border-[#00E5FF]/[0.12] rounded-[22px] p-3.5 sm:p-4 shadow-[0_8px_26px_rgba(0,0,0,0.32)] space-y-3.5 relative backdrop-blur-sm"
+        className="w-full min-w-0 bg-[linear-gradient(145deg,rgba(7,19,28,0.88),rgba(3,12,19,0.82))] border border-[#00E5FF]/[0.20] rounded-[22px] p-3.5 sm:p-4 shadow-[0_10px_30px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.035)] space-y-3.5 relative backdrop-blur-xl"
       >
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-3 min-w-0">
             <div className="relative shrink-0">
               <button
@@ -5026,7 +5026,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   <img
                     src={author.avatar_url}
                     alt={author.full_name || 'Member'}
-                    className="h-11 w-11 rounded-full object-cover border border-[#00E5FF]/40 ring-2 ring-[#00E5FF]/[0.08]"
+                    className="h-11 w-11 rounded-full object-cover border border-[#00E5FF]/50 ring-2 ring-[#00E5FF]/[0.12] shadow-[0_0_14px_rgba(0,229,255,0.10)]"
                   />
                 ) : (
                   <div className="h-11 w-11 rounded-full bg-gradient-to-br from-[#0B1720] to-[#000000] text-white text-sm font-extrabold flex items-center justify-center border border-[#00E5FF]/40">
@@ -5074,7 +5074,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-[#91A5B1] flex items-center gap-1.5 flex-wrap">
+              <p className="text-[11px] text-[#91A5B1] flex items-center gap-1.5 flex-wrap leading-tight">
                 <span>{formatTimeAgo(post.created_at)}</span>
                 <span>·</span>
                 {postCommunity ? (
@@ -5185,7 +5185,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           <h3 className="text-[15px] font-bold text-[#FFFFFF] leading-snug">{post.title}</h3>
         )}
         {bodyText && (
-          <p className="text-[14px] sm:text-[15px] font-medium text-white/95 whitespace-pre-line leading-[1.55] break-words">
+          <p className="text-[14px] sm:text-[15px] font-medium text-white/95 whitespace-pre-line leading-[1.55] break-words tracking-[0.005em]">
             {renderRichCaption(
               bodyText,
               (tag) => {
@@ -5248,7 +5248,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
         {galleryImages.length > 0 && (
           <div
-            className={`rounded-2xl overflow-hidden bg-[#000000] border border-[#124D60]/70 ${
+            className={`rounded-[18px] overflow-hidden bg-[#020A10] border border-[#00E5FF]/25 shadow-[0_0_18px_rgba(0,229,255,0.06)] ${
               galleryImages.length > 1 ? 'grid grid-cols-2 gap-1' : ''
             }`}
           >
@@ -5257,7 +5257,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 src={galleryImages[0]}
                 controls
                 playsInline
-                className="block w-full max-h-[min(72vh,680px)] aspect-video object-contain bg-black"
+                className="block w-full h-auto max-h-[min(78vh,760px)] object-contain object-center bg-black"
               />
             ) : (
               galleryImages.map((imgUrl, idx) => (
@@ -5266,7 +5266,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   key={`${post.id}-media-${idx}`}
                   src={imgUrl}
                   alt={post.title || 'BlipNuvia post'}
-                  className="block w-full max-h-[min(72vh,680px)] aspect-video object-contain bg-black"
+                  className="block w-full h-auto max-h-[min(78vh,760px)] object-contain object-center bg-black"
                 />
               ))
             )}
@@ -5274,7 +5274,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         )}
  
         {/* 5 Distinct Interaction Controls: Like, Comment, Save, Repost, Share */}
-        <div className="pt-2.5 border-t border-[#00E5FF]/[0.10] flex items-center justify-between gap-1.5 sm:gap-2 text-xs font-semibold text-[#A9BAC5]">
+        <div className="pt-2.5 border-t border-[#00E5FF]/[0.14] flex items-center justify-between gap-1.5 sm:gap-2 text-xs font-semibold text-[#A9BAC5]">
           <button
             type="button"
             onClick={() => handleToggleLike(post.id)}
@@ -5346,7 +5346,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         c.parent_id ? 'ml-5 border-l-2 border-l-[#00E5FF]' : ''
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center justify-between gap-2.5">
                         <div className="flex items-center gap-1 flex-wrap">
                           <button
                             type="button"
@@ -5567,14 +5567,14 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           {/* SCREEN 1: HOME */}
           {screen === 'home' && (
             <>
-              <div className="sticky top-0 md:top-0 z-20 bg-[#071318]/95 backdrop-blur-xl border-b border-[#124D60]">
+              <div className="sticky top-0 md:top-0 z-20 bg-[#07131C]/65 backdrop-blur-2xl border-b border-[#00E5FF]/20 shadow-[0_8px_28px_rgba(0,0,0,0.22)]">
                 <div
                   data-top-tabs="home"
                   onTouchStart={handleHomeTabTouchStart}
                   onTouchEnd={handleHomeTabTouchEnd}
                   onTouchCancel={() => { topTabTouchStart.current = null; }}
                   aria-label="Home feed tabs. Swipe left or right to change tabs."
-                  className="flex touch-pan-x items-center justify-start gap-5 overflow-x-auto overscroll-x-contain scrollbar-hide px-3 sm:justify-center sm:gap-8"
+                  className="flex touch-pan-x items-center justify-start gap-5 overflow-x-auto overscroll-x-contain scrollbar-hide px-3 sm:justify-center sm:gap-8 min-h-[54px]"
                 >
                   {(['For You', 'Following', 'Explore', 'Communities'] as HomeTab[]).map((tab) => {
                     const active = homeTab === tab;
@@ -5602,8 +5602,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 </div>
               </div>
               {/* Grouped Stories Tray */}
-              <section className="stories-tray w-full min-w-0 pb-3 border-b border-[#00E5FF]/10">
-                <div data-no-main-swipe className="flex min-w-0 max-w-full items-start gap-3.5 overflow-x-auto overscroll-x-contain px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <section className="stories-tray w-full min-w-0 pb-3 pt-3 border-b border-[#00E5FF]/15 bg-gradient-to-b from-[#07131C]/25 to-transparent">
+                <div data-no-main-swipe className="flex min-w-0 max-w-full items-start gap-3.5 overflow-x-auto overscroll-x-contain px-2 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden scroll-smooth">
                   <button
                     type="button"
                     onClick={() => {
@@ -5669,7 +5669,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               {/* Communities Drawer when Communities Tab is Selected */}
               {homeTab === 'Communities' && (
                 <section className="bg-[#071923] border border-[#124D60]/70 rounded-3xl p-4 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center justify-between gap-2.5">
                     <div>
                       <h2 className="text-lg font-bold text-white tracking-tight">Communities</h2>
                       <p className="text-xs text-[#B8C4CC]">
@@ -5706,7 +5706,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                               isSelected ? 'border-[#00E5FF]' : 'border-[#124D60]/70'
                             }`}
                           >
-                            <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center justify-between gap-2.5">
                               <button
                                 type="button"
                                 onClick={() => openCommunityDetail(comm.id)}
@@ -6125,7 +6125,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           rel="noopener noreferrer"
                           className="block rounded-2xl bg-[#071923] border border-[#124D60]/70 hover:border-[#00E5FF]/50 p-3.5 text-left transition space-y-1.5"
                         >
-                          <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center justify-between gap-2.5">
                             <span className="px-2 py-0.5 rounded-full bg-[#00E5FF]/15 text-[#00E5FF] text-[10px] font-bold">
                               {item.category || 'Web'}
                             </span>
@@ -7243,7 +7243,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   {/* TOOL PANEL 1: SOUND */}
                   {editorToolTab === 'sound' && (
                     <div className="rounded-2xl bg-[#000000] border border-[#124D60]/70 p-4 space-y-3 text-xs">
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center justify-between gap-2.5">
                         <p className="font-extrabold text-[#FFFFFF]">Attached Sound</p>
                         <button
                           type="button"
@@ -7431,7 +7431,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                             };
                             return (
                               <div className="space-y-2.5">
-                                <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center justify-between gap-2.5">
                                   <input
                                     type="text"
                                     value={selectedOv.text}
@@ -7725,7 +7725,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         <p className="text-[#00E5FF] font-semibold">{editorVOError}</p>
                       )}
                       {isRecordingEditorVO ? (
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center justify-between gap-2.5">
                           <span className="inline-flex items-center gap-1.5 text-[#00E5FF] font-bold">
                             <span className="h-2 w-2 rounded-full bg-[#00E5FF] animate-ping" />
                             Recording voice-over... {formatDurationSeconds(editorVOSeconds)}
@@ -8097,7 +8097,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           {/* SCREEN 8: COMPREHENSIVE SETTINGS AND PRIVACY */}
           {screen === 'settings' && (
             <div className="bg-[#071923] border border-[#124D60]/70 rounded-3xl p-5 space-y-5">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2">
                   {activeSettingsSection !== 'overview' && (
                     <button
@@ -8249,7 +8249,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           />
                           {coverPreviewUrl && (
                             <div className="mt-3 space-y-3 rounded-2xl border border-[#15566A] bg-[#071923] p-3">
-                              <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center justify-between gap-2.5">
                                 <span className="text-[11px] font-extrabold text-white">Adjust cover crop</span>
                                 <button type="button" onClick={() => { setCoverCropZoom(1); setCoverCropX(50); setCoverCropY(50); }} className="text-[10px] font-bold text-[#00E5FF]">Reset</button>
                               </div>
@@ -9023,7 +9023,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     key={trail.id}
                     className="rounded-2xl bg-[#000000] border border-[#124D60]/80 p-4 space-y-2.5"
                   >
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center justify-between gap-2.5">
                       <span className="px-2.5 py-0.5 rounded-full bg-[#00E5FF]/15 text-[#00E5FF] text-[10px] font-bold">
                         #{trail.tag}
                       </span>
@@ -9058,7 +9058,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           {/* BLIPNUVIA LIBRARY SCREEN */}
           {screen === 'library' && (
             <div className="bg-[#071923] border border-[#124D60] rounded-3xl p-5 space-y-4">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2.5">
                 <div>
                   <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#00E5FF]/15 text-[#00E5FF] text-[10px] font-extrabold uppercase border border-[#00E5FF]/30">
                     BlipNuvia Library
@@ -9171,7 +9171,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             return (
               <div className="space-y-4">
                 <div className="bg-[#071923] border border-[#124D60]/70 rounded-3xl p-5 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center justify-between gap-2.5">
                     <div>
                       <span className="text-[11px] font-bold text-[#00E5FF]">{comm.category}</span>
                       <h2 className="text-lg font-extrabold text-[#FFFFFF]">{comm.name}</h2>
