@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 :root {
+  /* Existing variables preserved */
   --bg-main: #000000;
   --bg-secondary: #080808;
   --bg-card: #111111;
@@ -15,6 +16,26 @@
   --brand-sky: #38bdf8;
   --border-subtle: #222222;
   --app-height: 100dvh;
+
+  /* Official BLIPNUVIA color system & design tokens */
+  --blip-black: #000000;
+  --blip-navy: #07131c;
+  --blip-deep-blue: #087bbd;
+  --blip-ocean: #00b8e6;
+  --blip-cyan: #00e5ff;
+  --blip-white: #ffffff;
+  --blip-muted: #a5b5c0;
+
+  --blip-surface: rgba(7, 19, 28, 0.72);
+  --blip-surface-elevated: rgba(11, 27, 39, 0.88);
+  --blip-glass-bg: rgba(3, 12, 20, 0.38);
+  --blip-glass-border: rgba(0, 229, 255, 0.24);
+  --blip-border-subtle: rgba(0, 184, 230, 0.2);
+  --blip-active-bg: rgba(0, 229, 255, 0.14);
+  --blip-glow-cyan: 0 0 22px rgba(0, 229, 255, 0.07);
+  --blip-glow-cyan-strong: 0 0 18px rgba(0, 229, 255, 0.28);
+  --blip-shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --blip-nav-clearance: 96px;
 }
 
 *,
@@ -28,8 +49,8 @@ body {
   width: 100%;
   min-height: 100%;
   margin: 0;
-  background-color: var(--bg-main);
-  color: var(--text-main);
+  background-color: var(--blip-black);
+  color: var(--blip-white);
   color-scheme: dark;
 }
 
@@ -67,22 +88,44 @@ svg {
   max-width: 100%;
 }
 
+/* =========================================================
+   Brand Accents & Neon Helpers
+   ========================================================= */
 .blipnuvia-logo-glow {
   box-shadow:
     -6px 0 18px rgba(0, 229, 255, 0.55),
     6px 0 18px rgba(8, 123, 189, 0.55),
-    0 -4px 14px rgba(56, 189, 248, 0.30),
+    0 -4px 14px rgba(56, 189, 248, 0.3),
     0 4px 16px rgba(0, 229, 255, 0.35);
 }
 
 .blipnuvia-neon-pill {
-  background: linear-gradient(135deg, #00e5ff 0%, #38bdf8 45%, #087bbd 100%);
+  background: linear-gradient(135deg, var(--blip-cyan) 0%, var(--brand-sky) 45%, var(--blip-deep-blue) 100%);
   box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
 }
 
 .blipnuvia-neon-border {
   border: 1px solid rgba(0, 229, 255, 0.45);
   box-shadow: 0 0 16px rgba(8, 123, 189, 0.22);
+}
+
+/* =========================================================
+   Global Feed Layout & Safe Space
+   ========================================================= */
+.blip-feed-shell {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  padding-bottom: calc(var(--blip-nav-clearance) + env(safe-area-inset-bottom, 0px));
+}
+
+.blip-feed-stream {
+  width: 100%;
+  max-width: 680px;
+  margin-inline: auto;
+  overflow-x: hidden;
 }
 
 /* =========================================================
@@ -95,6 +138,7 @@ svg {
   gap: 12px;
   overflow-x: auto;
   overflow-y: hidden;
+  scroll-behavior: smooth;
   padding: 10px 12px;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
@@ -104,10 +148,56 @@ svg {
   display: none;
 }
 
+.blip-story-item {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: 78px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.blip-story-item:hover,
+.blip-story-item:focus-visible {
+  transform: translateY(-1px);
+}
+
+.blip-story-label {
+  width: 100%;
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--blip-muted);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.blip-story-add {
+  width: 58px;
+  height: 58px;
+  border-radius: 9999px;
+  background: var(--blip-surface-elevated);
+  border: 1px dashed rgba(0, 229, 255, 0.45);
+  color: var(--blip-cyan);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.blip-story-add:hover,
+.blip-story-add:focus-visible {
+  background: var(--blip-active-bg);
+  border-color: var(--blip-cyan);
+}
+
 .story-ring-active {
   padding: 2.5px;
   border-radius: 9999px;
-  background: linear-gradient(135deg, var(--brand-cyan), var(--brand-sky), var(--brand-teal));
+  background: linear-gradient(135deg, var(--blip-cyan), var(--blip-ocean), var(--blip-deep-blue));
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.22);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -116,16 +206,26 @@ svg {
 .story-ring-seen {
   padding: 2.5px;
   border-radius: 9999px;
-  background: rgba(148, 163, 184, 0.45);
+  background: rgba(165, 181, 192, 0.35);
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
 .story-ring-inner {
+  width: 56px;
+  height: 56px;
   border-radius: 9999px;
-  border: 2px solid var(--bg-main);
+  border: 2px solid var(--blip-black);
   overflow: hidden;
+  display: block;
+}
+
+.story-ring-inner img,
+.story-ring-inner video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   display: block;
 }
 
@@ -151,20 +251,20 @@ svg {
 
 .live-badge-pill {
   background: #ef4444;
-  color: #ffffff;
+  color: var(--blip-white);
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   padding: 1px 6px;
   border-radius: 9999px;
-  border: 2px solid var(--bg-main);
+  border: 2px solid var(--blip-black);
   line-height: 1.2;
 }
 
 .live-profile-banner {
   background: linear-gradient(90deg, #dc2626, #ef4444, #f97316);
-  color: #ffffff;
+  color: var(--blip-white);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -174,6 +274,247 @@ svg {
   align-items: center;
   justify-content: center;
   gap: 6px;
+}
+
+/* =========================================================
+   Post Cards, Author Header, Captions & Media Containers
+   ========================================================= */
+.blip-post-card {
+  width: 100%;
+  background: linear-gradient(180deg, rgba(7, 19, 28, 0.82) 0%, rgba(4, 10, 16, 0.9) 100%);
+  border: 1px solid rgba(0, 184, 230, 0.18);
+  border-radius: 18px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.blip-post-card:hover {
+  border-color: rgba(0, 229, 255, 0.3);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(0, 229, 255, 0.05);
+}
+
+.blip-author-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.blip-author-meta-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.blip-author-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid rgba(0, 229, 255, 0.28);
+}
+
+.blip-author-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.blip-author-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.blip-author-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--blip-white);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.blip-author-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--blip-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.blip-post-caption {
+  margin-top: 9px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  line-height: 1.48;
+  color: rgba(255, 255, 255, 0.94);
+  overflow-wrap: anywhere;
+}
+
+.blip-post-caption a,
+.blip-post-caption .blip-hashtag,
+.blip-post-caption .blip-mention {
+  color: var(--blip-cyan);
+  text-decoration: none;
+}
+
+.blip-media-frame {
+  position: relative;
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--blip-navy);
+  border: 1px solid rgba(0, 229, 255, 0.16);
+}
+
+.blip-media-frame img,
+.blip-media-frame video {
+  display: block;
+  width: 100%;
+  max-height: 72dvh;
+  object-fit: cover;
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.blip-media-frame--contain img,
+.blip-media-frame--contain video {
+  object-fit: contain;
+}
+
+.blip-media-overlay-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(3, 12, 20, 0.18) 0%, rgba(3, 12, 20, 0.56) 100%);
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.blip-media-play-btn {
+  width: 56px;
+  height: 56px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--blip-glass-bg);
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  border: 1px solid rgba(0, 229, 255, 0.42);
+  color: var(--blip-cyan);
+  box-shadow: var(--blip-glow-cyan-strong);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.blip-media-play-btn:hover,
+.blip-media-play-btn:focus-visible {
+  transform: scale(1.04);
+  border-color: var(--blip-cyan);
+}
+
+.blip-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 8px;
+  border-radius: 9999px;
+  color: var(--blip-muted);
+  transition: color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+}
+
+.blip-action-btn:hover,
+.blip-action-btn:focus-visible {
+  color: var(--blip-cyan);
+  background: rgba(0, 229, 255, 0.08);
+}
+
+.blip-action-btn[aria-pressed='true'],
+.blip-action-btn.is-active {
+  color: var(--blip-cyan);
+}
+
+/* =========================================================
+   Transparent Floating Bottom Navigation (Glass Pill)
+   ========================================================= */
+.blip-floating-nav-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  padding-inline: 12px;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+}
+
+.blip-floating-nav {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 9999px;
+  background: rgba(3, 12, 20, 0.38);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  border: 1px solid rgba(0, 229, 255, 0.24);
+  box-shadow: 0 0 22px rgba(0, 229, 255, 0.07);
+}
+
+.blip-nav-item {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: 9999px;
+  color: var(--blip-muted);
+  transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.blip-nav-item span {
+  font-size: 10px;
+  line-height: 1.1;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.blip-nav-item:hover,
+.blip-nav-item:focus-visible {
+  color: var(--blip-white);
+}
+
+.blip-nav-item[aria-current='page'],
+.blip-nav-item.is-active,
+.blip-nav-item[data-active='true'] {
+  color: var(--blip-cyan);
+  background: rgba(0, 229, 255, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(0, 229, 255, 0.22), 0 0 12px rgba(0, 229, 255, 0.18);
 }
 
 /* =========================================================
@@ -220,8 +561,70 @@ svg {
   display: block;
 }
 
+/* =========================================================
+   Responsive Breakpoints & Motion Accessibility
+   ========================================================= */
+@media (max-width: 380px) {
+  .stories-tray {
+    gap: 9px;
+    padding: 8px 10px;
+  }
+
+  .blip-story-item {
+    max-width: 68px;
+  }
+
+  .story-ring-inner,
+  .blip-story-add {
+    width: 50px;
+    height: 50px;
+  }
+
+  .blip-post-card {
+    border-radius: 14px;
+    padding: 10px 12px;
+  }
+
+  .blip-floating-nav {
+    padding: 5px 8px;
+  }
+}
+
+@media (min-width: 768px) {
+  .blip-feed-stream {
+    max-width: 620px;
+  }
+
+  .blip-post-card {
+    padding: 16px 18px;
+    border-radius: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stories-tray,
+  .blip-story-item,
+  .blip-story-add,
+  .blip-post-card,
+  .blip-media-frame img,
+  .blip-media-frame video,
+  .blip-media-overlay-play,
+  .blip-media-play-btn,
+  .blip-action-btn,
+  .blip-nav-item,
+  .gif-picker-tile {
+    scroll-behavior: auto;
+    transition: none;
+  }
+
+  .live-ring-active {
+    animation: none;
+  }
+}
+
 @supports not (height: 100dvh) {
   :root {
     --app-height: 100vh;
   }
 }
+
