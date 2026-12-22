@@ -28,11 +28,11 @@
 
   --blip-surface: rgba(7, 19, 28, 0.72);
   --blip-surface-elevated: rgba(11, 27, 39, 0.88);
-  --blip-glass-bg: rgba(3, 12, 20, 0.38);
+  --blip-glass-bg: rgba(3, 12, 20, 0.28);
   --blip-glass-border: rgba(0, 229, 255, 0.24);
   --blip-border-subtle: rgba(0, 184, 230, 0.2);
   --blip-active-bg: rgba(0, 229, 255, 0.14);
-  --blip-glow-cyan: 0 0 22px rgba(0, 229, 255, 0.07);
+  --blip-glow-cyan: 0 0 18px rgba(0, 229, 255, 0.06);
   --blip-glow-cyan-strong: 0 0 18px rgba(0, 229, 255, 0.28);
   --blip-shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.45);
   --blip-nav-clearance: 96px;
@@ -110,6 +110,69 @@ svg {
 }
 
 /* =========================================================
+   Header & Feed Tabs
+   ========================================================= */
+.blip-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.92) 0%, rgba(7, 19, 28, 0.84) 100%);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  border-bottom: 1px solid var(--blip-border-subtle);
+}
+
+.blip-feed-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.blip-feed-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.blip-feed-tab {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--blip-muted);
+  white-space: nowrap;
+  transition: color 0.18s ease;
+}
+
+.blip-feed-tab:hover,
+.blip-feed-tab:focus-visible {
+  color: var(--blip-white);
+}
+
+.blip-feed-tab[aria-selected='true'],
+.blip-feed-tab.is-active,
+.blip-feed-tab[data-active='true'] {
+  color: var(--blip-cyan);
+}
+
+.blip-feed-tab[aria-selected='true']::after,
+.blip-feed-tab.is-active::after,
+.blip-feed-tab[data-active='true']::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--blip-ocean), var(--blip-cyan));
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.45);
+}
+
+/* =========================================================
    Global Feed Layout & Safe Space
    ========================================================= */
 .blip-feed-shell {
@@ -118,6 +181,7 @@ svg {
   min-height: 100vh;
   min-height: 100dvh;
   overflow-x: hidden;
+  scroll-behavior: smooth;
   padding-bottom: calc(var(--blip-nav-clearance) + env(safe-area-inset-bottom, 0px));
 }
 
@@ -142,6 +206,7 @@ svg {
   padding: 10px 12px;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
+  overscroll-behavior-x: contain;
 }
 
 .stories-tray::-webkit-scrollbar {
@@ -355,8 +420,8 @@ svg {
 }
 
 .blip-post-caption {
-  margin-top: 9px;
-  margin-bottom: 10px;
+  margin-top: 8px;
+  margin-bottom: 9px;
   font-size: 14px;
   line-height: 1.48;
   color: rgba(255, 255, 255, 0.94);
@@ -370,6 +435,7 @@ svg {
   text-decoration: none;
 }
 
+/* Media & Aspect-Ratio-Safe Video Player */
 .blip-media-frame {
   position: relative;
   width: 100%;
@@ -379,8 +445,7 @@ svg {
   border: 1px solid rgba(0, 229, 255, 0.16);
 }
 
-.blip-media-frame img,
-.blip-media-frame video {
+.blip-media-frame img {
   display: block;
   width: 100%;
   max-height: 72dvh;
@@ -388,9 +453,34 @@ svg {
   transition: transform 0.25s ease, filter 0.25s ease;
 }
 
+.blip-media-frame video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 74dvh;
+  margin-inline: auto;
+  object-fit: contain;
+  background: var(--blip-black);
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.blip-media-frame--portrait video {
+  width: auto;
+  max-width: 100%;
+  max-height: 74dvh;
+}
+
+.blip-media-frame--landscape video,
+.blip-media-frame--square video {
+  width: 100%;
+  height: auto;
+  max-height: 70dvh;
+}
+
 .blip-media-frame--contain img,
 .blip-media-frame--contain video {
   object-fit: contain;
+  background: var(--blip-black);
 }
 
 .blip-media-overlay-play {
@@ -411,8 +501,8 @@ svg {
   align-items: center;
   justify-content: center;
   background: var(--blip-glass-bg);
-  backdrop-filter: blur(12px) saturate(135%);
-  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
   border: 1px solid rgba(0, 229, 255, 0.42);
   color: var(--blip-cyan);
   box-shadow: var(--blip-glow-cyan-strong);
@@ -425,14 +515,38 @@ svg {
   border-color: var(--blip-cyan);
 }
 
+/* Engagement Row */
+.blip-engagement-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.blip-engagement-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
 .blip-action-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   padding: 6px 8px;
   border-radius: 9999px;
+  font-size: 12.5px;
+  font-weight: 600;
   color: var(--blip-muted);
   transition: color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+}
+
+.blip-action-btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
 }
 
 .blip-action-btn:hover,
@@ -442,12 +556,14 @@ svg {
 }
 
 .blip-action-btn[aria-pressed='true'],
-.blip-action-btn.is-active {
+.blip-action-btn.is-active,
+.blip-action-btn[data-active='true'] {
   color: var(--blip-cyan);
 }
 
 /* =========================================================
    Transparent Floating Bottom Navigation (Glass Pill)
+   Dimensions, structure, and spacing intentionally preserved.
    ========================================================= */
 .blip-floating-nav-wrap {
   position: fixed;
@@ -458,6 +574,7 @@ svg {
   display: flex;
   justify-content: center;
   pointer-events: none;
+  background: transparent;
   padding-inline: 12px;
   padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
 }
@@ -472,11 +589,11 @@ svg {
   gap: 4px;
   padding: 6px 10px;
   border-radius: 9999px;
-  background: rgba(3, 12, 20, 0.38);
-  backdrop-filter: blur(14px) saturate(135%);
-  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  background: rgba(3, 12, 20, 0.28);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
   border: 1px solid rgba(0, 229, 255, 0.24);
-  box-shadow: 0 0 22px rgba(0, 229, 255, 0.07);
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.06);
 }
 
 .blip-nav-item {
@@ -586,7 +703,7 @@ svg {
   }
 
   .blip-floating-nav {
-    padding: 5px 8px;
+    padding: 6px 10px;
   }
 }
 
@@ -602,6 +719,7 @@ svg {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .blip-feed-shell,
   .stories-tray,
   .blip-story-item,
   .blip-story-add,
@@ -612,6 +730,7 @@ svg {
   .blip-media-play-btn,
   .blip-action-btn,
   .blip-nav-item,
+  .blip-feed-tab,
   .gif-picker-tile {
     scroll-behavior: auto;
     transition: none;
@@ -627,4 +746,3 @@ svg {
     --app-height: 100vh;
   }
 }
-
