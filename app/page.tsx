@@ -5428,6 +5428,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             ...current,
             {
               id: crypto.randomUUID(),
+              url,
               kind: meta?.stickerType === 'live' ? 'video' : 'image',
               text: meta?.text,
               audioUrl: meta?.audioUrl ?? undefined,
