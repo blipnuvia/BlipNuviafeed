@@ -5011,7 +5011,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     return (
       <article
         key={post.id}
-        className="w-full min-w-0 bg-[linear-gradient(145deg,rgba(7,19,28,0.88),rgba(3,12,19,0.82))] border border-[#00E5FF]/[0.20] rounded-[22px] p-3.5 sm:p-4 shadow-[0_10px_30px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.035)] space-y-3.5 relative backdrop-blur-xl"
+        className="relative isolate block w-full min-w-0 max-w-full space-y-3 overflow-hidden rounded-[22px] border border-[#00E5FF]/30 bg-[linear-gradient(150deg,rgba(5,25,35,0.96),rgba(2,10,16,0.94))] p-3 shadow-[0_10px_30px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.045)] backdrop-blur-xl sm:space-y-3.5 sm:p-4"
       >
         <div className="flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-3 min-w-0">
@@ -5248,7 +5248,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
         {galleryImages.length > 0 && (
           <div
-            className={`rounded-[18px] overflow-hidden bg-[#020A10] border border-[#00E5FF]/25 shadow-[0_0_18px_rgba(0,229,255,0.06)] ${
+            className={`relative w-full min-w-0 max-w-full rounded-[18px] border border-[#00E5FF]/30 bg-[#020A10] shadow-[0_0_18px_rgba(0,229,255,0.06)] overflow-hidden ${
               galleryImages.length > 1 ? 'grid grid-cols-2 gap-1' : ''
             }`}
           >
@@ -5257,7 +5257,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 src={galleryImages[0]}
                 controls
                 playsInline
-                className="block w-full h-auto max-h-[min(78vh,760px)] object-contain object-center bg-black"
+                className="block h-auto max-h-[min(72vh,760px)] w-full max-w-full object-contain object-center bg-black"
               />
             ) : (
               galleryImages.map((imgUrl, idx) => (
@@ -5266,7 +5266,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   key={`${post.id}-media-${idx}`}
                   src={imgUrl}
                   alt={post.title || 'BlipNuvia post'}
-                  className="block w-full h-auto max-h-[min(78vh,760px)] object-contain object-center bg-black"
+                  className="block h-auto max-h-[min(72vh,760px)] w-full max-w-full object-contain object-center bg-black"
                 />
               ))
             )}
@@ -5274,7 +5274,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         )}
  
         {/* 5 Distinct Interaction Controls: Like, Comment, Save, Repost, Share */}
-        <div className="pt-2.5 border-t border-[#00E5FF]/[0.14] flex items-center justify-between gap-1.5 sm:gap-2 text-xs font-semibold text-[#A9BAC5]">
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-1 gap-y-1 border-t border-[#00E5FF]/[0.14] pt-2.5 text-xs font-semibold text-[#A9BAC5] sm:gap-2">
           <button
             type="button"
             onClick={() => handleToggleLike(post.id)}
@@ -5416,7 +5416,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
   const activeSelectedSound = selectedSoundId ? soundMap[selectedSoundId] || null : null;
  
   return (
-    <div className="flex h-[100dvh] min-h-[100dvh] w-full min-w-0 max-w-[100vw] flex-col overflow-hidden bg-[#071318] text-[#FFFFFF]">
+    <div className="flex h-[100dvh] min-h-0 w-full min-w-0 max-w-[100vw] flex-col overflow-hidden bg-[#030B10] text-[#FFFFFF]">
       <GifPicker
         open={showGifPicker}
         onSelect={(
@@ -5458,8 +5458,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       )}
  
       {/* HOME BRAND HEADER — dedicated screens own their own headers */}
-      {screen === 'home' && <header className="shrink-0 sticky top-0 z-30 w-full max-w-[100vw] overflow-x-clip bg-[#071318]/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl border-b border-[#124D60]/70">
-        <div className="w-full max-w-4xl mx-auto min-w-0 px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+      {screen === 'home' && <header className="relative z-40 w-full max-w-[100vw] shrink-0 overflow-x-clip border-b border-[#00E5FF]/20 bg-[rgba(3,11,16,0.94)] pt-[env(safe-area-inset-top)] shadow-[0_8px_28px_rgba(0,0,0,0.28)] backdrop-blur-2xl">
+        <div className="mx-auto flex w-full max-w-4xl min-w-0 items-center justify-between gap-2 px-3 py-2 sm:px-4 sm:py-2.5">
           <button
             type="button"
             onClick={() => {
@@ -5481,6 +5481,14 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             >
               <Sparkles size={16} />
               <span>AI</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setScreen('notifications')}
+              aria-label="Open notifications"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#00E5FF]/35 bg-[rgba(5,20,28,0.78)] text-white transition hover:border-[#00E5FF] hover:text-[#00E5FF]"
+            >
+              <Bell size={19} />
             </button>
             <button
               type="button"
@@ -5522,9 +5530,9 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
       {/* Bottom navigation is the sole primary tab navigation. */}
       {/* MAIN CONTAINER */}
-      <div className={`min-h-0 w-full min-w-0 flex-1 overflow-hidden mx-auto grid grid-cols-1 ${screen === 'profile' || screen === 'public_profile' || screen === 'inbox' || screen === 'discover' || screen === 'search' ? 'max-w-none px-0 pt-0 pb-[calc(6rem+env(safe-area-inset-bottom))] gap-0 md:grid-cols-1 md:pb-0' : 'max-w-4xl px-3 sm:px-4 pt-0 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-0 md:grid-cols-12 gap-4 sm:gap-6'}`}>
+      <div className={`mx-auto grid min-h-0 w-full min-w-0 max-w-[100vw] flex-1 grid-cols-1 overflow-hidden ${screen === 'home' ? 'max-w-4xl px-3 pt-2 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:grid-cols-1 md:px-4 md:pb-6' : screen === 'profile' || screen === 'public_profile' || screen === 'inbox' || screen === 'discover' || screen === 'search' ? 'max-w-none px-0 pt-0 pb-[calc(6rem+env(safe-area-inset-bottom))] gap-0 md:grid-cols-1 md:pb-0' : 'max-w-4xl px-3 sm:px-4 pt-0 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-0 md:grid-cols-12 gap-4 sm:gap-6'}`}>
         {/* Desktop Navigation Rail */}
-        <aside className={`${screen === 'profile' || screen === 'public_profile' || screen === 'inbox' || screen === 'discover' || screen === 'search' ? 'hidden' : 'hidden md:flex md:col-span-3 flex-col gap-1.5 sticky top-20 self-start'}`}>
+        <aside className={`${screen === 'home' || screen === 'profile' || screen === 'public_profile' || screen === 'inbox' || screen === 'discover' || screen === 'search' ? 'hidden' : 'hidden md:flex md:col-span-3 flex-col gap-1.5 sticky top-20 self-start'}`}>
           {(
             [
               { id: 'home', label: 'Home', icon: '🏠' },
@@ -5562,19 +5570,19 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
         {/* PRIMARY SCREEN AREA */}
         <main
-          className={`flex min-h-0 min-w-0 w-full flex-1 flex-col overflow-y-auto overscroll-y-contain ${screen === 'profile' || screen === 'public_profile' || screen === 'inbox' || screen === 'discover' || screen === 'search' ? 'md:col-span-1 space-y-0' : 'md:col-span-9 space-y-5'}`}
+          className={`flex min-h-0 min-w-0 w-full flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${screen === 'home' ? 'md:col-span-1 gap-0 pb-2' : screen === 'profile' || screen === 'public_profile' || screen === 'inbox' || screen === 'discover' || screen === 'search' ? 'md:col-span-1 space-y-0' : 'md:col-span-9 space-y-5'}`}
         >
           {/* SCREEN 1: HOME */}
           {screen === 'home' && (
             <>
-              <div className="sticky top-0 md:top-0 z-20 bg-[#07131C]/65 backdrop-blur-2xl border-b border-[#00E5FF]/20 shadow-[0_8px_28px_rgba(0,0,0,0.22)]">
+              <div className="relative z-10 mb-3 w-full rounded-full border border-[#00E5FF]/30 bg-[rgba(3,15,22,0.82)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_8px_24px_rgba(0,0,0,0.22)] backdrop-blur-2xl">
                 <div
                   data-top-tabs="home"
                   onTouchStart={handleHomeTabTouchStart}
                   onTouchEnd={handleHomeTabTouchEnd}
                   onTouchCancel={() => { topTabTouchStart.current = null; }}
                   aria-label="Home feed tabs. Swipe left or right to change tabs."
-                  className="flex touch-pan-x items-center justify-start gap-5 overflow-x-auto overscroll-x-contain scrollbar-hide px-3 sm:justify-center sm:gap-8 min-h-[54px]"
+                  className="flex min-h-[48px] w-full touch-pan-x items-center justify-between gap-3 overflow-x-auto overscroll-x-contain px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:justify-around sm:gap-5"
                 >
                   {(['For You', 'Following', 'Explore', 'Communities'] as HomeTab[]).map((tab) => {
                     const active = homeTab === tab;
@@ -5588,13 +5596,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                             setSelectedCommunityId(null);
                           }
                         }}
-                        className={`relative shrink-0 py-3 text-sm sm:text-base font-bold transition-colors ${
+                        className={`relative shrink-0 py-3 text-[12px] sm:text-sm font-bold transition-colors ${
                           active ? 'text-[#FFFFFF]' : 'text-[#888888] hover:text-[#B8C4CC]'
                         }`}
                       >
                         {tab}
                         {active && (
-                          <span className="absolute bottom-0 left-0 w-full h-[2px] border-b-2 border-cyan-400 rounded-full bg-cyan-400" />
+                          <span className="absolute bottom-0 left-1/2 h-[3px] w-2/3 -translate-x-1/2 rounded-full bg-[#00E5FF] shadow-[0_0_10px_rgba(0,229,255,0.65)]" />
                         )}
                       </button>
                     );
@@ -5602,8 +5610,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 </div>
               </div>
               {/* Grouped Stories Tray */}
-              <section className="stories-tray w-full min-w-0 pb-3 pt-3 border-b border-[#00E5FF]/15 bg-gradient-to-b from-[#07131C]/25 to-transparent">
-                <div data-no-main-swipe className="flex min-w-0 max-w-full items-start gap-3.5 overflow-x-auto overscroll-x-contain px-2 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden scroll-smooth">
+              <section className="stories-tray relative z-0 mb-3 block w-full min-w-0 shrink-0 border-b border-[#00E5FF]/20 bg-gradient-to-b from-[#06202B]/30 to-transparent pb-3 pt-1">
+                <div data-no-main-swipe className="flex w-full min-w-0 max-w-full items-start gap-3 overflow-x-auto overscroll-x-contain px-1 pb-2 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   <button
                     type="button"
                     onClick={() => {
@@ -5611,7 +5619,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       if (ownGroup?.stories.length) setActiveStory(ownGroup.stories[0]);
                       else setPublishingMenuOpen(true);
                     }}
-                    className="flex flex-col items-center gap-1.5 flex-shrink-0 min-w-[68px]"
+                    className="flex min-w-[68px] shrink-0 flex-col items-center gap-1.5"
                   >
                     <div className="relative">
                       <div className={liveHostIds.has(userId || '') ? 'live-ring-active' : activeStoryAuthorIds.has(userId || '') ? 'story-ring-active' : 'h-16 w-16 rounded-full border-2 border-dashed border-[#00E5FF] bg-[#071923] flex items-center justify-center text-[#00E5FF] text-2xl font-bold'}>
@@ -5758,7 +5766,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   </div>
                 ) : null
               ) : (
-                <div className="space-y-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))]">{filteredPosts.map((post) => renderPostCard(post))}</div>
+                <div className="flex w-full min-w-0 flex-col gap-4 pb-[calc(7.75rem+env(safe-area-inset-bottom))] md:gap-5">{filteredPosts.map((post) => renderPostCard(post))}</div>
               )}
             </>
           )}
@@ -9307,7 +9315,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       </div>}
  
       {/* COMPACT FLOATING BLIPNUVIA NAVIGATION */}
-      {!showComposer && screen !== 'ai' && !activeStory && <nav aria-label="Main navigation" className="md:hidden fixed bottom-[calc(env(safe-area-inset-bottom)+0.65rem)] left-1/2 z-[60] flex h-[66px] w-[min(74vw,420px)] -translate-x-1/2 items-center justify-between gap-0.5 rounded-full border border-[#00E5FF]/25 bg-[rgba(3,12,18,0.56)] px-2 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.32),0_0_18px_rgba(0,229,255,0.08)] backdrop-blur-xl">
+      {!showComposer && screen !== 'ai' && !activeStory && <nav aria-label="Main navigation" className="md:hidden fixed bottom-[calc(env(safe-area-inset-bottom)+0.65rem)] left-1/2 z-[60] flex h-[66px] w-[min(74vw,420px)] -translate-x-1/2 items-center justify-between gap-0.5 rounded-full border border-[#7BEFFF]/40 bg-[rgba(7,24,33,0.48)] px-2 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.13),0_0_20px_rgba(0,229,255,0.10)] backdrop-blur-2xl">
         {([
           { id: 'home', label: 'Home', Icon: Home, active: screen === 'home' },
           { id: 'discover', label: 'Explore', Icon: Compass, active: screen === 'discover' },
