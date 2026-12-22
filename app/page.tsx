@@ -5011,7 +5011,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     return (
       <article
         key={post.id}
-        className="w-full min-w-0 bg-[#071923] border border-[#124D60]/70 rounded-2xl p-5 shadow-[0_10px_30px_rgba(0,0,0,0.65)] space-y-4 relative"
+        className="w-full min-w-0 bg-[rgba(7,25,35,0.82)] border border-[#00E5FF]/[0.12] rounded-[22px] p-3.5 sm:p-4 shadow-[0_8px_26px_rgba(0,0,0,0.32)] space-y-3.5 relative backdrop-blur-sm"
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
@@ -5026,10 +5026,10 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   <img
                     src={author.avatar_url}
                     alt={author.full_name || 'Member'}
-                    className="h-12 w-12 rounded-full object-cover border border-[#00E5FF]/50"
+                    className="h-11 w-11 rounded-full object-cover border border-[#00E5FF]/40 ring-2 ring-[#00E5FF]/[0.08]"
                   />
                 ) : (
-                  <div className="h-12 w-12 rounded-full bg-gradient-to-br from-[#0B1720] to-[#000000] text-white text-sm font-extrabold flex items-center justify-center border border-[#00E5FF]/50">
+                  <div className="h-11 w-11 rounded-full bg-gradient-to-br from-[#0B1720] to-[#000000] text-white text-sm font-extrabold flex items-center justify-center border border-[#00E5FF]/40">
                     {getInitials(author?.full_name, author?.handle)}
                   </div>
                 )}
@@ -5060,7 +5060,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 <button
                   type="button"
                   onClick={() => openUserProfile(authorUid)}
-                  className="text-[15px] font-extrabold text-[#FFFFFF] hover:underline truncate"
+                  className="max-w-[42vw] sm:max-w-none text-[14px] font-bold text-[#FFFFFF] hover:underline truncate"
                 >
                   {author?.full_name || 'BlipNuvia Member'}
                 </button>
@@ -5074,7 +5074,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   </span>
                 )}
               </div>
-              <p className="text-xs text-[#B8C4CC] flex items-center gap-1.5 flex-wrap">
+              <p className="text-[11px] text-[#91A5B1] flex items-center gap-1.5 flex-wrap">
                 <span>{formatTimeAgo(post.created_at)}</span>
                 <span>·</span>
                 {postCommunity ? (
@@ -5181,9 +5181,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           </div>
         </div>
  
-        {post.title && <h3 className="text-base font-bold text-[#FFFFFF]">{post.title}</h3>}
+        {post.title && !/^(video post|image post|photo post)$/i.test(post.title.trim()) && (
+          <h3 className="text-[15px] font-bold text-[#FFFFFF] leading-snug">{post.title}</h3>
+        )}
         {bodyText && (
-          <p className="text-base font-semibold text-white whitespace-pre-line leading-relaxed">
+          <p className="text-[14px] sm:text-[15px] font-medium text-white/95 whitespace-pre-line leading-[1.55] break-words">
             {renderRichCaption(
               bodyText,
               (tag) => {
@@ -5255,7 +5257,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 src={galleryImages[0]}
                 controls
                 playsInline
-                className="w-full max-h-[440px] object-cover"
+                className="block w-full max-h-[min(72vh,680px)] aspect-video object-contain bg-black"
               />
             ) : (
               galleryImages.map((imgUrl, idx) => (
@@ -5264,7 +5266,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   key={`${post.id}-media-${idx}`}
                   src={imgUrl}
                   alt={post.title || 'BlipNuvia post'}
-                  className="w-full max-h-[440px] object-cover"
+                  className="block w-full max-h-[min(72vh,680px)] aspect-video object-contain bg-black"
                 />
               ))
             )}
@@ -5272,7 +5274,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         )}
  
         {/* 5 Distinct Interaction Controls: Like, Comment, Save, Repost, Share */}
-        <div className="pt-2.5 border-t border-[#124D60]/70 flex items-center justify-between gap-2 text-xs font-bold text-[#B8C4CC]">
+        <div className="pt-2.5 border-t border-[#00E5FF]/[0.10] flex items-center justify-between gap-1.5 sm:gap-2 text-xs font-semibold text-[#A9BAC5]">
           <button
             type="button"
             onClick={() => handleToggleLike(post.id)}
@@ -5600,8 +5602,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 </div>
               </div>
               {/* Grouped Stories Tray */}
-              <section className="stories-tray w-full min-w-0 pb-3 border-b border-[#124D60]/70">
-                <div data-no-main-swipe className="flex min-w-0 max-w-full items-start gap-4 overflow-x-auto">
+              <section className="stories-tray w-full min-w-0 pb-3 border-b border-[#00E5FF]/10">
+                <div data-no-main-swipe className="flex min-w-0 max-w-full items-start gap-3.5 overflow-x-auto overscroll-x-contain px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   <button
                     type="button"
                     onClick={() => {
@@ -5609,7 +5611,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       if (ownGroup?.stories.length) setActiveStory(ownGroup.stories[0]);
                       else setPublishingMenuOpen(true);
                     }}
-                    className="flex flex-col items-center gap-1.5 flex-shrink-0"
+                    className="flex flex-col items-center gap-1.5 flex-shrink-0 min-w-[68px]"
                   >
                     <div className="relative">
                       <div className={liveHostIds.has(userId || '') ? 'live-ring-active' : activeStoryAuthorIds.has(userId || '') ? 'story-ring-active' : 'h-16 w-16 rounded-full border-2 border-dashed border-[#00E5FF] bg-[#071923] flex items-center justify-center text-[#00E5FF] text-2xl font-bold'}>
@@ -5642,7 +5644,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           const firstUnexpired = group.stories.find((story) => isStoryWithin24Hours(story));
                           if (firstUnexpired) setActiveStory(firstUnexpired);
                         }}
-                        className="flex max-w-[74px] shrink-0 flex-col items-center gap-1.5"
+                        className="flex max-w-[74px] min-w-[68px] shrink-0 flex-col items-center gap-1.5"
                       >
                         <div className="relative">
                           <div className={isLive ? 'live-ring-active' : 'story-ring-active'}>
@@ -5658,7 +5660,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           </div>
                           {isLive && <span className="live-badge-pill absolute -bottom-1 left-1/2 -translate-x-1/2">LIVE</span>}
                         </div>
-                        <span className="w-full truncate text-center text-[11px] font-semibold text-[#B8C4CC]">{label}</span>
+                        <span className="w-full truncate text-center text-[11px] font-medium tracking-wide text-[#A9BAC5]">{label}</span>
                       </button>
                     );
                   })}
@@ -5756,7 +5758,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   </div>
                 ) : null
               ) : (
-                <div className="space-y-5">{filteredPosts.map((post) => renderPostCard(post))}</div>
+                <div className="space-y-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))]">{filteredPosts.map((post) => renderPostCard(post))}</div>
               )}
             </>
           )}
@@ -8511,7 +8513,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               </div>
  
               {!activeConversationHandle && userId && (
-                <nav aria-label="Inbox sections" className="fixed bottom-[calc(5.45rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex h-[66px] w-[min(74vw,420px)] -translate-x-1/2 items-center justify-between gap-0.5 rounded-full border border-[#00E5FF]/25 bg-[rgba(4,18,25,0.88)] px-2 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.48),0_0_18px_rgba(0,229,255,0.10)] backdrop-blur-2xl md:bottom-5">
+                <nav aria-label="Inbox sections" className="fixed bottom-[calc(5.45rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex h-[66px] w-[min(74vw,420px)] -translate-x-1/2 items-center justify-between gap-0.5 rounded-full border border-[#00E5FF]/25 bg-[rgba(3,12,18,0.56)] px-2 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.32),0_0_18px_rgba(0,229,255,0.08)] backdrop-blur-xl md:bottom-5">
                   {([{ id: 'chats', label: 'Messages', Icon: MessageCircle }, { id: 'contacts', label: 'Blip Space', Icon: Users }, { id: 'calls', label: 'Voice Calls', Icon: Phone }, { id: 'video', label: 'Video Calls', Icon: Video }] as const).map(({ id, label, Icon }) => {
                     const active = inboxSection === id;
                     return (
@@ -9305,7 +9307,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       </div>}
  
       {/* COMPACT FLOATING BLIPNUVIA NAVIGATION */}
-      {!showComposer && screen !== 'ai' && !activeStory && <nav aria-label="Main navigation" className="md:hidden fixed bottom-[calc(env(safe-area-inset-bottom)+0.65rem)] left-1/2 z-[60] flex h-[66px] w-[min(74vw,420px)] -translate-x-1/2 items-center justify-between gap-0.5 rounded-full border border-[#00E5FF]/25 bg-[rgba(4,18,25,0.88)] px-2 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.48),0_0_18px_rgba(0,229,255,0.10)] backdrop-blur-2xl">
+      {!showComposer && screen !== 'ai' && !activeStory && <nav aria-label="Main navigation" className="md:hidden fixed bottom-[calc(env(safe-area-inset-bottom)+0.65rem)] left-1/2 z-[60] flex h-[66px] w-[min(74vw,420px)] -translate-x-1/2 items-center justify-between gap-0.5 rounded-full border border-[#00E5FF]/25 bg-[rgba(3,12,18,0.56)] px-2 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.32),0_0_18px_rgba(0,229,255,0.08)] backdrop-blur-xl">
         {([
           { id: 'home', label: 'Home', Icon: Home, active: screen === 'home' },
           { id: 'discover', label: 'Explore', Icon: Compass, active: screen === 'discover' },
