@@ -210,6 +210,9 @@ interface Profile {
   bio: string | null;
   profile_type?: ProfileType | string | null;
   avatar_url?: string | null;
+banner_type?: 'static' | 'live' | null;
+live_banner_url?: string | null;
+live_banner_path?: string | null;
   cover_url?: string | null;
   about?: string | null;
   website?: string | null;
