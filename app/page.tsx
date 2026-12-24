@@ -9476,7 +9476,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       </div>}
  
       {/* COMPACT FLOATING BLIPNUVIA NAVIGATION */}
-      {!showComposer && screen !== 'ai' && !activeStory && !goLiveOpen && !activeLiveSession && <nav aria-label="Main navigation" className="md:hidden fixed bottom-[calc(env(safe-area-inset-bottom)+0.65rem)] left-1/2 z-[60] flex h-[66px] w-[min(74vw,420px)] -translate-x-1/2 items-center justify-between gap-0.5 rounded-full border border-[#7BEFFF]/40 bg-[rgba(7,24,33,0.06)] px-2 py-2 shadow-[0_4px_16px_rgba(0,0,0,0.10),inset_0_1px_0_rgba(255,255,255,0.10),0_0_14px_rgba(0,229,255,0.08)] backdrop-blur-[8px]">
+      {!showComposer && screen !== 'ai' && !activeStory && !goLiveOpen && !activeLiveSession && <nav aria-label="Main navigation" className="md:hidden fixed bottom-[calc(env(safe-area-inset-bottom)+0.65rem)] left-1/2 z-[60] flex h-[66px] w-[min(74vw,420px)] -translate-x-1/2 items-center justify-between gap-0.5 rounded-full border border-[#7BEFFF]/25 bg-[rgba(7,24,33,0.02)] px-2 py-2 shadow-[0_3px_12px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.06),0_0_10px_rgba(0,229,255,0.04)] backdrop-blur-[4px]">
         {([
           { id: 'home', label: 'Home', Icon: Home, active: screen === 'home' },
           { id: 'discover', label: 'Explore', Icon: Compass, active: screen === 'discover' },
