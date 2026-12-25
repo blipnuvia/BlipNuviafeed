@@ -1157,38 +1157,35 @@ VIEWPORT FALLBACK
 }
 
 /* =========================================================
-BLIPNUVIA — MAIN FIVE-ITEM FLOATING NAVIGATION
-DEDICATED TRUE TRANSLUCENT GLASS OVERRIDE
-Targets only .blip-main-floating-nav in page.tsx
+BLIPNUVIA — MAIN FLOATING NAVIGATION GLASS
+Existing navigation only. No redesign.
 ========================================================= */
 
 .blip-main-floating-nav {
-  background: rgba(3, 12, 20, 0.13) !important;
-  background-color: rgba(3, 12, 20, 0.13) !important;
+  background-color: rgba(4, 14, 20, 0.58) !important;
 
-  -webkit-backdrop-filter: blur(5px) saturate(120%);
-  backdrop-filter: blur(5px) saturate(120%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(18px) saturate(145%);
 
-  border-color: rgba(123, 239, 255, 0.32);
+  border-color: rgba(123, 239, 255, 0.40);
 
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.10),
-    inset 0 -1px 0 rgba(0, 229, 255, 0.035),
-    0 5px 18px rgba(0, 0, 0, 0.12),
-    0 0 12px rgba(0, 229, 255, 0.045);
+    0 8px 30px rgba(0, 0, 0, 0.32),
+    0 0 18px rgba(0, 229, 255, 0.08);
 
-  background-clip: padding-box;
+  isolation: isolate;
 }
 
-/* Prevent pseudo-element surfaces from hiding feed content */
+/* Prevent pseudo-elements from painting an opaque
+   background over the navigation surface. */
 
 .blip-main-floating-nav::before,
 .blip-main-floating-nav::after {
-  content: none !important;
-  display: none !important;
+  background: transparent !important;
+  pointer-events: none;
 }
 
-/* Keep individual navigation buttons transparent */
+/* Keep navigation buttons transparent */
 
 .blip-main-floating-nav button {
   background-color: transparent;
@@ -1200,17 +1197,6 @@ Targets only .blip-main-floating-nav in page.tsx
   color: #00e5ff;
 }
 
-/* Mobile glass rendering */
-
-@media (max-width: 767px) {
-  .blip-main-floating-nav {
-    background: rgba(3, 12, 20, 0.13) !important;
-
-    -webkit-backdrop-filter: blur(5px) saturate(120%);
-    backdrop-filter: blur(5px) saturate(120%);
-  }
-}
-
 /* Reduced motion accessibility */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1218,3 +1204,4 @@ Targets only .blip-main-floating-nav in page.tsx
     transition: none;
   }
 }
+
