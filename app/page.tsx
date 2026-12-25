@@ -210,9 +210,6 @@ interface Profile {
   bio: string | null;
   profile_type?: ProfileType | string | null;
   avatar_url?: string | null;
-banner_type?: 'static' | 'live' | null;
-live_banner_url?: string | null;
-live_banner_path?: string | null;
   cover_url?: string | null;
   about?: string | null;
   website?: string | null;
@@ -1257,21 +1254,6 @@ const [inboxSearchQuery, setInboxSearchQuery] = useState('');
   const [editLocation, setEditLocation] = useState('');
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [coverFile, setCoverFile] = useState<File | null>(null);
-  // Live profile banner selection, pending upload, preview, and persisted profile values.
-  const [profileBannerMode, setProfileBannerMode] = useState<'static' | 'live'>('static');
-  const [profileBannerVideo, setProfileBannerVideo] = useState<File | null>(null);
-  const [profileBannerVideoPreview, setProfileBannerVideoPreview] = useState<string>('');
-  const [profileBannerVideoError, setProfileBannerVideoError] = useState<string>('');
-  const [profileBannerVideoLoading, setProfileBannerVideoLoading] = useState(false);
-  const profileBannerVideoInputRef = useRef<HTMLInputElement | null>(null);
-  const profileBannerVideoPreviewRef = useRef<HTMLVideoElement | null>(null);
-  useEffect(() => {
-    return () => {
-      if (profileBannerVideoPreview) URL.revokeObjectURL(profileBannerVideoPreview);
-    };
-  }, [profileBannerVideoPreview]);
-  const PROFILE_BANNER_VIDEO_MAX_DURATION = 15;
-  const PROFILE_BANNER_VIDEO_MAX_SIZE = Number(process.env.NEXT_PUBLIC_PROFILE_BANNER_MAX_SIZE_BYTES) || 50 * 1024 * 1024;
   const [coverCropZoom, setCoverCropZoom] = useState(1);
   const [coverCropX, setCoverCropX] = useState(50);
   const [coverCropY, setCoverCropY] = useState(50);
@@ -2574,9 +2556,6 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setEditAbout(currentUserProfile.about || '');
       setEditWebsite(currentUserProfile.website || '');
       setEditLocation(currentUserProfile.location || '');
-      setProfileBannerMode(currentUserProfile.banner_type === 'live' ? 'live' : 'static');
-      setProfileBannerVideo(null);
-      setProfileBannerVideoPreview(currentUserProfile.banner_type === 'live' ? currentUserProfile.live_banner_url || '' : '');
     }
   }, [currentUserProfile]);
  
@@ -4129,46 +4108,6 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     }
   }
  
-  function handleProfileBannerVideoSelect(file?: File | null) {
-    setProfileBannerVideoError('');
-    if (!file) return;
-    const supportedTypes = ['video/mp4', 'video/webm', 'video/quicktime'];
-    if (!supportedTypes.includes((file.type || '').split(';')[0].trim().toLowerCase())) {
-      setProfileBannerVideoError('Unsupported video MIME type. Choose MP4, WebM, or QuickTime/MOV.');
-      if (profileBannerVideoInputRef.current) profileBannerVideoInputRef.current.value = '';
-      return;
-    }
-    if (file.size > PROFILE_BANNER_VIDEO_MAX_SIZE) {
-      setProfileBannerVideoError('Banner video must be 50 MB or smaller.');
-      if (profileBannerVideoInputRef.current) profileBannerVideoInputRef.current.value = '';
-      return;
-    }
-    const objectUrl = URL.createObjectURL(file);
-    const probe = document.createElement('video');
-    probe.preload = 'metadata';
-    probe.onloadedmetadata = () => {
-      URL.revokeObjectURL(objectUrl);
-      const duration = probe.duration;
-      if (!Number.isFinite(duration) || duration <= 0) {
-        setProfileBannerVideoError('Could not read the video duration. Please choose another video.');
-        return;
-      }
-      if (duration > PROFILE_BANNER_VIDEO_MAX_DURATION) {
-        setProfileBannerVideoError('Banner video must be 15 seconds or shorter.');
-        if (profileBannerVideoInputRef.current) profileBannerVideoInputRef.current.value = '';
-        return;
-      }
-      setProfileBannerVideo(file);
-      setProfileBannerVideoPreview(URL.createObjectURL(file));
-      setProfileBannerMode('live');
-    };
-    probe.onerror = () => {
-      URL.revokeObjectURL(objectUrl);
-      setProfileBannerVideoError('This video cannot be previewed by your browser. Try MP4 or WebM.');
-    };
-    probe.src = objectUrl;
-  }
-
   async function handleSaveSettings(e: React.FormEvent) {
     e.preventDefault();
     if (!supabase || !userId) return;
@@ -4183,61 +4122,6 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         const croppedCover = await createCroppedCoverImage(coverFile);
         coverUrl = await uploadFileToSupabaseStorage(croppedCover, 'covers');
       }
-
-      let bannerType: 'static' | 'live' = profileBannerMode;
-      let liveBannerUrl = currentUserProfile?.live_banner_url || null;
-      let liveBannerPath = currentUserProfile?.live_banner_path || null;
-      let newlyUploadedBannerPath: string | null = null;
-
-      if (bannerType === 'live') {
-        if (profileBannerVideo) {
-          const mime = (profileBannerVideo.type || '').split(';')[0].trim().toLowerCase();
-          if (!['video/mp4', 'video/webm', 'video/quicktime'].includes(mime)) {
-            throw new Error('Live banner must be MP4, WebM, or QuickTime/MOV.');
-          }
-          if (profileBannerVideo.size > PROFILE_BANNER_VIDEO_MAX_SIZE) {
-            throw new Error(`Live banner exceeds the configured ${Math.round(PROFILE_BANNER_VIDEO_MAX_SIZE / (1024 * 1024))} MB size limit.`);
-          }
-          const objectUrl = URL.createObjectURL(profileBannerVideo);
-          try {
-            const duration = await new Promise<number>((resolve, reject) => {
-              const probe = document.createElement('video');
-              probe.preload = 'metadata';
-              probe.onloadedmetadata = () => resolve(probe.duration);
-              probe.onerror = () => reject(new Error('Could not verify live banner video duration.'));
-              probe.src = objectUrl;
-            });
-            if (!Number.isFinite(duration) || duration <= 0 || duration > PROFILE_BANNER_VIDEO_MAX_DURATION) {
-              throw new Error('Live banner video must have a valid duration of 15 seconds or less.');
-            }
-          } finally {
-            URL.revokeObjectURL(objectUrl);
-          }
-          const safeFileName = profileBannerVideo.name
-            .replace(/[^a-zA-Z0-9._-]/g, '_')
-            .replace(/^\.+/, '')
-            .slice(-120) || 'banner-video.mp4';
-          const livePath = `${userId}/banners/${Date.now()}-${safeFileName}`;
-          const { error: bannerUploadError } = await supabase.storage
-            .from('blipnuvia-media')
-            .upload(livePath, profileBannerVideo, { cacheControl: '3600', upsert: false, contentType: mime });
-          if (bannerUploadError) throw new Error(`Live banner upload failed: ${bannerUploadError.message}`);
-          newlyUploadedBannerPath = livePath;
-          const { data: bannerPublicUrlData } = supabase.storage.from('blipnuvia-media').getPublicUrl(livePath);
-          liveBannerUrl = bannerPublicUrlData?.publicUrl || null;
-          if (!liveBannerUrl) {
-            await supabase.storage.from('blipnuvia-media').remove([livePath]);
-            newlyUploadedBannerPath = null;
-            throw new Error('Could not resolve uploaded live banner URL.');
-          }
-          liveBannerPath = livePath;
-        }
-        if (!liveBannerUrl) throw new Error('Choose a live banner video before saving.');
-      } else {
-        liveBannerUrl = null;
-        liveBannerPath = null;
-      }
-
       const cleanHandle = editHandle
         .trim()
         .replace(/^@/, '')
@@ -4254,20 +4138,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         location: editLocation.trim() || null,
         avatar_url: avatarUrl,
         cover_url: coverUrl,
-        banner_type: bannerType,
-        live_banner_url: liveBannerUrl,
-        live_banner_path: liveBannerPath,
       });
-      if (error) {
-        if (newlyUploadedBannerPath) await supabase.storage.from('blipnuvia-media').remove([newlyUploadedBannerPath]);
-        throw error;
-      }
-      if (currentUserProfile?.live_banner_path && currentUserProfile.live_banner_path !== liveBannerPath) {
-        const { error: oldBannerCleanupError } = await supabase.storage
-          .from('blipnuvia-media')
-          .remove([currentUserProfile.live_banner_path]);
-        if (oldBannerCleanupError) console.warn('Old live banner cleanup failed:', oldBannerCleanupError.message);
-      }
+      if (error) throw error;
       setAvatarFile(null);
       setCoverFile(null);
       setSettingsSavedBanner('Profile updated successfully.');
@@ -8390,19 +8262,15 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-bold text-[#888888] mb-1">Profile Banner</label>
-                          <div className="mb-2 grid grid-cols-2 gap-2">
-                            <button type="button" onClick={() => setProfileBannerMode('static')} className={`rounded-xl border px-3 py-2 text-xs font-bold ${profileBannerMode === 'static' ? 'border-[#00E5FF] bg-[#00E5FF]/15 text-[#00E5FF]' : 'border-[#124D60] bg-black text-[#B8C4CC]'}`}>Static Cover</button>
-                            <button type="button" onClick={() => setProfileBannerMode('live')} className={`rounded-xl border px-3 py-2 text-xs font-bold ${profileBannerMode === 'live' ? 'border-[#00E5FF] bg-[#00E5FF]/15 text-[#00E5FF]' : 'border-[#124D60] bg-black text-[#B8C4CC]'}`}>Live Video</button>
-                          </div>
-                          {profileBannerMode === 'static' && <input type="file" accept="image/*" onChange={(e) => setCoverFile(e.target.files?.[0] || null)} className="w-full text-xs text-[#B8C4CC]" />}
-                          {profileBannerMode === 'live' && <>
-                            <input ref={profileBannerVideoInputRef} type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" onChange={(e) => handleProfileBannerVideoSelect(e.target.files?.[0])} className="w-full text-xs text-[#B8C4CC]" />
-                            <p className="mt-1 text-[10px] text-[#78949E]">Banner video: up to 15 seconds and 50 MB maximum by default. Video is saved to your BLIPNUVIA profile.</p>
-                            {profileBannerVideoPreview && <div className="mt-3 overflow-hidden rounded-xl border border-[#1B6578] bg-black"><video src={profileBannerVideoPreview} autoPlay loop muted playsInline preload="metadata" className="h-28 w-full object-cover" /><button type="button" onClick={() => { setProfileBannerVideo(null); setProfileBannerVideoPreview(''); setProfileBannerMode('static'); if (profileBannerVideoInputRef.current) profileBannerVideoInputRef.current.value = ''; }} className="w-full border-t border-[#124D60] px-3 py-2 text-left text-[10px] font-bold text-[#00E5FF]">Remove video and use static cover</button></div>}
-                            {profileBannerVideoError && <p role="alert" className="mt-2 text-[11px] text-red-400">{profileBannerVideoError}</p>}
-                          </>}
-                          <label className="mt-3 block text-[11px] font-bold text-[#888888] mb-1">Static Cover Photo</label>
+                          <label className="block text-[11px] font-bold text-[#888888] mb-1">
+                            Cover Photo
+                          </label>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => setCoverFile(e.target.files?.[0] || null)}
+                            className="w-full text-xs text-[#B8C4CC]"
+                          />
                           {coverPreviewUrl && (
                             <div className="mt-3 space-y-3 rounded-2xl border border-[#15566A] bg-[#071923] p-3">
                               <div className="flex items-center justify-between gap-2.5">
@@ -9073,20 +8941,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
  
                 <div className="relative mx-3 mt-3 h-48 shrink-0 overflow-visible rounded-[1.55rem] border border-[#00D4E8]/45 bg-[#071923] shadow-[0_0_24px_rgba(0,212,232,0.12)] sm:mx-5 sm:h-64">
                   <div className="absolute inset-0 overflow-hidden rounded-[1.5rem]">
-                    {targetProfile?.banner_type === 'live' && (isOwnProfile && profileBannerVideoPreview ? profileBannerVideoPreview : targetProfile.live_banner_url) ? (
-                      <video
-                        ref={profileBannerVideoPreviewRef}
-                        src={isOwnProfile && profileBannerVideoPreview ? profileBannerVideoPreview : targetProfile.live_banner_url || undefined}
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        preload="metadata"
-                        aria-label="Live profile banner video"
-                        className="h-full w-full object-cover"
-                        onError={() => setProfileBannerVideoError('The selected banner video could not be played.')}
-                      />
-                    ) : targetProfile?.cover_url ? (
+                    {targetProfile?.cover_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={targetProfile.cover_url} alt="Profile cover photo" className="h-full w-full object-cover" />
                     ) : <div className="h-full w-full bg-[radial-gradient(ellipse_at_18%_20%,rgba(0,229,255,0.24),transparent_45%),radial-gradient(ellipse_at_85%_80%,rgba(8,123,189,0.3),transparent_48%),linear-gradient(135deg,#06131A,#0A2631)]" />}
@@ -9476,7 +9331,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       </div>}
  
       {/* COMPACT FLOATING BLIPNUVIA NAVIGATION */}
-      {!showComposer && screen !== 'ai' && !activeStory && !goLiveOpen && !activeLiveSession && <nav aria-label="Main navigation" className="md:hidden fixed bottom-[calc(env(safe-area-inset-bottom)+0.65rem)] left-1/2 z-[60] flex h-[66px] w-[min(74vw,420px)] -translate-x-1/2 items-center justify-between gap-0.5 rounded-full border border-[#7BEFFF]/25 bg-[rgba(7,24,33,0.02)] px-2 py-2 shadow-[0_3px_12px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.06),0_0_10px_rgba(0,229,255,0.04)] backdrop-blur-[4px]">
+      {!showComposer && screen !== 'ai' && !activeStory && !goLiveOpen && !activeLiveSession && <nav aria-label="Main navigation" className="md:hidden blip-main-floating-nav">
         {([
           { id: 'home', label: 'Home', Icon: Home, active: screen === 'home' },
           { id: 'discover', label: 'Explore', Icon: Compass, active: screen === 'discover' },
