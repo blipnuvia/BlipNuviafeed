@@ -1,8 +1,8 @@
 // app/page.tsx
- 
- 
+
+
 'use client';
- 
+
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { BlipCallOverlay, type CallSessionRecord } from '@/components/BlipCallOverlay';
@@ -78,13 +78,13 @@ import {
   Contact,
   Pencil,
 } from 'lucide-react';
- 
+
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 const supabase =
   supabaseUrl && supabaseAnonKey ? createClient(supabaseUrl, supabaseAnonKey) : null;
- 
- 
+
+
 // Deduplicated notification creation. The database RPC enforces the deduplication window.
 async function sendNotification({
   recipientId,
@@ -113,7 +113,7 @@ async function sendNotification({
   if (error) throw error;
   return data as string | null;
 }
- 
+
 // Connection-request decisions are performed by the database RPC.
 async function respondToConnectionRequest(
   requestId: string,
@@ -127,7 +127,7 @@ async function respondToConnectionRequest(
   if (error) throw error;
   return data as { request_id: string; status: 'accepted' | 'declined' };
 }
- 
+
 // Private media is exposed only through short-lived signed URLs.
 async function getPrivateSignedUrl(
   bucket: 'blipnuvia-message-media' | 'blipnuvia-sounds-private',
@@ -141,7 +141,7 @@ async function getPrivateSignedUrl(
   if (error) throw error;
   return data.signedUrl;
 }
- 
+
 function upsertById<T extends { id?: string | number }>(
   previous: T[],
   incoming: T | null | undefined
@@ -154,7 +154,7 @@ function upsertById<T extends { id?: string | number }>(
   rows.set(incoming.id, { ...rows.get(incoming.id), ...incoming });
   return Array.from(rows.values());
 }
- 
+
 type Screen =
   | 'home'
   | 'discover'
@@ -176,7 +176,7 @@ type Screen =
   | 'opportunities'
   | 'transparency'
   | 'info';
- 
+
 type HomeTab = 'For You' | 'Following' | 'Communities' | 'Explore';
 type ProfileType = 'Personal' | 'Creator' | 'Business' | 'Professional';
 type SearchCategory =
@@ -189,7 +189,7 @@ type SearchCategory =
   | 'Topics'
   | 'Communities'
   | 'Businesses';
- 
+
 type SoundTab =
   | 'Recommended'
   | 'Trending'
@@ -198,11 +198,11 @@ type SoundTab =
   | 'Your Audio'
   | 'Favorites'
   | 'Recently Used';
- 
+
 type VisibilityOption = 'everyone' | 'followers' | 'none';
 type ListVisibilityOption = 'everyone' | 'followers' | 'only_me';
 type LikedVisibilityOption = 'everyone' | 'only_me';
- 
+
 interface Profile {
   id: string;
   full_name: string | null;
@@ -225,7 +225,7 @@ live_banner_path?: string | null;
   age_tier?: 'teen' | 'adult' | null;
   is_adult?: boolean | null;
 }
- 
+
 interface Community {
   id: number;
   creator_id: string;
@@ -238,7 +238,7 @@ interface Community {
   is_adult_only?: boolean | null;
   created_at: string;
 }
- 
+
 interface CommunityMember {
   id: number;
   community_id: number;
@@ -246,7 +246,7 @@ interface CommunityMember {
   role: string;
   created_at: string;
 }
- 
+
 interface SoundItem {
   id: string;
   creator_id: string;
@@ -263,19 +263,19 @@ interface SoundItem {
   rights_confirmed?: boolean | null;
   created_at: string;
 }
- 
+
 interface SoundFavorite {
   id?: number | string;
   sound_id: string;
   user_id: string;
   created_at?: string;
 }
- 
+
 interface SoundUsageCount {
   sound_id: string;
   usage_count: number;
 }
- 
+
 interface Post {
   id: number;
   user_id: string | null;
@@ -297,13 +297,13 @@ interface Post {
   is_adult_only?: boolean | null;
   created_at: string;
 }
- 
+
 interface PostLike {
   post_id: number;
   user_id: string;
   created_at?: string;
 }
- 
+
 interface CommentItem {
   id: number;
   post_id: number;
@@ -312,21 +312,21 @@ interface CommentItem {
   body: string;
   created_at: string;
 }
- 
+
 interface FollowItem {
   id: number;
   follower_id: string;
   following_id: string;
   created_at: string;
 }
- 
+
 interface SavedPost {
   id: number;
   user_id: string;
   post_id: number;
   created_at: string;
 }
- 
+
 interface StoryItem {
   id: number;
   author_id: string;
@@ -337,7 +337,7 @@ interface StoryItem {
   expires_at?: string | null;
   created_at: string;
 }
- 
+
 interface MessageItem {
   id: number;
   sender_id: string;
@@ -349,7 +349,7 @@ interface MessageItem {
   delivered_at?: string | null;
   read_at?: string | null;
 }
- 
+
 interface LocalChatAttachment {
   kind: 'voice' | 'sticker' | 'post' | 'file';
   audioUrl?: string;
@@ -358,7 +358,7 @@ interface LocalChatAttachment {
   sharedPostId?: number;
   fileName?: string;
 }
- 
+
 interface NotificationItem {
   id: string;
   type: 'like' | 'comment' | 'follow' | 'message' | 'community' | 'system';
@@ -368,7 +368,7 @@ interface NotificationItem {
   post_id?: number;
   community_id?: number;
 }
- 
+
 interface PostDraft {
   id: string;
   title: string;
@@ -381,7 +381,7 @@ interface PostDraft {
   sound_id?: string | null;
   savedAt: string;
 }
- 
+
 interface VideoTextOverlay {
   id: string;
   text: string;
@@ -395,7 +395,7 @@ interface VideoTextOverlay {
   startTime: number;
   endTime: number;
 }
- 
+
 interface VideoStickerOverlay {
   id: string;
   emoji: string;
@@ -403,7 +403,7 @@ interface VideoStickerOverlay {
   yPercent: number;
   scale: number;
 }
- 
+
 interface VideoEditorSnapshot {
   trimStart: number;
   trimEnd: number;
@@ -417,7 +417,7 @@ interface VideoEditorSnapshot {
   soundStartOffset: number;
   selectedSoundId: string | null;
 }
- 
+
 interface VideoProjectDraft {
   id: string;
   caption: string;
@@ -436,7 +436,7 @@ interface VideoProjectDraft {
   soundStartOffset: number;
   savedAt: string;
 }
- 
+
 interface UserSettingsState {
   isPrivateAccount: boolean;
   defaultPostVisibility: 'public' | 'followers' | 'private';
@@ -475,7 +475,7 @@ interface UserSettingsState {
   fontScale: 'normal' | 'large' | 'xlarge';
   highContrastMode: boolean;
 }
- 
+
 const DEFAULT_USER_SETTINGS: UserSettingsState = {
   isPrivateAccount: false,
   defaultPostVisibility: 'public',
@@ -514,7 +514,7 @@ const DEFAULT_USER_SETTINGS: UserSettingsState = {
   fontScale: 'normal',
   highContrastMode: false,
 };
- 
+
 const CHAT_WALLPAPERS: { id: string; label: string; className: string }[] = [
   { id: 'pitch-black', label: 'Pitch Black', className: 'bg-[#000000]' },
   {
@@ -534,9 +534,9 @@ const CHAT_WALLPAPERS: { id: string; label: string; className: string }[] = [
       'bg-[linear-gradient(160deg,rgba(0,229,255,0.16)_0%,#090909_48%,rgba(8,123,189,0.20)_100%)]',
   },
 ];
- 
+
 const BLIPNUVIA_STICKERS = ['🔥', '💖', '🚀', '✨', '🎉', '👏', '💜', '⚡', '🎯', '🤝', '👑', '🌟'];
- 
+
 const APPROVED_AUDIO_MIMES = new Set([
   'audio/mpeg',
   'audio/mp3',
@@ -549,7 +549,7 @@ const APPROVED_AUDIO_MIMES = new Set([
   'audio/m4a',
   'audio/x-m4a',
 ]);
- 
+
 const SOUND_CATEGORIES = [
   'Original Audio',
   'Voiceover & Spoken',
@@ -560,7 +560,7 @@ const SOUND_CATEGORIES = [
   'Education & Tips',
   'Sound Effects',
 ];
- 
+
 const VIDEO_FILTERS: { id: string; label: string; cssFilter: string }[] = [
   { id: 'none', label: 'Original', cssFilter: 'none' },
   { id: 'vivid', label: 'Vivid Neon', cssFilter: 'contrast(1.16) saturate(1.32)' },
@@ -570,7 +570,7 @@ const VIDEO_FILTERS: { id: string; label: string; cssFilter: string }[] = [
   { id: 'fade', label: 'Matte Film', cssFilter: 'contrast(0.9) brightness(1.06) saturate(0.85)' },
   { id: 'crisp', label: 'HD Crisp', cssFilter: 'contrast(1.22) brightness(1.03)' },
 ];
- 
+
 const VIDEO_EFFECTS: { id: string; label: string; badge: string }[] = [
   { id: 'none', label: 'None', badge: 'Off' },
   { id: 'pulse', label: 'Beat Pulse', badge: 'Zoom' },
@@ -578,7 +578,7 @@ const VIDEO_EFFECTS: { id: string; label: string; badge: string }[] = [
   { id: 'vignette', label: 'Cinema Vignette', badge: 'Focus' },
   { id: 'mirror', label: 'Horizontal Flip', badge: 'Mirror' },
 ];
- 
+
 function normalizeAudioMimeType(rawMime: string, fileName?: string): string {
   const base = (rawMime || '').split(';')[0].trim().toLowerCase();
   if (APPROVED_AUDIO_MIMES.has(base)) return base;
@@ -597,7 +597,7 @@ function normalizeAudioMimeType(rawMime: string, fileName?: string): string {
   }
   return base;
 }
- 
+
 function getSupportedRecorderAudioMime(): { fullMime: string; baseMime: string; ext: string } | null {
   if (typeof window === 'undefined' || typeof MediaRecorder === 'undefined') return null;
   const candidates = [
@@ -618,7 +618,7 @@ function getSupportedRecorderAudioMime(): { fullMime: string; baseMime: string; 
   }
   return null;
 }
- 
+
 function formatDurationSeconds(sec?: number | null): string {
   if (!sec || !Number.isFinite(sec) || sec <= 0) return '0:00';
   const total = Math.round(sec);
@@ -626,7 +626,7 @@ function formatDurationSeconds(sec?: number | null): string {
   const rem = total % 60;
   return `${mins}:${rem < 10 ? '0' : ''}${rem}`;
 }
- 
+
 function BlipNuviaVerifiedBadge({ size = 14 }: { size?: number }) {
   return (
     <span
@@ -663,7 +663,7 @@ function BlipNuviaVerifiedBadge({ size = 14 }: { size?: number }) {
     </span>
   );
 }
- 
+
 function BlipNuviaOnlineDot({ size = 'sm' }: { size?: 'sm' | 'md' }) {
   const dims = size === 'md' ? 'h-3 w-3' : 'h-2.5 w-2.5';
   return (
@@ -674,7 +674,7 @@ function BlipNuviaOnlineDot({ size = 'sm' }: { size?: 'sm' | 'md' }) {
     />
   );
 }
- 
+
 function BlipNuviaOrbitalBLogo({
   iconOnly = false,
   size = 44,
@@ -760,11 +760,11 @@ function BlipNuviaOrbitalBLogo({
     </div>
   );
 }
- 
+
 function BlipNuviaBrandMark() {
   return <BlipNuviaOrbitalBLogo />;
 }
- 
+
 function BlipNuviaAIRobot({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
   const dims =
     size === 'lg' ? 'h-20 w-20' : size === 'sm' ? 'h-10 w-10' : 'h-14 w-14';
@@ -796,7 +796,7 @@ function BlipNuviaAIRobot({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
     </div>
   );
 }
- 
+
 function getInitials(name?: string | null, handle?: string | null) {
   const source = (name || handle || 'B').trim();
   const parts = source.split(/\s+/);
@@ -805,7 +805,7 @@ function getInitials(name?: string | null, handle?: string | null) {
   }
   return source.slice(0, 2).toUpperCase();
 }
- 
+
 function calculateAgeFromBirthDate(birthDate: string, now = new Date()): number {
   const dob = new Date(`${birthDate}T00:00:00`);
   if (!birthDate || Number.isNaN(dob.getTime())) return -1;
@@ -814,7 +814,7 @@ function calculateAgeFromBirthDate(birthDate: string, now = new Date()): number 
   if (monthDelta < 0 || (monthDelta === 0 && now.getDate() < dob.getDate())) age -= 1;
   return age;
 }
- 
+
 function formatTimeAgo(dateStr: string) {
   const diffSec = Math.max(1, Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000));
   if (diffSec < 60) return `${diffSec}s ago`;
@@ -825,7 +825,7 @@ function formatTimeAgo(dateStr: string) {
   const diffDay = Math.floor(diffHr / 24);
   return `${diffDay}d ago`;
 }
- 
+
 function renderRichCaption(
   text: string,
   onHashtagClick: (tag: string) => void,
@@ -868,9 +868,9 @@ function renderRichCaption(
     return <React.Fragment key={idx}>{part}</React.Fragment>;
   });
 }
- 
+
 const STORY_MAX_AGE_MS = 24 * 60 * 60 * 1000;
- 
+
 function isStoryWithin24Hours(story: StoryItem, now = Date.now()): boolean {
   const createdAt = new Date(story.created_at).getTime();
   if (!Number.isFinite(createdAt) || now - createdAt >= STORY_MAX_AGE_MS) return false;
@@ -880,7 +880,7 @@ function isStoryWithin24Hours(story: StoryItem, now = Date.now()): boolean {
   }
   return true;
 }
- 
+
 export default function BlipNuviaApp() {
   const [screen, setScreen] = useState<Screen>('home');
   const [homeTab, setHomeTab] = useState<HomeTab>('For You');
@@ -904,14 +904,14 @@ export default function BlipNuviaApp() {
       url?: string;
     }>;
   } | null>(null);
- 
+
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearchQuery(searchQuery.trim());
     }, 400);
     return () => clearTimeout(timer);
   }, [searchQuery]);
- 
+
   useEffect(() => {
     if ((screen !== 'discover' && screen !== 'search') || !focusDiscoverSearch) return;
     const frame = window.requestAnimationFrame(() => {
@@ -920,7 +920,7 @@ export default function BlipNuviaApp() {
     setFocusDiscoverSearch(false);
     return () => window.cancelAnimationFrame(frame);
   }, [screen, focusDiscoverSearch]);
- 
+
   useEffect(() => {
     const q = debouncedSearchQuery;
     if ((screen !== 'discover' && screen !== 'search') || q.length < 2) {
@@ -978,10 +978,10 @@ export default function BlipNuviaApp() {
       controller.abort();
     };
   }, [debouncedSearchQuery, searchCategory, screen]);
- 
+
   const topTabTouchStart = useRef<{ x: number; y: number } | null>(null);
   const homeTabs: HomeTab[] = ['For You', 'Following', 'Explore', 'Communities'];
- 
+
   function handleHomeTabTouchStart(event: React.TouchEvent<HTMLElement>) {
     if (event.touches.length !== 1) {
       topTabTouchStart.current = null;
@@ -993,17 +993,17 @@ export default function BlipNuviaApp() {
       y: event.touches[0].clientY,
     };
   }
- 
+
   function handleHomeTabTouchEnd(event: React.TouchEvent<HTMLElement>) {
     event.stopPropagation();
     const start = topTabTouchStart.current;
     topTabTouchStart.current = null;
     if (!start || event.changedTouches.length !== 1) return;
- 
+
     const dx = event.changedTouches[0].clientX - start.x;
     const dy = event.changedTouches[0].clientY - start.y;
     if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
- 
+
     setHomeTab((current) => {
       const index = homeTabs.indexOf(current);
       if (index < 0) return current;
@@ -1013,7 +1013,7 @@ export default function BlipNuviaApp() {
       return nextTab;
     });
   }
- 
+
   useEffect(() => {
     document.documentElement.style.minHeight = '100%';
     document.body.style.minHeight = '100%';
@@ -1021,7 +1021,7 @@ export default function BlipNuviaApp() {
    document.body.style.height = '100dvh';
    document.body.style.overflow = 'hidden';
   }, []);
- 
+
 // Auth & User State
   const [userId, setUserId] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
@@ -1037,7 +1037,7 @@ export default function BlipNuviaApp() {
   const [authError, setAuthError] = useState('');
   const [authNotice, setAuthNotice] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
- 
+
   // Real Database Records
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
@@ -1059,7 +1059,7 @@ export default function BlipNuviaApp() {
   const [communityMembers, setCommunityMembers] = useState<CommunityMember[]>([]);
   const [loadingData, setLoadingData] = useState(true);
   const [dbError, setDbError] = useState('');
- 
+
   // BLIPNUVIA SOUNDS STATE (Supabase public.sounds, sound_favorites, sound_usage_counts, private bucket)
   const [sounds, setSounds] = useState<SoundItem[]>([]);
   const [soundFavorites, setSoundFavorites] = useState<SoundFavorite[]>([]);
@@ -1074,7 +1074,7 @@ export default function BlipNuviaApp() {
     Record<string, { url: string; expiresAt: number }>
   >({});
   const soundAudioPlayerRef = useRef<HTMLAudioElement | null>(null);
- 
+
   // Sound Upload & Voice Clip Recording Modals
   const [showSoundUploadModal, setShowSoundUploadModal] = useState(false);
   const [soundUploadFile, setSoundUploadFile] = useState<File | null>(null);
@@ -1089,7 +1089,7 @@ export default function BlipNuviaApp() {
   const [uploadingSound, setUploadingSound] = useState(false);
   const [soundUploadError, setSoundUploadError] = useState('');
   const soundFileInputRef = useRef<HTMLInputElement | null>(null);
- 
+
   // Voice Clip Recorder State
   const [showVoiceSoundModal, setShowVoiceSoundModal] = useState(false);
   const [voiceClipState, setVoiceClipState] = useState<'idle' | 'recording' | 'paused' | 'recorded'>('idle');
@@ -1105,18 +1105,18 @@ export default function BlipNuviaApp() {
   const voiceClipRecorderRef = useRef<MediaRecorder | null>(null);
   const voiceClipChunksRef = useRef<Blob[]>([]);
   const voiceClipTimerRef = useRef<NodeJS.Timeout | null>(null);
- 
+
   // Sound Reporting Modal State
   const [reportingSound, setReportingSound] = useState<SoundItem | null>(null);
   const [soundReportReason, setSoundReportReason] = useState('');
   const [submittingSoundReport, setSubmittingSoundReport] = useState(false);
- 
+
   // Reposts, Polls, Collections & Privacy Preferences (persisted in localStorage)
   const [repostedIds, setRepostedIds] = useState<number[]>([]);
   const [userSettings, setUserSettings] = useState<UserSettingsState>(DEFAULT_USER_SETTINGS);
   const [activeSettingsSection, setActiveSettingsSection] = useState<string>('overview');
   const [newMutedKeyword, setNewMutedKeyword] = useState('');
- 
+
   // Composer & Story Modal (Real File Upload + Camera + Drafts + Visibility + Hashtags/Mentions/Permissions + Sound)
   const [showComposer, setShowComposer] = useState(false);
   const [showGifPicker, setShowGifPicker] = useState(false);
@@ -1146,10 +1146,10 @@ export default function BlipNuviaApp() {
   const galleryInputRef = useRef<HTMLInputElement | null>(null);
   const cameraPhotoInputRef = useRef<HTMLInputElement | null>(null);
   const cameraVideoInputRef = useRef<HTMLInputElement | null>(null);
- 
+
   // Story Viewer State
   const [activeStory, setActiveStory] = useState<StoryItem | null>(null);
- 
+
   // Community Creation & Detail
   const [showCommunityModal, setShowCommunityModal] = useState(false);
   const [commName, setCommName] = useState('');
@@ -1158,7 +1158,7 @@ export default function BlipNuviaApp() {
   const [commRules, setCommRules] = useState('');
   const [selectedCommunityId, setSelectedCommunityId] = useState<number | null>(null);
   const [activeCommunityDetailId, setActiveCommunityDetailId] = useState<number | null>(null);
- 
+
   // Public Profile & Social Modals + Profile Menu (Three Slanted Lines) + QR Code
   const [viewingProfileId, setViewingProfileId] = useState<string | null>(null);
   const [quickActionProfile, setQuickActionProfile] = useState<Profile | null>(null);
@@ -1183,13 +1183,13 @@ export default function BlipNuviaApp() {
   const [showActivityModal, setShowActivityModal] = useState(false);
   const [showSwitchAccountModal, setShowSwitchAccountModal] = useState(false);
   const [shareToast, setShareToast] = useState<string>('');
- 
+
   // Comments & Replies & Post Menu
   const [openCommentsPostId, setOpenCommentsPostId] = useState<number | null>(null);
   const [openMenuPostId, setOpenMenuPostId] = useState<number | null>(null);
   const [commentText, setCommentText] = useState('');
   const [replyingToCommentId, setReplyingToCommentId] = useState<number | null>(null);
- 
+
   // Inbox & Enhanced Chat Controls
   const [inboxSection, setInboxSection] = useState<'chats' | 'contacts' | 'calls' | 'video'>('chats');
 const [inboxSearchQuery, setInboxSearchQuery] = useState('');
@@ -1233,7 +1233,7 @@ const [inboxSearchQuery, setInboxSearchQuery] = useState('');
   const [localChatAttachments, setLocalChatAttachments] = useState<
     Record<string, LocalChatAttachment[]>
   >({});
- 
+
   // Chat Voice Note Recording
   const [isRecordingChatVoice, setIsRecordingChatVoice] = useState(false);
   const [chatVoiceBlob, setChatVoiceBlob] = useState<Blob | null>(null);
@@ -1246,7 +1246,7 @@ const [inboxSearchQuery, setInboxSearchQuery] = useState('');
   const msgCameraInputRef = useRef<HTMLInputElement | null>(null);
   const msgVideoInputRef = useRef<HTMLInputElement | null>(null);
   const msgDocInputRef = useRef<HTMLInputElement | null>(null);
- 
+
   // Profile / Settings Edit (with Avatar & Cover Upload + Profile Type)
   const [editFullName, setEditFullName] = useState('');
   const [editHandle, setEditHandle] = useState('');
@@ -1286,7 +1286,7 @@ const [inboxSearchQuery, setInboxSearchQuery] = useState('');
   const [messageEditBody, setMessageEditBody] = useState('');
   const [undoMessage, setUndoMessage] = useState<{ id: number; body: string } | null>(null);
   const undoMessageTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
- 
+
   // BlipNuvia AI State (Unified Composer with + Menu: Voice Note, Photos, Videos, Files)
   const [aiMessages, setAiMessages] = useState<
     {
@@ -1317,11 +1317,11 @@ const [inboxSearchQuery, setInboxSearchQuery] = useState('');
   const aiImageInputRef = useRef<HTMLInputElement | null>(null);
   const aiVideoInputRef = useRef<HTMLInputElement | null>(null);
   const aiDocInputRef = useRef<HTMLInputElement | null>(null);
- 
+
   // COMPLETE VIDEO CREATION, EDITING STUDIO & PUBLISHING PIPELINE STATE
   type EditorStage = 'create' | 'edit' | 'publish';
   type EditorToolTab = 'sound' | 'text' | 'stickers' | 'filters' | 'effects' | 'voiceover' | 'trim' | 'audio';
- 
+
   const [editorStage, setEditorStage] = useState<EditorStage>('create');
   const [editorToolTab, setEditorToolTab] = useState<EditorToolTab>('sound');
   const [editorVideoFile, setEditorVideoFile] = useState<File | null>(null);
@@ -1329,7 +1329,7 @@ const [inboxSearchQuery, setInboxSearchQuery] = useState('');
   const [editorVideoDuration, setEditorVideoDuration] = useState<number>(0);
   const [editorCurrentTime, setEditorCurrentTime] = useState<number>(0);
   const [editorIsPlaying, setEditorIsPlaying] = useState<boolean>(false);
- 
+
   // Camera Recording inside Stage 1
   const [isCameraOpen, setIsCameraOpen] = useState(false);
   const [cameraFacingMode, setCameraFacingMode] = useState<'user' | 'environment'>('environment');
@@ -1341,7 +1341,7 @@ const [inboxSearchQuery, setInboxSearchQuery] = useState('');
   const videoMediaRecorderRef = useRef<MediaRecorder | null>(null);
   const videoRecordedChunksRef = useRef<Blob[]>([]);
   const videoRecordTimerRef = useRef<NodeJS.Timeout | null>(null);
- 
+
   // Editor Studio Controls (Stage 2)
   const [trimStart, setTrimStart] = useState<number>(0);
   const [trimEnd, setTrimEnd] = useState<number>(0);
@@ -1357,7 +1357,7 @@ const [inboxSearchQuery, setInboxSearchQuery] = useState('');
   const [soundVolume, setSoundVolume] = useState<number>(0.85);
   const [voiceoverVolume, setVoiceoverVolume] = useState<number>(1);
   const [soundStartOffset, setSoundStartOffset] = useState<number>(0);
- 
+
   // Voice-over inside Video Editor
   const [isRecordingEditorVO, setIsRecordingEditorVO] = useState(false);
   const [editorVOSeconds, setEditorVOSeconds] = useState(0);
@@ -1367,16 +1367,16 @@ const [inboxSearchQuery, setInboxSearchQuery] = useState('');
   const editorVORecorderRef = useRef<MediaRecorder | null>(null);
   const editorVOChunksRef = useRef<Blob[]>([]);
   const editorVOTimerRef = useRef<NodeJS.Timeout | null>(null);
- 
+
   // In-Editor Add Sound Drawer
   const [showEditorSoundSheet, setShowEditorSoundSheet] = useState(false);
   const [editorSoundTab, setEditorSoundTab] = useState<SoundTab>('Recommended');
   const [editorSoundSearch, setEditorSoundSearch] = useState('');
- 
+
   // Undo / Redo History Stacks
   const [editorUndoStack, setEditorUndoStack] = useState<VideoEditorSnapshot[]>([]);
   const [editorRedoStack, setEditorRedoStack] = useState<VideoEditorSnapshot[]>([]);
- 
+
   // Publishing Preparation (Stage 3 & 4)
   const [editorCaption, setEditorCaption] = useState('');
   const [editorHashtags, setEditorHashtags] = useState('');
@@ -1391,13 +1391,13 @@ const [inboxSearchQuery, setInboxSearchQuery] = useState('');
   const [videoDrafts, setVideoDrafts] = useState<VideoProjectDraft[]>([]);
   const [publishingEditedVideo, setPublishingEditedVideo] = useState(false);
   const [editorPublishStatus, setEditorPublishStatus] = useState('');
- 
+
   const editorInputRef = useRef<HTMLInputElement | null>(null);
   const editorPreviewVideoRef = useRef<HTMLVideoElement | null>(null);
   const editorPreviewSoundAudioRef = useRef<HTMLAudioElement | null>(null);
   const editorPreviewVOAudioRef = useRef<HTMLAudioElement | null>(null);
- 
- 
+
+
   // Restored state from the earlier BlipNuvia source: reporting, comment controls, downloads and immersive video.
   const [fullScreenVideoPostId, setFullScreenVideoPostId] = useState<number | null>(null);
   const [videoPlaybackSpeed, setVideoPlaybackSpeed] = useState<number>(1);
@@ -1419,7 +1419,7 @@ const [reportTarget, setReportTarget] = useState<{
     label: string;
   } | null>(null);
 const lastTapTimeRef = useRef<Record<number, number>>({});
- 
+
   // Restored handlers from the earlier BlipNuvia source.
   async function handleDownloadMedia(post: Post) {
     if (post.allow_downloads === false) {
@@ -1456,7 +1456,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setDownloadingPostId(null);
     }
   }
- 
+
   function handleVideoDoubleTap(postId: number) {
     const now = Date.now();
     const last = lastTapTimeRef.current[postId] || 0;
@@ -1471,7 +1471,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     }
     lastTapTimeRef.current[postId] = now;
   }
- 
+
   async function handleToggleCommentLike(commentId: number) {
     if (!supabase || !userId) {
       setShowAuthModal(true);
@@ -1492,7 +1492,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setCommentLikes((prev) => [...prev, { comment_id: commentId, user_id: userId }]);
     }
   }
- 
+
   async function handleSaveEditedComment(commentId: number) {
     if (!supabase || !userId || !editingCommentBody.trim()) return;
     await supabase
@@ -1504,13 +1504,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     setEditingCommentBody('');
     await loadAllData(userId);
   }
- 
+
   async function handleDeleteComment(commentId: number) {
     if (!supabase || !userId) return;
     await supabase.from('comments').delete().eq('id', commentId);
     await loadAllData(userId);
   }
- 
+
   async function handleSubmitReport(e: React.FormEvent) {
     e.preventDefault();
     if (!supabase || !userId || !reportTarget || !reportReason.trim()) {
@@ -1535,7 +1535,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setSubmittingReport(false);
     }
   }
- 
+
   function handleExportUserData() {
     if (!userId) {
       setShowAuthModal(true);
@@ -1559,7 +1559,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     URL.revokeObjectURL(url);
     showToast('Your BlipNuvia data archive has been downloaded.');
   }
- 
+
   const profileMap = useMemo(() => {
     const map: Record<string, Profile> = {};
     profiles.forEach((p) => {
@@ -1567,7 +1567,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     });
     return map;
   }, [profiles]);
- 
+
   const activeStories = useMemo(
     () =>
       stories.filter(
@@ -1619,7 +1619,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     () => new Set(activeLiveSession?.host_id ? [activeLiveSession.host_id] : []),
     [activeLiveSession]
   );
- 
+
   useEffect(() => {
     const pruneExpiredStories = () => {
       const now = Date.now();
@@ -1636,11 +1636,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     const interval = window.setInterval(pruneExpiredStories, 60 * 1000);
     return () => window.clearInterval(interval);
   }, []);
- 
+
   useEffect(() => {
     if (activeStory && !isStoryWithin24Hours(activeStory)) setActiveStory(null);
   }, [activeStory]);
- 
+
   const handleToProfileMap = useMemo(() => {
     const map: Record<string, Profile> = {};
     profiles.forEach((p) => {
@@ -1650,7 +1650,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     });
     return map;
   }, [profiles]);
- 
+
   const communityMap = useMemo(() => {
     const map: Record<number, Community> = {};
     communities.forEach((c) => {
@@ -1658,7 +1658,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     });
     return map;
   }, [communities]);
- 
+
   const soundMap = useMemo(() => {
     const map: Record<string, SoundItem> = {};
     sounds.forEach((s) => {
@@ -1666,14 +1666,14 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     });
     return map;
   }, [sounds]);
- 
+
   const favoriteSoundIds = useMemo(() => {
     if (!userId) return new Set<string>();
     return new Set(
       soundFavorites.filter((f) => f.user_id === userId).map((f) => f.sound_id)
     );
   }, [soundFavorites, userId]);
- 
+
   const currentUserProfile = userId ? profileMap[userId] || null : null;
   useEffect(() => {
     try {
@@ -1690,7 +1690,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setSavedAccounts([]);
     }
   }, []);
- 
+
   useEffect(() => {
     if (!userEmail || !currentUserProfile) return;
     const account = {
@@ -1705,8 +1705,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       return next;
     });
   }, [userEmail, currentUserProfile]);
- 
- 
+
+
   // Load local persistence (drafts, video drafts, recent sounds, settings, reposts, chat preferences)
   useEffect(() => {
     try {
@@ -1738,7 +1738,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       // Ignore storage errors
     }
   }, []);
- 
+
   function recordRecentSound(soundId: string) {
     setRecentSoundIds((prev) => {
       const next = [soundId, ...prev.filter((id) => id !== soundId)].slice(0, 20);
@@ -1750,7 +1750,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       return next;
     });
   }
- 
+
   function updateUserSettings(patch: Partial<UserSettingsState>) {
     setUserSettings((prev) => {
       const next = { ...prev, ...patch };
@@ -1762,7 +1762,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       return next;
     });
   }
- 
+
   function persistChatPrefs(next: {
     pinnedChats?: string[];
     starredChats?: string[];
@@ -1789,7 +1789,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       // Ignore storage errors
     }
   }
- 
+
   function saveDraftsToStorage(nextDrafts: PostDraft[]) {
     setDrafts(nextDrafts);
     try {
@@ -1798,7 +1798,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       // Ignore storage errors
     }
   }
- 
+
   function saveVideoDraftsToStorage(nextDrafts: VideoProjectDraft[]) {
     setVideoDrafts(nextDrafts);
     try {
@@ -1807,12 +1807,12 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       // Ignore storage errors
     }
   }
- 
+
   function showToast(msg: string) {
     setShareToast(msg);
     setTimeout(() => setShareToast(''), 2800);
   }
- 
+
   async function uploadFileToSupabaseStorage(file: File, folder: string): Promise<string> {
     if (!supabase || !userId) {
       throw new Error('Sign in required to upload media.');
@@ -1836,7 +1836,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     }
     return data.publicUrl;
   }
- 
+
   // PRIVATE SOUNDS BUCKET SIGNED URL HELPER (blipnuvia-sounds-private)
   async function getSignedSoundPlaybackUrl(sound: SoundItem, forceRefresh = false): Promise<string> {
     if (!supabase) {
@@ -1864,7 +1864,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     }));
     return data.signedUrl;
   }
- 
+
   function canUseSoundInCreation(sound: SoundItem): { allowed: boolean; reason?: string } {
     if (sound.moderation_status && sound.moderation_status !== 'approved') {
       return {
@@ -1885,7 +1885,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     }
     return { allowed: true };
   }
- 
+
   async function handleTogglePlaySound(sound: SoundItem) {
     if (playingSoundId === sound.id) {
       if (soundAudioPlayerRef.current) {
@@ -1924,7 +1924,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setSoundPlaybackLoadingId(null);
     }
   }
- 
+
   async function handleToggleFavoriteSound(soundId: string) {
     if (!supabase || !userId) {
       setShowAuthModal(true);
@@ -1957,7 +1957,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     }
     await loadAllData(userId);
   }
- 
+
   async function handleDeleteOwnSound(sound: SoundItem) {
     if (!supabase || !userId || sound.creator_id !== userId) {
       showToast('You can only delete sounds you created.');
@@ -1995,7 +1995,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     showToast('Sound deleted cleanly from storage and database.');
     await loadAllData(userId);
   }
- 
+
   async function handleSubmitSoundReport(e: React.FormEvent) {
     e.preventDefault();
     if (!supabase || !userId || !reportingSound) {
@@ -2021,7 +2021,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setSubmittingSoundReport(false);
     }
   }
- 
+
   function handleSelectSoundUploadFile(file: File | null) {
     setSoundUploadError('');
     if (!file) return;
@@ -2056,7 +2056,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       }
     };
   }
- 
+
   async function handleUploadOriginalSound(e: React.FormEvent) {
     e.preventDefault();
     if (!supabase || !userId) {
@@ -2138,7 +2138,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setUploadingSound(false);
     }
   }
- 
+
   // VOICE CLIP RECORDER (MEDIA RECORDER WITH CODEC NORMALISATION)
   async function handleStartVoiceClipRecording() {
     setVoiceClipError('');
@@ -2182,7 +2182,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       );
     }
   }
- 
+
   function handlePauseResumeVoiceClip() {
     const rec = voiceClipRecorderRef.current;
     if (!rec) return;
@@ -2205,7 +2205,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setVoiceClipError('Pause/resume is not supported on this device browser.');
     }
   }
- 
+
   function handleStopVoiceClipRecording() {
     const rec = voiceClipRecorderRef.current;
     if (rec && (rec.state === 'recording' || rec.state === 'paused')) {
@@ -2216,7 +2216,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       voiceClipTimerRef.current = null;
     }
   }
- 
+
   function handleResetVoiceClipRecorder() {
     handleStopVoiceClipRecording();
     if (voiceClipUrl) URL.revokeObjectURL(voiceClipUrl);
@@ -2226,7 +2226,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     setVoiceClipState('idle');
     setVoiceClipError('');
   }
- 
+
   async function handleSaveVoiceClipToSounds(e: React.FormEvent) {
     e.preventDefault();
     if (!supabase || !userId) {
@@ -2296,7 +2296,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setSavingVoiceClip(false);
     }
   }
- 
+
   // SELECT SOUND FOR VIDEO EDITOR OR COMPOSER
   async function handleSelectSoundForVideo(sound: SoundItem) {
     const check = canUseSoundInCreation(sound);
@@ -2320,7 +2320,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       showToast(err instanceof Error ? err.message : 'Could not attach sound.');
     }
   }
- 
+
   async function loadAllData(activeUid?: string | null) {
     if (!supabase) {
       setDbError('Supabase environment variables are not configured.');
@@ -2357,7 +2357,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         supabase.from('sound_favorites').select('*'),
         supabase.from('sound_usage_counts').select('*'),
       ]);
- 
+
       if (postsRes.error) {
         setDbError(postsRes.error.message);
       }
@@ -2386,7 +2386,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         });
         setSoundUsageCounts(countsMap);
       }
- 
+
       const uid = activeUid !== undefined ? activeUid : userId;
       if (uid) {
         const msgRes = await supabase
@@ -2403,16 +2403,16 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setLoadingData(false);
     }
   }
- 
+
   useEffect(() => {
     if (!supabase) {
       setLoadingData(false);
       return;
     }
- 
+
     let mounted = true;
     let channelGeneration = 0;
- 
+
     const teardownRealtimeChannel = async () => {
       channelGeneration += 1;
       const channel = activeRealtimeChannelRef.current;
@@ -2420,21 +2420,21 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       subscribedRealtimeUserRef.current = null;
       if (channel) await supabase.removeChannel(channel);
     };
- 
+
     const attachRealtimeChannel = async (activeUserId: string) => {
       if (!mounted) return;
       if (
         subscribedRealtimeUserRef.current === activeUserId &&
         activeRealtimeChannelRef.current
       ) return;
- 
+
       const generation = ++channelGeneration;
       const oldChannel = activeRealtimeChannelRef.current;
       activeRealtimeChannelRef.current = null;
       subscribedRealtimeUserRef.current = null;
       if (oldChannel) await supabase.removeChannel(oldChannel);
       if (!mounted || generation !== channelGeneration) return;
- 
+
       const channel = supabase
         .channel(`blipnuvia-live-${activeUserId}`)
         .on(
@@ -2507,7 +2507,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             console.error('BLIPNUVIA realtime subscription status:', status);
           }
         });
- 
+
       if (!mounted || generation !== channelGeneration) {
         await supabase.removeChannel(channel);
         return;
@@ -2515,14 +2515,14 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       activeRealtimeChannelRef.current = channel;
       subscribedRealtimeUserRef.current = activeUserId;
     };
- 
+
     const applySession = async (session: { user?: { id: string; email?: string } } | null) => {
       if (!mounted) return;
       const sessionUser = session?.user ?? null;
       const activeUserId = sessionUser?.id ?? null;
       setUserId(activeUserId);
       setUserEmail(sessionUser?.email ?? null);
- 
+
       if (activeUserId) {
         await attachRealtimeChannel(activeUserId);
         if (!mounted) return;
@@ -2536,7 +2536,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         loadAllData(null);
       }
     };
- 
+
     void supabase.auth.getSession().then(({ data }) => {
       if (!mounted) return;
       const sessionUser = data.session?.user ?? null;
@@ -2546,7 +2546,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       }
       void applySession(data.session);
     });
- 
+
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (!mounted) return;
       if (event === 'SIGNED_IN' && session?.user) {
@@ -2556,7 +2556,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       // Defer work outside the synchronous auth callback to avoid blocking Supabase auth.
       Promise.resolve().then(() => applySession(session));
     });
- 
+
     return () => {
       mounted = false;
       listener.subscription.unsubscribe();
@@ -2564,7 +2564,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
- 
+
   useEffect(() => {
     if (currentUserProfile) {
       setEditFullName(currentUserProfile.full_name || '');
@@ -2579,7 +2579,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setProfileBannerVideoPreview(currentUserProfile.banner_type === 'live' ? currentUserProfile.live_banner_url || '' : '');
     }
   }, [currentUserProfile]);
- 
+
   async function handleAuthSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!supabase) return;
@@ -2651,7 +2651,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setAuthLoading(false);
     }
   }
- 
+
   async function handleSignOut() {
     if (!supabase) return;
     await supabase.auth.signOut();
@@ -2659,7 +2659,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     setScreen('home');
     setHomeTab('For You');
   }
- 
+
   function handleSelectComposerFiles(filesList: FileList | null) {
     if (!filesList || filesList.length === 0) return;
     const filesArray = Array.from(filesList);
@@ -2682,7 +2682,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setPostType('photo');
     }
   }
- 
+
   function handleRemoveComposerFile(index: number) {
     setSelectedFiles((prev) => prev.filter((_, i) => i !== index));
     setPreviewUrls((prev) => {
@@ -2691,7 +2691,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       return prev.filter((_, i) => i !== index);
     });
   }
- 
+
   function handleSaveDraft() {
     const newDraft: PostDraft = {
       id: `draft_${Date.now()}`,
@@ -2709,7 +2709,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     setUploadStatus('Draft saved locally.');
     setTimeout(() => setUploadStatus(''), 2500);
   }
- 
+
   function handleLoadDraft(draft: PostDraft) {
     setPostTitle(draft.title);
     setPostBody(draft.body);
@@ -2721,7 +2721,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     setComposerSoundId(draft.sound_id || null);
     saveDraftsToStorage(drafts.filter((d) => d.id !== draft.id));
   }
- 
+
   async function handleCreateContent(e: React.FormEvent) {
     e.preventDefault();
     if (!supabase || !userId) {
@@ -2818,7 +2818,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setSubmittingPost(false);
     }
   }
- 
+
   // VIDEO EDITOR STUDIO: CAMERA, UNDO/REDO, TRIM, OVERLAYS, VOICEOVER, EXPORT & PUBLISHING
   function getCurrentEditorSnapshot(): VideoEditorSnapshot {
     return {
@@ -2835,13 +2835,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       selectedSoundId,
     };
   }
- 
+
   function pushEditorUndoSnapshot() {
     const snap = getCurrentEditorSnapshot();
     setEditorUndoStack((prev) => [...prev.slice(-19), snap]);
     setEditorRedoStack([]);
   }
- 
+
   function applyEditorSnapshot(snap: VideoEditorSnapshot) {
     setTrimStart(snap.trimStart);
     setTrimEnd(snap.trimEnd);
@@ -2855,7 +2855,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     setSoundStartOffset(snap.soundStartOffset);
     setSelectedSoundId(snap.selectedSoundId);
   }
- 
+
   function handleEditorUndo() {
     if (editorUndoStack.length === 0) return;
     const previous = editorUndoStack[editorUndoStack.length - 1];
@@ -2863,7 +2863,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     setEditorUndoStack((prev) => prev.slice(0, -1));
     applyEditorSnapshot(previous);
   }
- 
+
   function handleEditorRedo() {
     if (editorRedoStack.length === 0) return;
     const next = editorRedoStack[editorRedoStack.length - 1];
@@ -2871,7 +2871,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     setEditorRedoStack((prev) => prev.slice(0, -1));
     applyEditorSnapshot(next);
   }
- 
+
   function handleEditorReset() {
     pushEditorUndoSnapshot();
     setTrimStart(0);
@@ -2891,7 +2891,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     setEditorVOUrl('');
     showToast('Video edits reset.');
   }
- 
+
   async function openCameraStream(facing: 'user' | 'environment') {
     setCameraError('');
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
@@ -2921,7 +2921,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setIsCameraOpen(false);
     }
   }
- 
+
   function closeCameraStream() {
     if (videoRecordTimerRef.current) {
       clearInterval(videoRecordTimerRef.current);
@@ -2937,7 +2937,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     setIsRecordingVideo(false);
     setIsCameraOpen(false);
   }
- 
+
   function handleStartVideoRecording() {
     const stream = cameraStreamRef.current;
     if (!stream) return;
@@ -2983,7 +2983,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setCameraError('Could not start video recording in this browser.');
     }
   }
- 
+
   function handleStopVideoRecording() {
     if (videoRecordTimerRef.current) {
       clearInterval(videoRecordTimerRef.current);
@@ -2994,7 +2994,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     }
     setIsRecordingVideo(false);
   }
- 
+
   // Editor Voice-Over Recording
   async function handleStartEditorVoiceover() {
     setEditorVOError('');
@@ -3028,7 +3028,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setEditorVOError('Microphone permission denied or unavailable.');
     }
   }
- 
+
   function handleStopEditorVoiceover() {
     if (editorVOTimerRef.current) {
       clearInterval(editorVOTimerRef.current);
@@ -3039,7 +3039,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     }
     setIsRecordingEditorVO(false);
   }
- 
+
   // Synchronized Preview Playback (Video Trim + Added Sound + Voice-over)
   function toggleEditorPreviewPlayback() {
     const vid = editorPreviewVideoRef.current;
@@ -3057,7 +3057,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     vid.volume = originalVolume;
     vid.play().catch(() => {});
     setEditorIsPlaying(true);
- 
+
     if (selectedSoundAudioUrl && editorPreviewSoundAudioRef.current) {
       const snd = editorPreviewSoundAudioRef.current;
       snd.volume = soundVolume;
@@ -3071,7 +3071,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       vo.play().catch(() => {});
     }
   }
- 
+
   function captureCoverThumbnailAtTime(timeSec: number) {
     const vid = editorPreviewVideoRef.current;
     if (!vid || !vid.videoWidth || !vid.videoHeight) return;
@@ -3089,7 +3089,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       // Ignore cross-origin canvas restriction if any
     }
   }
- 
+
   function handleSaveVideoProjectDraft() {
     const draft: VideoProjectDraft = {
       id: `vproj_${Date.now()}`,
@@ -3112,7 +3112,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     saveVideoDraftsToStorage([draft, ...videoDrafts]);
     showToast('Video edit settings saved as draft.');
   }
- 
+
   // Render Trimmed + Filtered + Text/Sticker Overlayed Video via Canvas + MediaRecorder when edits are applied
   async function renderEditedVideoIfNeeded(): Promise<File> {
     if (!editorVideoFile) {
@@ -3127,18 +3127,18 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       stickers.length > 0 ||
       originalVolume < 0.99 ||
       Boolean(editorVOUrl);
- 
+
     if (!hasVisualEdits || typeof MediaRecorder === 'undefined') {
       return editorVideoFile;
     }
- 
+
     return new Promise<File>((resolve) => {
       const sourceVideo = document.createElement('video');
       sourceVideo.src = editorVideoPreview;
       sourceVideo.muted = originalVolume === 0;
       sourceVideo.volume = originalVolume;
       sourceVideo.playsInline = true;
- 
+
       sourceVideo.onloadedmetadata = async () => {
         const width = Math.min(720, sourceVideo.videoWidth || 720);
         const height = Math.round(
@@ -3152,7 +3152,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           resolve(editorVideoFile);
           return;
         }
- 
+
         const canvasStream = canvas.captureStream(30);
         try {
           const audioCtx = new AudioContext();
@@ -3162,7 +3162,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           origGain.gain.value = originalVolume;
           srcNode.connect(origGain);
           origGain.connect(dest);
- 
+
           let voEl: HTMLAudioElement | null = null;
           if (editorVOUrl) {
             voEl = new Audio(editorVOUrl);
@@ -3172,7 +3172,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             voNode.connect(voGain);
             voGain.connect(dest);
           }
- 
+
           dest.stream.getAudioTracks().forEach((t) => canvasStream.addTrack(t));
           if (voEl) {
             voEl.play().catch(() => {});
@@ -3180,7 +3180,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         } catch {
           // Proceed with video track if WebAudio routing is restricted
         }
- 
+
         const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')
           ? 'video/webm;codecs=vp8,opus'
           : 'video/webm';
@@ -3201,12 +3201,12 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             resolve(editorVideoFile);
           }
         };
- 
+
         const activeFilterCss =
           VIDEO_FILTERS.find((f) => f.id === filterId)?.cssFilter || 'none';
         const endMark = trimEnd > trimStart ? trimEnd : sourceVideo.duration;
         sourceVideo.currentTime = trimStart;
- 
+
         let animId = 0;
         const drawFrame = () => {
           if (sourceVideo.paused || sourceVideo.ended || sourceVideo.currentTime >= endMark) {
@@ -3223,7 +3223,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           }
           ctx.drawImage(sourceVideo, 0, 0, width, height);
           ctx.restore();
- 
+
           if (effectId === 'vignette') {
             const grad = ctx.createRadialGradient(
               width / 2,
@@ -3242,7 +3242,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             ctx.lineWidth = 10;
             ctx.strokeRect(5, 5, width - 10, height - 10);
           }
- 
+
           const relTime = sourceVideo.currentTime;
           textOverlays.forEach((ov) => {
             if (relTime >= ov.startTime && relTime <= ov.endTime) {
@@ -3273,17 +3273,17 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               ctx.fillText(ov.text, px, py);
             }
           });
- 
+
           stickers.forEach((st) => {
             const stSize = Math.round(34 * st.scale * (width / 360));
             ctx.font = `${stSize}px sans-serif`;
             ctx.textAlign = 'center';
             ctx.fillText(st.emoji, (st.xPercent / 100) * width, (st.yPercent / 100) * height);
           });
- 
+
           animId = requestAnimationFrame(drawFrame);
         };
- 
+
         recorder.start(200);
         sourceVideo
           .play()
@@ -3295,11 +3295,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             resolve(editorVideoFile);
           });
       };
- 
+
       sourceVideo.onerror = () => resolve(editorVideoFile);
     });
   }
- 
+
   async function handlePublishFromVideoStudio(destination: 'feed' | 'story') {
     if (!supabase || !userId) {
       setShowAuthModal(true);
@@ -3324,12 +3324,12 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         fileToUpload,
         destination === 'story' ? 'stories' : 'posts'
       );
- 
+
       const combinedCaption = [editorCaption.trim(), editorHashtags.trim()]
         .filter(Boolean)
         .join(' ')
         .trim();
- 
+
       if (destination === 'story') {
         const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
         const { error } = await supabase.from('stories').insert({
@@ -3366,7 +3366,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         if (error) throw error;
         showToast('Video published to BlipNuvia feed!');
       }
- 
+
       if (editorVideoPreview) URL.revokeObjectURL(editorVideoPreview);
       if (editorVOUrl) URL.revokeObjectURL(editorVOUrl);
       setEditorVideoFile(null);
@@ -3393,14 +3393,14 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setPublishingEditedVideo(false);
     }
   }
- 
+
   async function handleDeletePost(postId: number) {
     if (!supabase || !userId) return;
     await supabase.from('posts').delete().eq('id', postId);
     setOpenMenuPostId(null);
     await loadAllData(userId);
   }
- 
+
   async function handleToggleLike(postId: number) {
     if (!supabase || !userId) {
       setShowAuthModal(true);
@@ -3418,7 +3418,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     }
     await loadAllData(userId);
   }
- 
+
   async function handleToggleSave(postId: number) {
     if (!supabase || !userId) {
       setShowAuthModal(true);
@@ -3433,7 +3433,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     setOpenMenuPostId(null);
     await loadAllData(userId);
   }
- 
+
   function handleToggleRepost(postId: number) {
     if (!userId) {
       setShowAuthModal(true);
@@ -3451,7 +3451,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       return next;
     });
   }
- 
+
   async function handleSharePost(post: Post) {
     const profileParam =
       userSettings.displayProfileOnShare && currentUserProfile?.handle
@@ -3473,7 +3473,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       // User dismissed share sheet
     }
   }
- 
+
   async function handleAddComment(postId: number, parentId?: number | null) {
     if (!supabase || !userId) {
       setShowAuthModal(true);
@@ -3501,7 +3501,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     setReplyingToCommentId(null);
     await loadAllData(userId);
   }
- 
+
   async function handleToggleFollow(targetUserId: string) {
     if (!supabase || !userId) {
       setShowAuthModal(true);
@@ -3521,7 +3521,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     }
     await loadAllData(userId);
   }
- 
+
   useEffect(() => {
     if (!showQrScanner) {
       qrStreamRef.current?.getTracks().forEach((track) => track.stop());
@@ -3597,7 +3597,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       qrStreamRef.current = null;
     };
   }, [showQrScanner]);
- 
+
   useEffect(() => {
     if (!userId || !supabase) {
       setSavedLocalContacts([]);
@@ -3636,7 +3636,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     })();
     return () => { cancelled = true; };
   }, [userId, profileMap]);
- 
+
   async function handleCreateCommunity(e: React.FormEvent) {
     e.preventDefault();
     if (!supabase || !userId) {
@@ -3679,7 +3679,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     setShowCommunityModal(false);
     await loadAllData(userId);
   }
- 
+
   async function handleToggleJoinCommunity(communityId: number) {
     if (!supabase || !userId) {
       setShowAuthModal(true);
@@ -3699,7 +3699,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     }
     await loadAllData(userId);
   }
- 
+
   // BLIPNUVIA audio/video calling — Supabase call_sessions + LiveKit token route.
   async function getCallAccessToken(): Promise<string> {
     if (!supabase) throw new Error('Supabase client is not configured.');
@@ -3709,7 +3709,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     if (!token) throw new Error('Your session has expired. Please sign in again.');
     return token;
   }
- 
+
   async function loadCallHistory(userId: string) {
     if (!supabase || !userId) return;
     const { data, error } = await supabase
@@ -3727,7 +3727,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     const incoming = rows.find((row) => row.callee_id === userId && row.status === 'ringing');
     setActiveCall(incoming || null);
   }
- 
+
   function upsertCallSession(row: CallSessionRecord, userId: string) {
     if (!row?.id) return;
     setCallHistory((previous) => [row, ...previous.filter((item) => item.id !== row.id)]
@@ -3742,7 +3742,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       return current;
     });
   }
- 
+
   async function startCall(calleeId: string, callType: 'audio' | 'video') {
     if (!supabase || !userId) { setShowAuthModal(true); return; }
     if (!calleeId || calleeId === userId) return;
@@ -3787,7 +3787,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       showToast(error instanceof Error ? error.message : 'Could not start the call.');
     }
   }
- 
+
   async function acceptCall(call: CallSessionRecord) {
     if (!supabase || !userId) return;
     const startedAt = new Date().toISOString();
@@ -3797,7 +3797,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     if (error) { showToast(error.message); return; }
     upsertCallSession(data as CallSessionRecord, userId);
   }
- 
+
   async function declineCall(call: CallSessionRecord) {
     if (!supabase || !userId) return;
     const { data, error } = await supabase.from('call_sessions')
@@ -3807,7 +3807,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     upsertCallSession(data as CallSessionRecord, userId);
     setActiveCall(null);
   }
- 
+
   async function hangUpCall(call: CallSessionRecord) {
     if (!supabase || !userId) return;
     const endedAt = new Date();
@@ -3821,7 +3821,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     upsertCallSession(data as CallSessionRecord, userId);
     setActiveCall(null);
   }
- 
+
   useEffect(() => {
     if (!supabase || !userId) {
       setCallHistory([]);
@@ -3854,7 +3854,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
- 
+
   // Chat Voice Note Helpers
   async function startChatVoiceRecording() {
     try {
@@ -3883,7 +3883,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       showToast('Microphone permission denied or unavailable.');
     }
   }
- 
+
   function stopChatVoiceRecording() {
     if (chatMediaRecorderRef.current && isRecordingChatVoice) {
       chatMediaRecorderRef.current.stop();
@@ -3894,7 +3894,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       }
     }
   }
- 
+
   function clearChatVoiceDraft() {
     if (isRecordingChatVoice) stopChatVoiceRecording();
     if (chatVoiceUrl) URL.revokeObjectURL(chatVoiceUrl);
@@ -3902,7 +3902,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     setChatVoiceUrl('');
     setChatVoiceSeconds(0);
   }
- 
+
   async function handleSendMessage(
     e?: React.FormEvent,
     customPayload?: {
@@ -4014,7 +4014,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setSendingMsg(false);
     }
   }
- 
+
   async function handleCopyMessage(message: MessageItem) {
     try {
       await navigator.clipboard.writeText(message.body);
@@ -4023,7 +4023,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       showToast('Could not copy this message on this device.');
     }
   }
- 
+
   async function handleEditMessage(message: MessageItem) {
     if (!supabase || !userId || message.sender_id !== userId || !messageEditBody.trim()) return;
     const updatedBody = messageEditBody.trim();
@@ -4033,14 +4033,14 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     setMessageEditId(null);
     setMessageEditBody('');
   }
- 
+
   async function handleDeleteMessage(message: MessageItem) {
     if (!supabase || !userId || message.sender_id !== userId) return;
     const { error } = await supabase.from('messages').delete().eq('id', message.id).eq('sender_id', userId);
     if (error) { showToast(error.message); return; }
     setMessages((current) => current.filter((item) => item.id !== message.id));
   }
- 
+
   async function handleUndoMessage() {
     if (!supabase || !undoMessage || !userId) return;
     const pending = undoMessage;
@@ -4051,7 +4051,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     setUndoMessage(null);
     if (undoMessageTimerRef.current) clearTimeout(undoMessageTimerRef.current);
   }
- 
+
   async function handleDeleteAccount() {
     if (!supabase || !userId || deleteAccountText !== 'DELETE') return;
     setDeleteAccountBusy(true);
@@ -4080,7 +4080,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setDeleteAccountBusy(false);
     }
   }
- 
+
   useEffect(() => {
     if (!coverFile) {
       setCoverPreviewUrl('');
@@ -4093,7 +4093,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     setCoverPreviewUrl(previewUrl);
     return () => URL.revokeObjectURL(previewUrl);
   }, [coverFile]);
- 
+
   async function createCroppedCoverImage(file: File): Promise<File> {
     const imageUrl = URL.createObjectURL(file);
     try {
@@ -4128,7 +4128,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       URL.revokeObjectURL(imageUrl);
     }
   }
- 
+
   function handleProfileBannerVideoSelect(file?: File | null) {
     setProfileBannerVideoError('');
     if (!file) return;
@@ -4279,7 +4279,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setSavingSettings(false);
     }
   }
- 
+
   // BLIPNUVIA AI: Voice Recording Helpers
   async function startAudioRecording() {
     setAiError('');
@@ -4307,7 +4307,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setAiError('Microphone permission denied or unsupported in this browser.');
     }
   }
- 
+
   function stopAudioRecording() {
     if (mediaRecorderRef.current && isRecordingAudio) {
       mediaRecorderRef.current.stop();
@@ -4318,7 +4318,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       }
     }
   }
- 
+
   function fileToBase64(file: Blob): Promise<{ base64: string; mimeType: string }> {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -4331,7 +4331,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       reader.readAsDataURL(file);
     });
   }
- 
+
   async function handleAskAI(promptOverride?: string) {
     const prompt = (promptOverride ?? aiInput).trim();
     if ((!prompt && !aiImageFile && !aiVideoFile && !aiDocFile && !recordedAudioBlob) || aiLoading) {
@@ -4443,7 +4443,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setAiLoading(false);
     }
   }
- 
+
   function openAvatarQuickActions(targetUid: string) {
     if (!targetUid || targetUid === userId) return;
     const target = profileMap[targetUid];
@@ -4494,29 +4494,29 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setScreen('public_profile');
     }
   }
- 
+
   function openCommunityDetail(commId: number) {
     setActiveCommunityDetailId(commId);
     setScreen('community_detail');
   }
- 
+
   const followingIds = useMemo(() => {
     if (!userId) return new Set<string>();
     return new Set(follows.filter((f) => f.follower_id === userId).map((f) => f.following_id));
   }, [follows, userId]);
- 
+
   const followerIds = useMemo(() => {
     if (!userId) return new Set<string>();
     return new Set(follows.filter((f) => f.following_id === userId).map((f) => f.follower_id));
   }, [follows, userId]);
- 
+
   const joinedCommunityIds = useMemo(() => {
     if (!userId) return new Set<number>();
     return new Set(
       communityMembers.filter((m) => m.user_id === userId).map((m) => m.community_id)
     );
   }, [communityMembers, userId]);
- 
+
   function canSeeOnlineStatus(targetUid: string) {
     if (!targetUid) return false;
     if (targetUid === userId) return userSettings.activeStatusVisibility !== 'none';
@@ -4526,7 +4526,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     if (userSettings.activeStatusVisibility === 'followers' && !isConnection) return false;
     return Boolean(targetProf?.is_online || isConnection);
   }
- 
+
   // Filtered Sounds List for Sounds Hub & In-Editor Sound Picker
   function filterSoundsByTabAndQuery(activeTab: SoundTab, queryStr: string): SoundItem[] {
     const q = queryStr.trim().toLowerCase();
@@ -4536,7 +4536,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       if (s.moderation_status && s.moderation_status !== 'approved') return false;
       return true;
     });
- 
+
     if (activeTab === 'Trending') {
       list = [...list].sort(
         (a, b) => (soundUsageCounts[b.id] || 0) - (soundUsageCounts[a.id] || 0)
@@ -4565,7 +4565,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
       });
     }
- 
+
     if (q) {
       list = list.filter((s) => {
         const creator = profileMap[s.creator_id];
@@ -4580,19 +4580,19 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     }
     return list;
   }
- 
+
   const filteredSoundsHubList = useMemo(
     () => filterSoundsByTabAndQuery(soundTab, soundSearchQuery),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [sounds, soundTab, soundSearchQuery, soundUsageCounts, favoriteSoundIds, recentSoundIds, userId, profileMap]
   );
- 
+
   const filteredEditorSoundsList = useMemo(
     () => filterSoundsByTabAndQuery(editorSoundTab, editorSoundSearch),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [sounds, editorSoundTab, editorSoundSearch, soundUsageCounts, favoriteSoundIds, recentSoundIds, userId, profileMap]
   );
- 
+
   const visibleCommunities = useMemo(
     () => communities.filter((community) =>
       community.is_adult_only !== true ||
@@ -4600,7 +4600,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     ),
     [communities, currentUserProfile]
   );
- 
+
   // Visibility-aware & muted-keyword-aware visible posts
   const visiblePosts = useMemo(() => {
     return posts.filter((p) => {
@@ -4618,7 +4618,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       return true;
     });
   }, [posts, userId, followingIds, userSettings.mutedKeywords, currentUserProfile]);
- 
+
   // Personalized For You ranking using real engagement signals + freshness + user interests
   const personalizedForYouPosts = useMemo(() => {
     const likeCounts: Record<number, number> = {};
@@ -4657,7 +4657,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       return score(b) - score(a);
     });
   }, [visiblePosts, likes, comments, savedPosts, followingIds, userSettings.preferredTopics]);
- 
+
   const filteredPosts = useMemo(() => {
     let list = homeTab === 'For You' ? [...personalizedForYouPosts] : [...visiblePosts];
     if (homeTab === 'Following') {
@@ -4704,7 +4704,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     profileMap,
     communityMap,
   ]);
- 
+
   // Universal Search Results
   const universalSearchResults = useMemo(() => {
     const q = debouncedSearchQuery.toLowerCase();
@@ -4768,7 +4768,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       topics: allTopics,
     };
   }, [debouncedSearchQuery, profiles, sounds, userId, visiblePosts, communities]);
- 
+
   // Derived Notifications from Real Database Activity
   const derivedNotifications = useMemo<NotificationItem[]>(() => {
     if (!userId) return [];
@@ -4839,17 +4839,17 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     );
   }, [userId, posts, likes, comments, follows, messages, liveNotifications, profileMap, currentUserProfile]);
- 
+
   const newFollowersNotifications = useMemo(
     () => derivedNotifications.filter((n) => n.type === 'follow'),
     [derivedNotifications]
   );
- 
+
   const activityNotifications = useMemo(
     () => derivedNotifications.filter((n) => n.type === 'like' || n.type === 'comment'),
     [derivedNotifications]
   );
- 
+
   // Friends / followed accounts with recent stories or updates for Inbox circular indicators
   const inboxFriendUpdates = useMemo(() => {
     const storyByAuthor: Record<string, StoryItem> = {};
@@ -4870,7 +4870,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       }))
       .sort((a, b) => Number(b.hasNewUpdate) - Number(a.hasNewUpdate));
   }, [profiles, userId, followingIds, followerIds, stories, visiblePosts]);
- 
+
   // Conversation list grouped by handle, pinned first, filtered by Inbox search
   const conversations = useMemo(() => {
     if (!userId) return [];
@@ -4919,7 +4919,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     handleToProfileMap,
     pinnedChats,
   ]);
- 
+
   const filteredConversations = useMemo(() => {
     return conversations.filter((conversation) => {
       const incomingUnread = messages.some((message) => {
@@ -4938,7 +4938,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       return true;
     });
   }, [conversations, messages, profileMap, currentUserProfile, conversationFilter, starredChats, archivedChats, favouriteChats]);
- 
+
   const activeThreadMessages = useMemo(() => {
     if (!userId || !activeConversationHandle) return [];
     const target = activeConversationHandle.toLowerCase();
@@ -4952,7 +4952,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       );
     });
   }, [messages, userId, activeConversationHandle, currentUserProfile, profileMap]);
- 
+
   const myPosts = useMemo(
     () =>
       posts
@@ -4960,22 +4960,22 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()),
     [posts, userId]
   );
- 
+
   const myFollowersCount = useMemo(
     () => (userId ? follows.filter((f) => f.following_id === userId).length : 0),
     [follows, userId]
   );
- 
+
   const myTotalLikesReceived = useMemo(() => {
     const myPostIds = new Set(myPosts.map((p) => p.id));
     return likes.filter((l) => myPostIds.has(l.post_id)).length;
   }, [myPosts, likes]);
- 
+
   const myTotalCommentsReceived = useMemo(() => {
     const myPostIds = new Set(myPosts.map((p) => p.id));
     return comments.filter((c) => myPostIds.has(c.post_id)).length;
   }, [myPosts, comments]);
- 
+
   const unreadInboxCount = useMemo(() => {
     if (!currentUserProfile?.handle) return 0;
     return messages.filter(
@@ -4985,7 +4985,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         !m.read_at
     ).length;
   }, [messages, currentUserProfile, userId]);
- 
+
   function renderSoundRow(sound: SoundItem, mode: 'hub' | 'editor') {
     const creator = profileMap[sound.creator_id];
     const isPlaying = playingSoundId === sound.id;
@@ -4994,7 +4994,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     const usageCount = soundUsageCounts[sound.id] || 0;
     const permCheck = canUseSoundInCreation(sound);
     const isOwn = sound.creator_id === userId;
- 
+
     return (
       <div
         key={sound.id}
@@ -5019,7 +5019,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               <Play size={16} className="ml-0.5" />
             )}
           </button>
- 
+
           <div className="min-w-0 space-y-0.5">
             <div className="flex items-center gap-1.5 flex-wrap">
               <button
@@ -5064,7 +5064,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             </p>
           </div>
         </div>
- 
+
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
@@ -5078,7 +5078,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           >
             <Bookmark size={14} className={isFav ? 'fill-[#00E5FF]' : ''} />
           </button>
- 
+
           {permCheck.allowed ? (
             <button
               type="button"
@@ -5095,7 +5095,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               Unavailable
             </span>
           )}
- 
+
           {isOwn && mode === 'hub' && (
             <button
               type="button"
@@ -5110,7 +5110,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       </div>
     );
   }
- 
+
   function renderPostCard(post: Post) {
     const authorUid = post.author_id || post.user_id || '';
     const author = profileMap[authorUid];
@@ -5135,7 +5135,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         : post.media_url
         ? [post.media_url]
         : [];
- 
+
     return (
       <article
         key={post.id}
@@ -5231,7 +5231,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               </p>
             </div>
           </div>
- 
+
           <div className="flex items-center gap-1.5 relative shrink-0">
             {authorUid && authorUid !== userId && (
               <button
@@ -5308,7 +5308,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             )}
           </div>
         </div>
- 
+
         {post.title && !/^(video post|image post|photo post)$/i.test(post.title.trim()) && (
           <h3 className="text-[15px] font-bold text-[#FFFFFF] leading-snug">{post.title}</h3>
         )}
@@ -5327,7 +5327,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             )}
           </p>
         )}
- 
+
         {/* SOUND ATTRIBUTION PILL WHEN POST HAS AN ATTACHED SOUND */}
         {attachedSound && (
           <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#000000] border border-[#124D60]/70 px-3 py-2">
@@ -5373,7 +5373,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             </div>
           </div>
         )}
- 
+
         {galleryImages.length > 0 && (
           <div
             className={`relative w-full min-w-0 max-w-full rounded-[18px] border border-[#00E5FF]/30 bg-[#020A10] shadow-[0_0_18px_rgba(0,229,255,0.06)] overflow-hidden ${
@@ -5400,7 +5400,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             )}
           </div>
         )}
- 
+
         {/* 5 Distinct Interaction Controls: Like, Comment, Save, Repost, Share */}
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-1 gap-y-1 border-t border-[#00E5FF]/[0.14] pt-2.5 text-xs font-semibold text-[#A9BAC5] sm:gap-2">
           <button
@@ -5458,7 +5458,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             <span className="hidden sm:inline">Share</span>
           </button>
         </div>
- 
+
         {openCommentsPostId === post.id && (
           <div className="pt-3 border-t border-[#124D60]/70 space-y-2.5">
             {postCommentsList.length === 0 ? (
@@ -5538,11 +5538,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       </article>
     );
   }
- 
+
   const activeFilterCss =
     VIDEO_FILTERS.find((f) => f.id === filterId)?.cssFilter || 'none';
   const activeSelectedSound = selectedSoundId ? soundMap[selectedSoundId] || null : null;
- 
+
   return (
     <div className="flex h-[100dvh] min-h-0 w-full min-w-0 max-w-[100vw] flex-col overflow-hidden bg-[#030B10] text-[#FFFFFF]">
       <GifPicker
@@ -5584,7 +5584,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           {shareToast}
         </div>
       )}
- 
+
       {/* HOME BRAND HEADER — dedicated screens own their own headers */}
       {screen === 'home' && <header className="relative z-40 w-full max-w-[100vw] shrink-0 overflow-x-clip border-b border-[#00E5FF]/20 bg-[rgba(3,11,16,0.94)] pt-[env(safe-area-inset-top)] shadow-[0_8px_28px_rgba(0,0,0,0.28)] backdrop-blur-2xl">
         <div className="mx-auto flex w-full max-w-4xl min-w-0 items-center justify-between gap-2 px-3 py-2 sm:px-4 sm:py-2.5">
@@ -5599,7 +5599,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           >
             <BlipNuviaBrandMark />
           </button>
- 
+
           <div className="relative flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
@@ -5652,13 +5652,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             )}
           </div>
         </div>
- 
- 
+
+
       </header>}
- 
+
       {/* Bottom navigation is the sole primary tab navigation. */}
       {/* MAIN CONTAINER */}
-      <div className={`mx-auto grid min-h-0 w-full min-w-0 max-w-[100vw] flex-1 grid-cols-1 overflow-hidden ${screen === 'home' ? 'max-w-4xl px-3 pt-2 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:grid-cols-1 md:px-4 md:pb-6' : screen === 'profile' || screen === 'public_profile' || screen === 'inbox' || screen === 'discover' || screen === 'search' ? 'max-w-none px-0 pt-0 pb-[calc(6rem+env(safe-area-inset-bottom))] gap-0 md:grid-cols-1 md:pb-0' : 'max-w-4xl px-3 sm:px-4 pt-0 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-0 md:grid-cols-12 gap-4 sm:gap-6'}`}>
+      <div className={`mx-auto grid min-h-0 w-full min-w-0 max-w-[100vw] flex-1 grid-cols-1 overflow-hidden ${screen === 'home' ? 'max-w-4xl px-3 pt-2 md:grid-cols-1 md:px-4 md:pb-6' : screen === 'profile' || screen === 'public_profile' || screen === 'inbox' || screen === 'discover' || screen === 'search' ? `max-w-none px-0 pt-0 gap-0 md:grid-cols-1 md:pb-0 ${screen === 'inbox' ? 'pb-[calc(6rem+env(safe-area-inset-bottom))]' : ''}` : 'max-w-4xl px-3 sm:px-4 pt-0 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-0 md:grid-cols-12 gap-4 sm:gap-6'}`}>
         {/* Desktop Navigation Rail */}
         <aside className={`${screen === 'home' || screen === 'profile' || screen === 'public_profile' || screen === 'inbox' || screen === 'discover' || screen === 'search' ? 'hidden' : 'hidden md:flex md:col-span-3 flex-col gap-1.5 sticky top-20 self-start'}`}>
           {(
@@ -5695,10 +5695,10 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             </button>
           ))}
         </aside>
- 
+
         {/* PRIMARY SCREEN AREA */}
         <main
-          className={`flex min-h-0 min-w-0 w-full flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${screen === 'home' ? 'md:col-span-1 gap-0 pb-2' : screen === 'profile' || screen === 'public_profile' || screen === 'inbox' || screen === 'discover' || screen === 'search' ? 'md:col-span-1 space-y-0' : 'md:col-span-9 space-y-5'}`}
+          className={`flex min-h-0 min-w-0 w-full flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${screen === 'home' ? 'md:col-span-1 gap-0 pb-2' : screen === 'profile' || screen === 'public_profile' || screen === 'inbox' || screen === 'discover' || screen === 'search' ? `md:col-span-1 space-y-0 ${screen === 'discover' || screen === 'search' ? 'pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-0' : ''}` : 'md:col-span-9 space-y-5'}`}
         >
           {/* SCREEN 1: HOME */}
           {screen === 'home' && (
@@ -5890,13 +5890,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   )}
                 </section>
               )}
- 
+
               {dbError && (
                 <div className="rounded-2xl border border-[#00E5FF] bg-[#071923] p-4 text-xs text-[#FFFFFF]">
                   <strong className="text-[#00E5FF]">Database Notice:</strong> {dbError}
                 </div>
               )}
- 
+
               {/* Feed Cards */}
               {loadingData ? (
                 <div className="w-full rounded-2xl p-5 bg-[#071923] border border-[#124D60]/70 text-center text-base font-semibold text-white">
@@ -5914,7 +5914,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               )}
             </>
           )}
- 
+
           {/* BLIPNUVIA SOUNDS HUB SCREEN */}
           {screen === 'sounds' && (
             <div className="space-y-4">
@@ -5965,7 +5965,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     </button>
                   </div>
                 </div>
- 
+
                 {/* Search Sounds Input */}
                 <div className="relative">
                   <input
@@ -5989,7 +5989,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     </button>
                   )}
                 </div>
- 
+
                 {/* 7 Sounds Category Tabs */}
                 <div data-no-main-swipe className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
                   {(
@@ -6018,7 +6018,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   ))}
                 </div>
               </div>
- 
+
               {/* Sounds List */}
               {loadingData ? (
                 <div className="bg-[#071923] border border-[#124D60]/70 rounded-3xl p-8 text-center text-xs text-[#B8C4CC]">
@@ -6044,7 +6044,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               )}
             </div>
           )}
- 
+
           {/* SCREEN 2: UNIVERSAL DISCOVER & SEARCH */}
           {(screen === 'discover' || screen === 'search') && (
             <div className="min-h-full w-full space-y-4 bg-[#071318] px-4 pt-[max(env(safe-area-inset-top),0.75rem)]">
@@ -6095,7 +6095,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   </button>
                 ))}
               </div>
- 
+
               {/* Sounds Search Section */}
               {(searchCategory === 'Top' || searchCategory === 'Sounds') &&
                 universalSearchResults.sounds.length > 0 && (
@@ -6119,7 +6119,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     </div>
                   </section>
                 )}
- 
+
               {!searchQuery && searchCategory === 'Top' && (
                 <div className="rounded-3xl bg-[#071923] border border-[#124D60]/70 p-5 flex items-center justify-between gap-4">
                   <div className="space-y-1.5">
@@ -6141,7 +6141,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   <BlipNuviaAIRobot size="lg" />
                 </div>
               )}
- 
+
               {(searchCategory === 'Top' || searchCategory === 'People and Creators') && (
                 <section className="space-y-3">
                   <h3 className="text-sm font-extrabold text-[#FFFFFF]">
@@ -6201,7 +6201,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   )}
                 </section>
               )}
- 
+
               {(searchCategory === 'Top' || searchCategory === 'Businesses') &&
                 universalSearchResults.businesses.length > 0 && (
                   <section className="space-y-3">
@@ -6231,7 +6231,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     </div>
                   </section>
                 )}
- 
+
               {debouncedSearchQuery.length >= 2 && (
                 <section className="space-y-3">
                   <div className="flex items-center justify-between">
@@ -6299,7 +6299,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   )}
                 </section>
               )}
- 
+
               {(searchCategory === 'Top' || searchCategory === 'Topics') && (
                 <section className="space-y-3">
                   <h3 className="text-sm font-extrabold text-[#FFFFFF]">
@@ -6324,7 +6324,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   </div>
                 </section>
               )}
- 
+
               {(searchCategory === 'Top' || searchCategory === 'Communities') && (
                 <section className="space-y-3">
                   <div className="flex items-center justify-between">
@@ -6388,7 +6388,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   )}
                 </section>
               )}
- 
+
               {(searchCategory === 'Videos' || searchCategory === 'Photos') && (
                 <section className="space-y-3">
                   <h3 className="text-sm font-extrabold text-[#FFFFFF]">
@@ -6406,7 +6406,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   </div>
                 </section>
               )}
- 
+
               {(searchCategory === 'Top' || searchCategory === 'Posts') && (
                 <section className="space-y-3">
                   <h3 className="text-sm font-extrabold text-[#FFFFFF]">
@@ -6423,7 +6423,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               )}
             </div>
           )}
- 
+
           {/* SCREEN 3: BLIPNUVIA AI — UNIFIED MULTIMODAL COMPOSER */}
           {screen === 'ai' && (
             <div className="fixed inset-0 z-40 flex h-[100dvh] w-full flex-col overflow-hidden bg-[#000000] px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)] sm:px-5">
@@ -6726,7 +6726,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               </div>
             </div>
           )}
- 
+
           {/* SCREEN 4: CREATOR STUDIO */}
           {screen === 'studio' && (
             <div className="bg-[#071923] border border-[#124D60]/70 rounded-3xl p-5 space-y-5">
@@ -6767,7 +6767,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   </button>
                 </div>
               </div>
- 
+
               {!userId ? (
                 <div className="rounded-2xl bg-[#000000] border border-[#124D60]/70 p-4 text-xs text-[#FFFFFF] flex items-center justify-between">
                   <span>Sign in to view your Creator Studio analytics and posts.</span>
@@ -6805,7 +6805,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       </p>
                     </div>
                   </div>
- 
+
                   <div className="space-y-2.5">
                     <h3 className="text-sm font-extrabold text-[#FFFFFF]">Your Content</h3>
                     {myPosts.length === 0 ? (
@@ -6846,7 +6846,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   </div>
                 </>
               )}
- 
+
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 <button
                   type="button"
@@ -6872,7 +6872,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               </div>
             </div>
           )}
- 
+
           {/* SCREEN 5: COMPLETE VIDEO CREATION, EDITING STUDIO & PUBLISHING PIPELINE */}
           {screen === 'editor' && (
             <div className="bg-[#071923] border border-[#124D60]/70 rounded-3xl p-4 sm:p-5 space-y-4">
@@ -6908,7 +6908,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     </p>
                   </div>
                 </div>
- 
+
                 <div className="flex items-center gap-1.5 text-[11px] font-bold">
                   {(['create', 'edit', 'publish'] as EditorStage[]).map((st, i) => (
                     <span
@@ -6924,7 +6924,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   ))}
                 </div>
               </div>
- 
+
               <input
                 ref={editorInputRef}
                 type="file"
@@ -6942,7 +6942,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   e.target.value = '';
                 }}
               />
- 
+
               {/* STAGE 1: CREATE (RECORD VIDEO OR UPLOAD VIDEO) */}
               {editorStage === 'create' && (
                 <div className="space-y-4">
@@ -6952,7 +6952,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       <span>{cameraError}</span>
                     </div>
                   )}
- 
+
                   {activeSelectedSound && (
                     <div className="rounded-2xl bg-[#000000] border border-[#00E5FF]/40 p-3 flex items-center justify-between gap-2 text-xs">
                       <div className="flex items-center gap-2 min-w-0">
@@ -6973,7 +6973,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       </button>
                     </div>
                   )}
- 
+
                   {isCameraOpen ? (
                     <div className="space-y-3">
                       <div className="relative rounded-3xl overflow-hidden bg-black border border-[#00E5FF]/50 aspect-[9/16] max-h-[420px] mx-auto flex items-center justify-center">
@@ -7096,7 +7096,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           Open your front or rear camera to capture a new video clip directly in BlipNuvia.
                         </p>
                       </button>
- 
+
                       <button
                         type="button"
                         onClick={() => editorInputRef.current?.click()}
@@ -7112,7 +7112,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       </button>
                     </div>
                   )}
- 
+
                   {videoDrafts.length > 0 && (
                     <div className="rounded-2xl bg-[#000000] border border-[#124D60]/70 p-3.5 space-y-2">
                       <p className="text-xs font-extrabold text-[#FFFFFF]">
@@ -7147,7 +7147,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   )}
                 </div>
               )}
- 
+
               {/* STAGE 2: VISUAL VIDEO EDITING STUDIO */}
               {editorStage === 'edit' && editorVideoPreview && (
                 <div className="space-y-4">
@@ -7180,7 +7180,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         Reset
                       </button>
                     </div>
- 
+
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
@@ -7208,7 +7208,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       </button>
                     </div>
                   </div>
- 
+
                   {/* Interactive Video Canvas Preview + Live Overlays */}
                   <div className="relative mx-auto w-full max-w-[330px] rounded-3xl overflow-hidden bg-black border border-[#124D60] shadow-2xl">
                     {/* Add Sound Top Pill (TikTok-inspired convenience in BlipNuvia Dark Neon) */}
@@ -7224,7 +7224,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         </span>
                       </button>
                     </div>
- 
+
                     <div
                       className={`relative aspect-[9/16] w-full flex items-center justify-center overflow-hidden ${
                         effectId === 'neon_frame' ? 'ring-4 ring-inset ring-[#00E5FF]' : ''
@@ -7269,11 +7269,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         onClick={toggleEditorPreviewPlayback}
                         className="h-full w-full object-contain cursor-pointer transition-transform duration-300"
                       />
- 
+
                       {effectId === 'vignette' && (
                         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle,transparent_48%,rgba(0,0,0,0.72)_100%)]" />
                       )}
- 
+
                       {/* Live Time-Synced Text Overlays */}
                       {textOverlays.map((ov) => {
                         const visible =
@@ -7312,7 +7312,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           </button>
                         );
                       })}
- 
+
                       {/* Live Sticker Overlays */}
                       {stickers.map((st) => (
                         <span
@@ -7327,7 +7327,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           {st.emoji}
                         </span>
                       ))}
- 
+
                       {/* Play / Pause Center Overlay Button */}
                       <button
                         type="button"
@@ -7337,13 +7337,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       >
                         {editorIsPlaying ? <Pause size={15} /> : <Play size={15} className="ml-0.5" />}
                       </button>
- 
+
                       <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/70 text-[10px] font-bold text-[#FFFFFF]">
                         {formatDurationSeconds(editorCurrentTime)} /{' '}
                         {formatDurationSeconds(trimEnd || editorVideoDuration)}
                       </span>
                     </div>
- 
+
                     {/* Hidden Synchronized Audio Elements for Added Sound & Voice-over */}
                     {selectedSoundAudioUrl && (
                       <audio ref={editorPreviewSoundAudioRef} src={selectedSoundAudioUrl} preload="auto" />
@@ -7352,7 +7352,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       <audio ref={editorPreviewVOAudioRef} src={editorVOUrl} preload="auto" />
                     )}
                   </div>
- 
+
                   {/* Mobile-Friendly Horizontal Tool Strip */}
                   <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
                     {(
@@ -7391,7 +7391,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       );
                     })}
                   </div>
- 
+
                   {/* TOOL PANEL 1: SOUND */}
                   {editorToolTab === 'sound' && (
                     <div className="rounded-2xl bg-[#000000] border border-[#124D60]/70 p-4 space-y-3 text-xs">
@@ -7452,7 +7452,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       )}
                     </div>
                   )}
- 
+
                   {/* TOOL PANEL 2: VIDEO TRIMMING */}
                   {editorToolTab === 'trim' && (
                     <div className="rounded-2xl bg-[#000000] border border-[#124D60]/70 p-4 space-y-3 text-xs">
@@ -7509,7 +7509,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       </div>
                     </div>
                   )}
- 
+
                   {/* TOOL PANEL 3: TEXT OVERLAYS */}
                   {editorToolTab === 'text' && (
                     <div className="rounded-2xl bg-[#000000] border border-[#124D60]/70 p-4 space-y-3 text-xs">
@@ -7552,7 +7552,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           Add Text
                         </button>
                       </div>
- 
+
                       {textOverlays.length > 0 && (
                         <div className="space-y-3 pt-2 border-t border-[#124D60]/70">
                           <div className="flex gap-1.5 overflow-x-auto">
@@ -7571,7 +7571,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                               </button>
                             ))}
                           </div>
- 
+
                           {(() => {
                             const selectedOv =
                               textOverlays.find((o) => o.id === activeTextId) || textOverlays[0];
@@ -7603,7 +7603,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                     Remove
                                   </button>
                                 </div>
- 
+
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                   <select
                                     value={selectedOv.fontFamily}
@@ -7619,7 +7619,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                     <option value="mono">Mono Code</option>
                                     <option value="cursive">BlipNuvia Script</option>
                                   </select>
- 
+
                                   <select
                                     value={selectedOv.align}
                                     onChange={(e) =>
@@ -7633,7 +7633,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                     <option value="left">Align: Left</option>
                                     <option value="right">Align: Right</option>
                                   </select>
- 
+
                                   <select
                                     value={selectedOv.bgColor}
                                     onChange={(e) => updateOv({ bgColor: e.target.value })}
@@ -7644,7 +7644,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                     <option value="#087BBD">Deep Teal</option>
                                     <option value="transparent">No Background</option>
                                   </select>
- 
+
                                   <div className="flex items-center gap-1.5">
                                     {['#FFFFFF', '#00E5FF', '#087BBD', '#38BDF8', '#FACC15'].map(
                                       (col) => (
@@ -7663,7 +7663,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                     )}
                                   </div>
                                 </div>
- 
+
                                 <div className="grid grid-cols-3 gap-2 text-[11px] text-[#B8C4CC]">
                                   <label>
                                     Size ({selectedOv.fontSize}px)
@@ -7712,7 +7712,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       )}
                     </div>
                   )}
- 
+
                   {/* TOOL PANEL 4: STICKERS & EMOJIS */}
                   {editorToolTab === 'stickers' && (
                     <div className="rounded-2xl bg-[#000000] border border-[#124D60]/70 p-4 space-y-3 text-xs">
@@ -7815,7 +7815,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       )}
                     </div>
                   )}
- 
+
                   {/* TOOL PANEL 5: FILTERS */}
                   {editorToolTab === 'filters' && (
                     <div className="rounded-2xl bg-[#000000] border border-[#124D60]/70 p-4 space-y-2.5 text-xs">
@@ -7841,7 +7841,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       </div>
                     </div>
                   )}
- 
+
                   {/* TOOL PANEL 6: EFFECTS */}
                   {editorToolTab === 'effects' && (
                     <div className="rounded-2xl bg-[#000000] border border-[#124D60]/70 p-4 space-y-2.5 text-xs">
@@ -7868,7 +7868,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       </div>
                     </div>
                   )}
- 
+
                   {/* TOOL PANEL 7: VOICE-OVER */}
                   {editorToolTab === 'voiceover' && (
                     <div className="rounded-2xl bg-[#000000] border border-[#124D60]/70 p-4 space-y-3 text-xs">
@@ -7926,7 +7926,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       )}
                     </div>
                   )}
- 
+
                   {/* TOOL PANEL 8: AUDIO VOLUME MIX */}
                   {editorToolTab === 'audio' && (
                     <div className="rounded-2xl bg-[#000000] border border-[#124D60]/70 p-4 space-y-3 text-xs">
@@ -7996,7 +7996,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   )}
                 </div>
               )}
- 
+
               {/* STAGE 3 & 4: PUBLISHING PREPARATION & PUBLISH */}
               {editorStage === 'publish' && editorVideoPreview && (
                 <div className="space-y-4">
@@ -8043,7 +8043,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         />
                       </div>
                     </div>
- 
+
                     {/* Caption, Hashtags, Sound Attribution & Audience Settings */}
                     <div className="sm:col-span-8 space-y-3 text-xs">
                       <div>
@@ -8058,7 +8058,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           className="w-full rounded-2xl border border-[#124D60] bg-[#000000] px-3.5 py-2 text-xs text-[#FFFFFF]"
                         />
                       </div>
- 
+
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <input
                           type="text"
@@ -8075,7 +8075,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           className="rounded-2xl border border-[#124D60] bg-[#000000] px-3.5 py-2 text-xs text-[#FFFFFF]"
                         />
                       </div>
- 
+
                       {/* Sound Attribution Summary */}
                       <div className="rounded-2xl bg-[#000000] border border-[#124D60]/70 p-3 flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
@@ -8096,7 +8096,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           {activeSelectedSound ? 'Change' : 'Add Sound'}
                         </button>
                       </div>
- 
+
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div>
                           <label className="block text-[11px] font-bold text-[#888888] mb-1">
@@ -8116,7 +8116,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                             <option value="private">Only Me (Private)</option>
                           </select>
                         </div>
- 
+
                         <div>
                           <label className="block text-[11px] font-bold text-[#888888] mb-1">
                             Post to Community (Optional)
@@ -8135,7 +8135,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           </select>
                         </div>
                       </div>
- 
+
                       <div className="flex items-center gap-4 pt-1">
                         <label className="inline-flex items-center gap-1.5 text-[#B8C4CC]">
                           <input
@@ -8158,14 +8158,14 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       </div>
                     </div>
                   </div>
- 
+
                   {editorPublishStatus && (
                     <div className="rounded-2xl bg-[#000000] border border-[#00E5FF]/40 px-4 py-2.5 text-xs font-bold text-[#00E5FF] flex items-center gap-2">
                       <Loader2 size={14} className="animate-spin" />
                       <span>{editorPublishStatus}</span>
                     </div>
                   )}
- 
+
                   {/* Publish Actions: Back to Edit, Save Draft, Post to Story, Publish to Feed */}
                   <div className="pt-3 border-t border-[#124D60]/70 flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex gap-2">
@@ -8186,7 +8186,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         Save Draft
                       </button>
                     </div>
- 
+
                     <div className="flex gap-2 flex-wrap">
                       <button
                         type="button"
@@ -8210,7 +8210,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               )}
             </div>
           )}
- 
+
           {/* SCREEN 6: MONETISATION */}
           {screen === 'monetisation' && (
             <div className="bg-[#071923] border border-[#124D60]/70 rounded-3xl p-5 space-y-4">
@@ -8234,7 +8234,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               </div>
             </div>
           )}
- 
+
           {/* SCREEN 7: CREATOR WALLET */}
           {screen === 'wallet' && (
             <div className="bg-[#071923] border border-[#124D60]/70 rounded-3xl p-5 space-y-3">
@@ -8245,7 +8245,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               </p>
             </div>
           )}
- 
+
           {/* SCREEN 8: COMPREHENSIVE SETTINGS AND PRIVACY */}
           {screen === 'settings' && (
             <div className="bg-[#071923] border border-[#124D60]/70 rounded-3xl p-5 space-y-5">
@@ -8310,7 +8310,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   );
                 })}
               </div>
- 
+
               {activeSettingsSection === 'policies' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-[#124D60]/70 pt-3">
                   {[
@@ -8479,7 +8479,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   )}
                 </div>
               )}
- 
+
               {activeSettingsSection === 'overview' && userId && (
                 <section className="space-y-2 border-t border-[#124D60]/70 pt-4">
                   <h3 className="text-sm font-extrabold text-[#FFFFFF]">Account Management</h3>
@@ -8544,7 +8544,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   </div>
                 </div>
               )}
- 
+
               {activeSettingsSection === 'content' && (
                 <div className="space-y-3 pt-2 border-t border-[#124D60]/70 text-xs">
                   <h3 className="text-sm font-extrabold text-[#FFFFFF]">C. Content Preferences</h3>
@@ -8606,7 +8606,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   </div>
                 </div>
               )}
- 
+
               {activeSettingsSection !== 'overview' &&
                 activeSettingsSection !== 'privacy' &&
                 activeSettingsSection !== 'content' && (
@@ -8619,7 +8619,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     </p>
                   </div>
                 )}
- 
+
               <div className="pt-3 border-t border-[#124D60]/70 flex flex-wrap gap-2">
                 <button
                   type="button"
@@ -8640,7 +8640,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               </div>
             </div>
           )}
- 
+
           {/* INBOX SCREEN */}
           {screen === 'inbox' && (
             <div className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col overflow-y-auto bg-[#071318] px-0 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)]">
@@ -8651,7 +8651,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 </div>
                 {!activeConversationHandle ? (
                   <div className="flex items-center gap-2">
-                    
+
                     <button type="button" aria-label={inboxSection === 'contacts' ? 'Create group' : 'Compose new message'} onClick={() => {
                       if (inboxSection === 'contacts') {
                         setShowCreateMenu(true);
@@ -8667,7 +8667,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   </div>
                 ) : <button type="button" onClick={() => { setActiveConversationHandle(''); setShowChatThreeDotMenu(false); setShowWallpaperPicker(false); }} className="rounded-full border border-[#00E5FF]/40 px-3 py-2 text-xs font-bold text-[#00E5FF]">← Inbox</button>}
               </div>
- 
+
               {!activeConversationHandle && userId && (
                 <nav aria-label="Inbox sections" className="fixed bottom-[calc(5.45rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex h-[66px] w-[min(74vw,420px)] -translate-x-1/2 items-center justify-between gap-0.5 rounded-full border border-[#00E5FF]/25 bg-[rgba(3,12,18,0.56)] px-2 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.32),0_0_18px_rgba(0,229,255,0.08)] backdrop-blur-xl md:bottom-5">
                   {([{ id: 'chats', label: 'Messages', Icon: MessageCircle }, { id: 'contacts', label: 'Blip Space', Icon: Users }, { id: 'calls', label: 'Voice Calls', Icon: Phone }, { id: 'video', label: 'Video Calls', Icon: Video }] as const).map(({ id, label, Icon }) => {
@@ -8992,7 +8992,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               )}
             </div>
           )}
- 
+
           {screen === 'info' && (
             <section className="rounded-3xl border border-[#124D60]/70 bg-[#071923] p-5 space-y-4">
               <div className="flex items-center justify-between gap-3">
@@ -9011,7 +9011,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               {activeInfoView === 'deletion' && <div className="text-sm text-[#B8C4CC] space-y-2"><p>After user confirmation and successful processing, access is revoked and account/profile content is removed from active systems. Limited encrypted backups or security/legal records may be retained only as required by law or security policy.</p><button type="button" onClick={() => { setActiveSettingsSection('overview'); setScreen('settings'); setDeleteAccountOpen(true); }} className="rounded-full bg-gradient-to-r from-[#00E5FF] to-[#00B8E6] px-4 py-2 text-xs font-bold text-black">Go to Account Deletion</button></div>}
             </section>
           )}
- 
+
           {/* NOTIFICATIONS SCREEN */}
           {screen === 'notifications' && (
             <div className="bg-[#071923] border border-[#124D60]/70 rounded-3xl p-5 space-y-4">
@@ -9037,7 +9037,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               )}
             </div>
           )}
- 
+
           {/* PROFILE & PUBLIC PROFILE SCREENS */}
           {(screen === 'profile' || screen === 'public_profile') && (() => {
             const targetId = screen === 'profile' ? userId : viewingProfileId;
@@ -9070,7 +9070,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     <button type="button" aria-label="Profile quick menu" title="Profile menu" onClick={() => { setActiveSettingsSection('overview'); setScreen('settings'); }} className="rounded-full border border-[#00D4E8]/25 bg-[#071923] p-2.5 text-[#00D4E8]"><Menu size={18} /></button>
                   </div>
                 </div>
- 
+
                 <div className="relative mx-3 mt-3 h-48 shrink-0 overflow-visible rounded-[1.55rem] border border-[#00D4E8]/45 bg-[#071923] shadow-[0_0_24px_rgba(0,212,232,0.12)] sm:mx-5 sm:h-64">
                   <div className="absolute inset-0 overflow-hidden rounded-[1.5rem]">
                     {targetProfile?.banner_type === 'live' && (isOwnProfile && profileBannerVideoPreview ? profileBannerVideoPreview : targetProfile.live_banner_url) ? (
@@ -9097,7 +9097,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   </div>
                   {isOwnProfile && <button type="button" onClick={() => { setActiveSettingsSection('overview'); setScreen('settings'); }} aria-label="Change cover photo" className="absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-full border border-white/20 bg-black/65 px-3 py-2 text-[10px] font-bold text-white backdrop-blur"><Camera size={14} /> Cover</button>}
                 </div>
- 
+
                 <div className="relative z-10 -mt-14 px-4 sm:-mt-20 sm:px-6">
                   <div className="flex flex-wrap items-end justify-between gap-3">
                     <div className="relative h-28 w-28 shrink-0 rounded-full bg-gradient-to-br from-[#00F0FF] via-[#00B8D4] to-[#087BBD] p-[3px] shadow-[0_0_25px_rgba(0,229,255,0.32)] sm:h-32 sm:w-32">
@@ -9120,13 +9120,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       </>}
                     </div>
                   </div>
- 
+
                   <div className="mt-4 space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2"><h2 className="text-2xl font-black tracking-tight text-white">{targetProfile?.full_name || 'BlipNuvia Member'}</h2>{targetProfile?.is_verified && <BlipNuviaVerifiedBadge size={18} />}<span className="rounded-full border border-[#00D4E8]/25 bg-[#08232D] px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-[#73DCEC]">{targetProfile?.profile_type || 'Personal'}</span></div>
                     <p className="text-xs font-semibold text-[#83AAB5]">@{targetProfile?.handle || 'member'}</p>
                     {targetProfile?.bio && <p className="max-w-2xl whitespace-pre-wrap pt-1 text-sm leading-relaxed text-[#C4D5DA]">{targetProfile.bio}</p>}
                   </div>
- 
+
                   {isOwnProfile && <div className="mt-4 rounded-2xl border border-[#00D4E8]/20 bg-[#071923]/80 p-3 shadow-[0_0_20px_rgba(0,212,232,0.05)]">
                     <div className="flex items-center gap-3">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#00D4E8]/50 bg-[#0D2028] text-xs font-black text-white">{currentUserProfile?.avatar_url ? <img src={currentUserProfile.avatar_url} alt="Your avatar" className="h-full w-full object-cover" /> : getInitials(currentUserProfile?.full_name, currentUserProfile?.handle)}</div>
@@ -9134,15 +9134,15 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       <button type="button" onClick={() => setPublishingMenuOpen(true)} aria-label="Attach media" className="rounded-full p-2 text-[#00D4E8]"><Camera size={19} /></button>
                     </div>
                   </div>}
- 
+
                   <div className="mt-4 grid grid-cols-3 gap-2">
                     {[{ value: targetFollowing, label: 'Following' }, { value: targetFollowers, label: 'Followers' }, { value: userPostsList.length, label: 'Posts' }].map((stat) => <div key={stat.label} className="rounded-2xl border border-[#00D4E8]/25 bg-gradient-to-b from-[#0B2630] to-[#06151C] px-2 py-3 text-center shadow-[0_0_18px_rgba(0,212,232,0.06)]"><p className="text-lg font-black tabular-nums text-white">{stat.value}</p><p className="mt-0.5 text-[10px] font-semibold text-[#91AAB2]">{stat.label}</p></div>)}
                   </div>
- 
+
                   <div className="mt-5 flex touch-pan-x items-center gap-2 overflow-x-auto border-b border-[#124D60]/70 pb-2" data-top-tabs="profile">
                     {(['posts', 'videos', 'photos', 'private', 'saved', 'liked', 'reposts', 'communities'] as const).map((tab) => <button key={tab} type="button" onClick={() => setProfileTab(tab)} className={`shrink-0 rounded-full px-3.5 py-2 text-[11px] font-bold capitalize transition ${profileTab === tab ? 'bg-[#00D4E8] text-[#001116] shadow-[0_0_14px_rgba(0,212,232,0.2)]' : 'text-[#91AAB2] hover:text-white'}`}>{tab}</button>)}
                   </div>
- 
+
                   <div className="pb-5 pt-3">
                     {profileTab === 'communities' ? <div className="py-10 text-center text-xs text-[#91AAB2]">{communities.filter((community) => communityMembers.some((member) => member.community_id === community.id && member.user_id === targetId)).length ? <div className="space-y-2">{communities.filter((community) => communityMembers.some((member) => member.community_id === community.id && member.user_id === targetId)).map((community) => <button key={community.id} type="button" onClick={() => { setActiveCommunityDetailId(community.id); setScreen('community_detail'); }} className="block w-full rounded-xl border border-[#124D60] bg-[#071923] p-3 text-left text-white">{community.name}</button>)}</div> : 'No communities to display yet.'}</div> : displayList.length === 0 ? <div className="flex min-h-44 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#164A59] bg-[#06131A]/60 px-5 text-center"><Grid3X3 size={25} className="text-[#00B8D4]" /><p className="text-sm font-bold text-white">No {profileTab} yet</p><p className="max-w-xs text-[11px] leading-relaxed text-[#829CA5]">Content shared to this profile will appear here.</p></div> : <div className="grid grid-cols-3 gap-1.5 sm:gap-2">{displayList.map((post) => <button key={`profile-grid-${post.id}`} type="button" onClick={() => setOpenCommentsPostId(post.id)} className="group relative aspect-square min-w-0 overflow-hidden rounded-lg border border-[#164A59]/60 bg-[#0D2028] text-left">{post.media_url || post.media_urls?.[0] ? (post.type === 'video' ? <video src={post.media_url || post.media_urls?.[0] || undefined} muted playsInline preload="metadata" className="h-full w-full object-cover" /> : <img src={post.media_url || post.media_urls?.[0] || ''} alt={post.title || 'Post'} className="h-full w-full object-cover" />) : <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#0B2630] to-[#03090D] p-2 text-center text-[10px] text-[#C4D5DA]">{post.title || post.body || post.content || 'Post'}</div>}{post.type === 'video' && <span className="absolute right-1.5 top-1.5 rounded-full bg-black/70 p-1 text-white"><Play size={12} fill="currentColor" /></span>}<span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-2 pb-1.5 pt-5 text-[9px] font-semibold text-white">{post.title || post.tag || 'Post'}</span></button>)}</div>}
                   </div>
@@ -9150,7 +9150,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               </div>
             );
           })()}
- 
+
           {/* BLIPNUVIA TRAILS SCREEN */}
           {screen === 'trails' && (
             <div className="bg-[#071923] border border-[#124D60] rounded-3xl p-5 space-y-4">
@@ -9223,7 +9223,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               </div>
             </div>
           )}
- 
+
           {/* BLIPNUVIA LIBRARY SCREEN */}
           {screen === 'library' && (
             <div className="bg-[#071923] border border-[#124D60] rounded-3xl p-5 space-y-4">
@@ -9289,7 +9289,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               )}
             </div>
           )}
- 
+
           {/* BLIPNUVIA OPPORTUNITIES SCREEN */}
           {screen === 'opportunities' && (
             <div className="bg-[#071923] border border-[#124D60] rounded-3xl p-5 space-y-4">
@@ -9330,7 +9330,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               })()}
             </div>
           )}
- 
+
           {/* COMMUNITY DETAIL SCREEN */}
           {screen === 'community_detail' && activeCommunityDetailId && (() => {
             const comm = communityMap[activeCommunityDetailId];
@@ -9369,7 +9369,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           })()}
         </main>
       </div>
- 
+
       {showChatComposer && (
         <div className="fixed inset-0 z-[95] flex h-[100dvh] flex-col bg-[#030B10] px-4 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1rem)]" role="dialog" aria-modal="true" aria-label="New message">
           <header className="mb-4 flex items-center justify-between">
@@ -9425,7 +9425,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           </div>
         </div>
       )}
- 
+
       {publishingMenuOpen && (
         <div className="fixed inset-0 z-[95] flex min-h-[100dvh] w-full flex-col overflow-y-auto bg-[#020609] px-5 pt-[max(env(safe-area-inset-top),1.25rem)] pb-[max(env(safe-area-inset-bottom),1.25rem)] animate-in fade-in duration-200">
           <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-[#00394A]/45 via-[#05202B]/20 to-transparent" />
@@ -9474,9 +9474,9 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           <button type="submit" className="mt-auto rounded-full bg-[#00B8E6] px-5 py-4 text-sm font-extrabold text-[#001116]">Save Contact</button>
         </form>
       </div>}
- 
+
       {/* COMPACT FLOATING BLIPNUVIA NAVIGATION */}
-      {!showComposer && screen !== 'ai' && !activeStory && !goLiveOpen && !activeLiveSession && <nav aria-label="Main navigation" className="md:hidden blip-main-floating-nav fixed bottom-[calc(env(safe-area-inset-bottom)+0.65rem)] left-1/2 z-[60] flex h-[66px] w-[min(74vw,420px)] -translate-x-1/2 items-center justify-between gap-0.5 rounded-full border border-[#7BEFFF]/40 px-2 py-2 transition-all" style={{ backgroundColor: "rgba(4, 14, 20, 0.58)", backdropFilter: "blur(18px) saturate(145%)", WebkitBackdropFilter: "blur(18px) saturate(145%)" }}>
+      {!showComposer && screen !== 'ai' && !activeStory && !goLiveOpen && !activeLiveSession && <nav aria-label="Main navigation" className="md:hidden blip-main-floating-nav fixed bottom-[calc(env(safe-area-inset-bottom)+0.65rem)] left-1/2 z-[60] flex h-[66px] w-[min(74vw,420px)] -translate-x-1/2 items-center justify-between gap-0.5 rounded-full border border-[#7BEFFF]/40 px-2 py-2 transition-all">
         {([
           { id: 'home', label: 'Home', Icon: Home, active: screen === 'home' },
           { id: 'discover', label: 'Explore', Icon: Compass, active: screen === 'discover' },
@@ -9517,7 +9517,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           </button>
         ))}
       </nav>}
- 
+
       {/* MODAL 1: SOUND DETAIL & ATTRIBUTION MODAL */}
       {activeSoundDetail && (() => {
         const creator = profileMap[activeSoundDetail.creator_id];
@@ -9567,13 +9567,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   <X size={16} />
                 </button>
               </div>
- 
+
               {!perm.allowed && (
                 <div className="rounded-2xl bg-[#00E5FF]/15 border border-[#00E5FF]/40 p-3 text-xs text-[#00E5FF] font-semibold">
                   {perm.reason}
                 </div>
               )}
- 
+
               <div className="flex items-center gap-2 flex-wrap">
                 <button
                   type="button"
@@ -9590,7 +9590,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     </>
                   )}
                 </button>
- 
+
                 <button
                   type="button"
                   onClick={() => handleToggleFavoriteSound(activeSoundDetail.id)}
@@ -9608,7 +9608,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     {favoriteSoundIds.has(activeSoundDetail.id) ? 'Saved' : 'Save Sound'}
                   </span>
                 </button>
- 
+
                 {perm.allowed && (
                   <button
                     type="button"
@@ -9622,7 +9622,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     Use This Sound
                   </button>
                 )}
- 
+
                 {userId && activeSoundDetail.creator_id !== userId && (
                   <button
                     type="button"
@@ -9636,7 +9636,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   </button>
                 )}
               </div>
- 
+
               {videosUsingSound.length > 0 && (
                 <div className="space-y-2 pt-2 border-t border-[#124D60]/70">
                   <p className="text-xs font-extrabold text-[#FFFFFF]">
@@ -9651,7 +9651,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           </div>
         );
       })()}
- 
+
       {/* MODAL 2: UPLOAD ORIGINAL SOUND MODAL */}
       {showSoundUploadModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -9669,13 +9669,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 <X size={16} />
               </button>
             </div>
- 
+
             {soundUploadError && (
               <div className="rounded-2xl bg-[#00E5FF]/15 border border-[#00E5FF]/40 p-3 text-xs text-[#00E5FF] font-semibold">
                 {soundUploadError}
               </div>
             )}
- 
+
             <input
               ref={soundFileInputRef}
               type="file"
@@ -9683,7 +9683,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               className="hidden"
               onChange={(e) => handleSelectSoundUploadFile(e.target.files?.[0] || null)}
             />
- 
+
             <button
               type="button"
               onClick={() => soundFileInputRef.current?.click()}
@@ -9697,7 +9697,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 MP3, WAV, M4A, AAC, OGG or WebM · Max 25 MB (No video files)
               </p>
             </button>
- 
+
             {soundUploadPreviewUrl && (
               <div className="rounded-2xl bg-[#000000] border border-[#124D60]/70 p-3 space-y-1">
                 <p className="text-[11px] font-bold text-[#B8C4CC]">
@@ -9706,7 +9706,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 <audio src={soundUploadPreviewUrl} controls className="w-full h-8" />
               </div>
             )}
- 
+
             <input
               type="text"
               value={soundUploadTitle}
@@ -9714,7 +9714,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               placeholder="Sound Title (required)"
               className="w-full rounded-2xl border border-[#124D60] bg-[#000000] px-3.5 py-2 text-xs text-[#FFFFFF]"
             />
- 
+
             <input
               type="text"
               value={soundUploadArtist}
@@ -9722,7 +9722,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               placeholder="Creator / Artist Attribution Name"
               className="w-full rounded-2xl border border-[#124D60] bg-[#000000] px-3.5 py-2 text-xs text-[#FFFFFF]"
             />
- 
+
             <select
               value={soundUploadCategory}
               onChange={(e) => setSoundUploadCategory(e.target.value)}
@@ -9734,7 +9734,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 </option>
               ))}
             </select>
- 
+
             <div className="space-y-2 text-xs">
               <label className="flex items-center justify-between rounded-2xl bg-[#000000] border border-[#124D60]/70 p-3">
                 <span className="font-bold text-[#FFFFFF]">Allow other creators to reuse</span>
@@ -9745,7 +9745,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   className="accent-[#00E5FF]"
                 />
               </label>
- 
+
               <label className="flex items-center justify-between rounded-2xl bg-[#000000] border border-[#124D60]/70 p-3">
                 <span className="font-bold text-[#FFFFFF]">Publicly discoverable</span>
                 <input
@@ -9755,7 +9755,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   className="accent-[#00E5FF]"
                 />
               </label>
- 
+
               <label className="flex items-start gap-2 rounded-2xl bg-[#000000] border border-[#124D60]/70 p-3 text-[11px] text-[#B8C4CC]">
                 <input
                   type="checkbox"
@@ -9768,7 +9768,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 </span>
               </label>
             </div>
- 
+
             <button
               type="submit"
               disabled={uploadingSound}
@@ -9779,7 +9779,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           </form>
         </div>
       )}
- 
+
       {/* MODAL 3: RECORD VOICE CLIP AS ORIGINAL SOUND */}
       {showVoiceSoundModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -9800,13 +9800,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 <X size={16} />
               </button>
             </div>
- 
+
             {voiceClipError && (
               <div className="rounded-2xl bg-[#00E5FF]/15 border border-[#00E5FF]/40 p-3 text-xs text-[#00E5FF] font-semibold">
                 {voiceClipError}
               </div>
             )}
- 
+
             <div className="rounded-3xl bg-[#000000] border border-[#124D60]/70 p-5 text-center space-y-3">
               <p className="text-2xl font-extrabold text-[#00E5FF]">
                 {formatDurationSeconds(voiceClipSeconds)}
@@ -9820,7 +9820,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   ? 'Recording paused'
                   : 'Recording ready — preview or save to Your Audio'}
               </p>
- 
+
               <div className="flex items-center justify-center gap-2 flex-wrap">
                 {voiceClipState === 'idle' && (
                   <button
@@ -9832,7 +9832,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     <span>Start Recording</span>
                   </button>
                 )}
- 
+
                 {(voiceClipState === 'recording' || voiceClipState === 'paused') && (
                   <>
                     <button
@@ -9852,7 +9852,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     </button>
                   </>
                 )}
- 
+
                 {voiceClipState === 'recorded' && (
                   <button
                     type="button"
@@ -9863,12 +9863,12 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   </button>
                 )}
               </div>
- 
+
               {voiceClipUrl && (
                 <audio src={voiceClipUrl} controls className="w-full h-8 pt-1" />
               )}
             </div>
- 
+
             {voiceClipState === 'recorded' && (
               <>
                 <input
@@ -9908,7 +9908,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           </form>
         </div>
       )}
- 
+
       {/* MODAL 4: IN-EDITOR ADD SOUND DRAWER */}
       {showEditorSoundSheet && (
         <div className="fixed inset-0 z-[90] h-[100dvh] w-full overflow-hidden bg-[#030B10] flex items-stretch justify-stretch" role="dialog" aria-modal="true" aria-label="Add sound to video">
@@ -9929,7 +9929,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 <X size={16} />
               </button>
             </div>
- 
+
             <div className="relative">
               <input
                 type="text"
@@ -9943,7 +9943,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#888888]"
               />
             </div>
- 
+
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-hide shrink-0">
               {(
                 [
@@ -9970,7 +9970,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 </button>
               ))}
             </div>
- 
+
             <div className="space-y-2.5 overflow-y-auto flex-1 pr-1">
               {filteredEditorSoundsList.length === 0 ? (
                 <p className="text-xs text-[#888888] text-center py-8">
@@ -9984,7 +9984,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           </div>
         </div>
       )}
- 
+
       {/* MODAL 5: SOUND REPORT MODAL */}
       {reportingSound && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -10022,7 +10022,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           </form>
         </div>
       )}
- 
+
       {/* MODAL 6: UNIFIED COMPOSER (POSTS, STORIES & DIRECT LINK TO VIDEO STUDIO) */}
       {showComposer && (
         <div className="fixed inset-0 z-[100] h-[100dvh] w-screen overflow-hidden bg-[#000000] flex items-stretch justify-stretch">
@@ -10071,7 +10071,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 <X size={16} />
               </button>
             </div>
- 
+
             <form onSubmit={handleCreateContent} className="w-full max-w-4xl mx-auto space-y-4">
               {composerMode === 'post' && (
                 <input
@@ -10093,7 +10093,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 }
                 className="w-full min-h-36 sm:min-h-48 rounded-2xl border border-[#124D60] bg-[#000000] px-4 py-4 text-base text-[#FFFFFF] resize-y"
               />
- 
+
               <input
                 ref={galleryInputRef}
                 type="file"
@@ -10118,7 +10118,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 className="hidden"
                 onChange={(e) => handleSelectComposerFiles(e.target.files)}
               />
- 
+
               <div className="flex items-center gap-2 flex-wrap">
                 <button
                   type="button"
@@ -10156,7 +10156,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   <span>Create & Edit Video</span>
                 </button>
               </div>
- 
+
               <div className="relative">
                 {selectedGifUrl && (
                   <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#00E5FF]/25 bg-[#00E5FF]/[0.06] p-3">
@@ -10185,7 +10185,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 )}
                 <StickerOverlay stickers={placedStickers} onChange={setPlacedStickers} />
               </div>
- 
+
               {composerMode === 'post' && (
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <select
@@ -10213,11 +10213,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   </select>
                 </div>
               )}
- 
+
               {uploadStatus && (
                 <p className="text-xs font-bold text-[#00E5FF]">{uploadStatus}</p>
               )}
- 
+
               <div className="flex items-center justify-between gap-2 pt-2">
                 {composerMode === 'post' ? (
                   <button
@@ -10242,7 +10242,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     : 'Publish Post'}
                 </button>
               </div>
- 
+
               {drafts.length > 0 && composerMode === 'post' && (
                 <div className="pt-2 border-t border-[#124D60]/70 space-y-1.5">
                   <p className="text-[11px] font-bold text-[#888888]">Saved Drafts ({drafts.length})</p>
@@ -10264,7 +10264,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           </div>
         </div>
       )}
- 
+
       {/* MODAL 7: STORY VIEWER */}
       {activeStory && (
         <div className="fixed inset-0 z-[90] h-[100dvh] w-full bg-black flex items-stretch justify-stretch">
@@ -10311,7 +10311,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           </div>
         </div>
       )}
- 
+
       {/* MODAL 8: CREATE COMMUNITY MODAL */}
       {showCommunityModal && (
         <div className="fixed inset-0 z-[96] flex h-[100dvh] min-h-[100svh] w-full overflow-y-auto overscroll-contain bg-[#071923] px-5 pt-[max(env(safe-area-inset-top),1.25rem)] pb-[max(env(safe-area-inset-bottom),1.25rem)]">
@@ -10359,7 +10359,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           </form>
         </div>
       )}
- 
+
       {/* MODAL 9: AUTHENTICATION MODAL */}
       {showAuthModal && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
@@ -10467,7 +10467,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           </div>
         </div>
       )}
- 
+
       {/* RESTORED MODALS: IMMERSIVE VIDEO, CONTENT SHARE, BLIPNUVIA QR AND CONTENT REPORT */}
       {/* MODAL: FULL-SCREEN IMMERSIVE VIDEO VIEWER */}
       {fullScreenVideoPostId !== null && (() => {
@@ -10485,7 +10485,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         const vSaved = Boolean(
           userId && savedPosts.some((s) => s.post_id === activeVideo.id && s.user_id === userId)
         );
- 
+
         return (
           <div className="fixed inset-0 z-50 bg-[#000000] flex flex-col justify-between p-4">
             <div className="flex items-center justify-between gap-2 z-10">
@@ -10537,7 +10537,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 )}
               </div>
             </div>
- 
+
             <div
               onClick={() => handleVideoDoubleTap(activeVideo.id)}
               className="flex-1 flex items-center justify-center my-2 overflow-hidden"
@@ -10552,7 +10552,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 className="max-h-[76dvh] max-w-full rounded-2xl object-contain"
               />
             </div>
- 
+
             <div className="max-w-2xl mx-auto w-full rounded-2xl bg-[#071923]/90 border border-[#124D60] p-3.5 flex items-center justify-between gap-3 flex-wrap">
               <div className="min-w-0">
                 <button
@@ -10624,7 +10624,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           </div>
         );
       })()}
- 
+
       {/* MODAL: ENHANCED VIDEO & CONTENT SHARE SHEET */}
       {shareModalPost && (() => {
         const shareUrl =
@@ -10693,7 +10693,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           </div>
         );
       })()}
- 
+
       {/* MODAL: BLIPNUVIA QR & SHARE IDENTITY */}
       {showQrModal && (
         <div className="fixed inset-0 z-[97] flex h-[100dvh] min-h-[100svh] w-full flex-col overflow-y-auto overscroll-contain bg-[#030B10] px-5 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1rem)]" role="dialog" aria-modal="true" aria-label="BLIPNUVIA QR Identity">
@@ -10740,7 +10740,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           </div>
         </div>
       )}
- 
+
       {/* MODAL: CONTENT / USER REPORT MODAL */}
       {reportTarget && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
@@ -10776,7 +10776,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           </form>
         </div>
       )}
- 
+
       {deleteAccountOpen && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/85 p-4">
           <div className="w-full max-w-md space-y-4 rounded-3xl border border-red-500/40 bg-[#071923] p-5">
@@ -10787,7 +10787,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           </div>
         </div>
       )}
- 
+
       {/* MODAL 10: SWITCH ACCOUNT MODAL */}
       {showSwitchAccountModal && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
