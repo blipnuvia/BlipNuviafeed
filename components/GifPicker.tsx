@@ -198,8 +198,8 @@ export default function GifPicker({
             onClick={() => setTab('gifs')}
             className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
               tab === 'gifs'
-                ? 'bg-[#00e5ff] text-black'
-                : 'bg-[#111111] text-[#bdbdbd] border border-[#222222]'
+                ? 'bg-[#FE7253] text-[#260607]'
+                : 'bg-[#3A0A09] text-[#E8CFCB] border border-[#94635E]'
             }`}
           >
             GIFs
@@ -209,8 +209,8 @@ export default function GifPicker({
             onClick={() => setTab('stickers')}
             className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
               tab === 'stickers'
-                ? 'bg-[#00e5ff] text-black'
-                : 'bg-[#111111] text-[#bdbdbd] border border-[#222222]'
+                ? 'bg-[#FE7253] text-[#260607]'
+                : 'bg-[#3A0A09] text-[#E8CFCB] border border-[#94635E]'
             }`}
           >
             Stickers
@@ -220,8 +220,8 @@ export default function GifPicker({
             onClick={() => setTab('mine')}
             className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
               tab === 'mine'
-                ? 'bg-[#00e5ff] text-black'
-                : 'bg-[#111111] text-[#bdbdbd] border border-[#222222]'
+                ? 'bg-[#FE7253] text-[#260607]'
+                : 'bg-[#3A0A09] text-[#E8CFCB] border border-[#94635E]'
             }`}
           >
             My Stickers
@@ -236,7 +236,7 @@ export default function GifPicker({
                 onClose();
                 onOpenCreator();
               }}
-              className="text-xs font-semibold text-[#00e5ff]"
+              className="text-xs font-semibold text-[#FFA82A]"
             >
               + Create
             </button>
@@ -244,7 +244,7 @@ export default function GifPicker({
           <button
             type="button"
             onClick={onClose}
-            className="text-xs text-[#bdbdbd] hover:text-white"
+            className="text-xs text-[#E8CFCB] hover:text-white"
           >
             Close
           </button>
@@ -262,7 +262,7 @@ export default function GifPicker({
             ? 'Search stickers...'
             : 'Search GIFs...'
         }
-        className="w-full px-3 py-1.5 rounded-lg bg-[#111111] border border-[#222222] text-sm text-white outline-none focus:border-[#00e5ff]"
+        className="w-full px-3 py-1.5 rounded-lg bg-[#3A0A09] border border-[#94635E] text-sm text-white outline-none focus:border-[#FFA82A]"
       />
 
       {tab === 'mine' && (
@@ -272,8 +272,8 @@ export default function GifPicker({
             onClick={() => setSelectedPackId('all')}
             className={`shrink-0 px-2 py-0.5 rounded text-[11px] ${
               selectedPackId === 'all'
-                ? 'bg-white text-black font-semibold'
-                : 'bg-[#151515] text-[#bdbdbd] border border-[#222222]'
+                ? 'bg-[#FFA82A] text-[#260607] font-semibold'
+                : 'bg-[#3A0A09] text-[#E8CFCB] border border-[#94635E]'
             }`}
           >
             All Packs
@@ -285,8 +285,8 @@ export default function GifPicker({
               onClick={() => setSelectedPackId(p.id)}
               className={`shrink-0 px-2 py-0.5 rounded text-[11px] ${
                 selectedPackId === p.id
-                  ? 'bg-white text-black font-semibold'
-                  : 'bg-[#151515] text-[#bdbdbd] border border-[#222222]'
+                  ? 'bg-[#FFA82A] text-[#260607] font-semibold'
+                  : 'bg-[#3A0A09] text-[#E8CFCB] border border-[#94635E]'
               }`}
             >
               {p.name}
@@ -296,12 +296,12 @@ export default function GifPicker({
       )}
 
       {loading ? (
-        <p className="text-xs text-[#777777] mt-3">
+        <p className="text-xs text-[#C9A09B] mt-3">
           Loading {tab === 'mine' ? 'your stickers' : tab === 'stickers' ? 'stickers' : 'GIFs'}...
         </p>
       ) : tab !== 'mine' ? (
         items.length === 0 ? (
-          <p className="text-xs text-[#777777] mt-3">
+          <p className="text-xs text-[#C9A09B] mt-3">
             No {tab === 'stickers' ? 'stickers' : 'GIFs'} found.
           </p>
         ) : (
@@ -327,7 +327,7 @@ export default function GifPicker({
           </div>
         )
       ) : filteredCustom.length === 0 ? (
-        <p className="text-xs text-[#777777] mt-3">
+        <p className="text-xs text-[#C9A09B] mt-3">
           No custom stickers yet. Tap <strong>+ Create</strong> to make a static, live, or audio sticker.
         </p>
       ) : (
@@ -386,7 +386,7 @@ export default function GifPicker({
                 <button
                   type="button"
                   onClick={(e) => toggleSound(e, s)}
-                  className="absolute top-1 right-1 rounded-full bg-black/80 px-1.5 py-0.5 text-[10px] text-[#00e5ff]"
+                  className="absolute top-1 right-1 rounded-full bg-black/80 px-1.5 py-0.5 text-[10px] text-[#FFA82A]"
                   title="Play or pause sticker audio"
                 >
                   {playingId === s.id ? '⏸' : '🔊'}
@@ -398,11 +398,10 @@ export default function GifPicker({
       )}
 
       {tab !== 'mine' && (
-        <div className="mt-2 text-right text-[10px] text-[#777777]">
+        <div className="mt-2 text-right text-[10px] text-[#C9A09B]">
           Powered By GIPHY
         </div>
       )}
     </div>
   );
 }
-
