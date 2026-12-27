@@ -25,7 +25,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#000000',
+  themeColor: '#260607',
 };
 
 export default function RootLayout({
@@ -35,10 +35,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="dark bg-[#000000]">
-      <body className="min-h-dvh w-full overflow-x-hidden bg-transparent text-white antialiased selection:bg-[#00E5FF]/30 selection:text-white">
+      <body className="min-h-dvh w-full overflow-x-hidden bg-transparent text-white antialiased selection:bg-[#FFA82A]/30 selection:text-white">
         {children}
       </body>
     </html>
   );
 }
-
