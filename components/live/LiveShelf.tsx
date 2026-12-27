@@ -87,7 +87,7 @@ export function LiveShelf({
           </button>
 
           {sessions.length === 0 ? (
-            <span className="text-xs text-[#6E8594]">
+            <span className="text-xs text-[#DCBAB5]">
               No active LIVE streams right now.
             </span>
           ) : (
@@ -96,13 +96,13 @@ export function LiveShelf({
                 key={session.id}
                 type="button"
                 onClick={() => setActiveSession(session)}
-                className="flex shrink-0 items-center gap-2 rounded-full border border-[#00E5FF]/40 bg-[#071923] px-3.5 py-1.5 text-left text-xs text-white transition hover:border-[#00E5FF]"
+                className="flex shrink-0 items-center gap-2 rounded-full border border-[#FFA82A]/40 bg-[#67100C] px-3.5 py-1.5 text-left text-xs text-white transition hover:border-[#FFA82A]"
               >
                 <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
                 <span className="max-w-[160px] truncate font-bold">
                   {session.title}
                 </span>
-                <span className="inline-flex items-center gap-0.5 text-[10px] text-[#00E5FF]">
+                <span className="inline-flex items-center gap-0.5 text-[10px] text-[#FFA82A]">
                   <Users size={11} />
                   {session.visibility === 'EVERYONE'
                     ? 'Public'
