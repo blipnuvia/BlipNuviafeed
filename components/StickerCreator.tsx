@@ -163,13 +163,13 @@ export default function StickerCreator({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-      <div className="w-full max-w-md rounded-2xl bg-[#0d0d0d] border border-[#222222] p-4 text-white max-h-[90vh] overflow-y-auto">
+      <div className="w-full max-w-md rounded-2xl bg-[#260607] border border-[#94635E] p-4 text-white max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-base font-bold">Create Sticker</h2>
           <button
             type="button"
             onClick={onClose}
-            className="text-xs text-[#bdbdbd] hover:text-white"
+            className="text-xs text-[#E8CFCB] hover:text-white"
           >
             Close
           </button>
@@ -177,7 +177,7 @@ export default function StickerCreator({
 
         <div
           onClick={audioPreview ? playPreviewAudio : undefined}
-          className="relative mx-auto mb-3 h-52 w-52 overflow-hidden rounded-2xl border border-[#2a2a2a] bg-[#161616] flex items-center justify-center cursor-pointer"
+          className="relative mx-auto mb-3 h-52 w-52 overflow-hidden rounded-2xl border border-[#94635E] bg-[#3A0A09] flex items-center justify-center cursor-pointer"
         >
           {mediaPreview ? (
             stickerType === 'live' ? (
@@ -197,7 +197,7 @@ export default function StickerCreator({
               />
             )
           ) : (
-            <span className="text-xs text-[#777777] text-center px-4">
+            <span className="text-xs text-[#C9A09B] text-center px-4">
               Pick an image (static) or short video (live sticker)
             </span>
           )}
@@ -212,7 +212,7 @@ export default function StickerCreator({
           )}
 
           {audioPreview && (
-            <div className="absolute top-2 right-2 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-[#00e5ff]">
+            <div className="absolute top-2 right-2 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-[#FFA82A]">
               Tap for Sound
             </div>
           )}
@@ -220,14 +220,14 @@ export default function StickerCreator({
 
         {audioPreview && <audio ref={audioRef} src={audioPreview} />}
 
-        <label className="block text-xs text-[#bdbdbd] mb-1">
+        <label className="block text-xs text-[#E8CFCB] mb-1">
           Image or Short Video (max 10s recommended)
         </label>
         <input
           type="file"
           accept="image/*,video/*"
           onChange={handleMediaChange}
-          className="mb-3 block w-full text-xs text-[#bdbdbd] file:mr-3 file:rounded-lg file:border-0 file:bg-[#00e5ff] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-black"
+          className="mb-3 block w-full text-xs text-[#E8CFCB] file:mr-3 file:rounded-lg file:border-0 file:bg-[#FE7253] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#260607]"
         />
 
         <div className="flex gap-2 mb-3">
@@ -236,32 +236,32 @@ export default function StickerCreator({
             value={overlayText}
             onChange={(e) => setOverlayText(e.target.value)}
             placeholder="Add text or emoji on sticker..."
-            className="flex-1 rounded-lg bg-[#141414] border border-[#222222] px-3 py-1.5 text-sm outline-none focus:border-[#00e5ff]"
+            className="flex-1 rounded-lg bg-[#3A0A09] border border-[#94635E] px-3 py-1.5 text-sm outline-none focus:border-[#FFA82A]"
           />
           <input
             type="color"
             value={textColor}
             onChange={(e) => setTextColor(e.target.value)}
-            className="h-9 w-10 rounded bg-transparent border border-[#222222]"
+            className="h-9 w-10 rounded bg-transparent border border-[#94635E]"
             title="Text color"
           />
         </div>
 
-        <label className="block text-xs text-[#bdbdbd] mb-1">
+        <label className="block text-xs text-[#E8CFCB] mb-1">
           Optional Sound Clip (audio sticker)
         </label>
         <input
           type="file"
           accept="audio/*"
           onChange={handleAudioChange}
-          className="mb-3 block w-full text-xs text-[#bdbdbd] file:mr-3 file:rounded-lg file:border-0 file:bg-[#222222] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+          className="mb-3 block w-full text-xs text-[#E8CFCB] file:mr-3 file:rounded-lg file:border-0 file:bg-[#67100C] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
         />
 
-        <label className="block text-xs text-[#bdbdbd] mb-1">Sticker Pack</label>
+        <label className="block text-xs text-[#E8CFCB] mb-1">Sticker Pack</label>
         <select
           value={selectedPackId}
           onChange={(e) => setSelectedPackId(e.target.value)}
-          className="mb-2 w-full rounded-lg bg-[#141414] border border-[#222222] px-3 py-1.5 text-sm outline-none"
+          className="mb-2 w-full rounded-lg bg-[#3A0A09] border border-[#94635E] px-3 py-1.5 text-sm outline-none"
         >
           <option value="">+ Create new pack below</option>
           {packs.map((p) => (
@@ -276,7 +276,7 @@ export default function StickerCreator({
           value={newPackName}
           onChange={(e) => setNewPackName(e.target.value)}
           placeholder="Or type a new pack name..."
-          className="mb-3 w-full rounded-lg bg-[#141414] border border-[#222222] px-3 py-1.5 text-sm outline-none focus:border-[#00e5ff]"
+          className="mb-3 w-full rounded-lg bg-[#3A0A09] border border-[#94635E] px-3 py-1.5 text-sm outline-none focus:border-[#FFA82A]"
         />
 
         {error && <p className="mb-2 text-xs text-red-400">{error}</p>}
@@ -285,7 +285,7 @@ export default function StickerCreator({
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="w-full rounded-xl bg-[#00e5ff] py-2 text-sm font-bold text-black disabled:opacity-50"
+          className="w-full rounded-xl bg-[#FE7253] py-2 text-sm font-bold text-[#260607] disabled:opacity-50"
         >
           {saving ? 'Saving Sticker...' : `Save ${stickerType === 'live' ? 'Live' : 'Static'} Sticker`}
         </button>
