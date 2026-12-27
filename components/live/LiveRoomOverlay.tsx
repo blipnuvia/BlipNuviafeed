@@ -265,8 +265,8 @@ export function LiveRoomOverlay({
   const myGuest = guests.find((g) => g.user_id === currentUserId);
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-[#03090D] text-white">
-      <div className="flex items-center justify-between border-b border-[#124D60] bg-[#071923] px-4 py-3">
+    <div className="fixed inset-0 z-50 flex flex-col bg-[#260607] text-white">
+      <div className="flex items-center justify-between border-b border-[#94635E] bg-[#67100C] px-4 py-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1 rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider">
@@ -274,7 +274,7 @@ export function LiveRoomOverlay({
             </span>
             <p className="truncate text-sm font-extrabold">{session.title}</p>
           </div>
-          <p className="text-[11px] text-[#00E5FF]">
+          <p className="text-[11px] text-[#FFA82A]">
             {session.visibility.replace('_', ' ')} · {roomAuth?.role ?? 'joining'}
           </p>
         </div>
@@ -295,7 +295,7 @@ export function LiveRoomOverlay({
             {error}
           </div>
         ) : connecting || !roomAuth ? (
-          <div className="flex h-full items-center justify-center text-sm text-[#B8C4CC]">
+          <div className="flex h-full items-center justify-center text-sm text-[#E8CFCB]">
             Connecting to BLIPNUVIA LIVE...
           </div>
         ) : (
@@ -313,7 +313,7 @@ export function LiveRoomOverlay({
         )}
       </div>
 
-      <div className="flex border-b border-[#124D60] bg-[#071923] text-xs font-bold">
+      <div className="flex border-b border-[#94635E] bg-[#67100C] text-xs font-bold">
         {(
           [
             { id: 'chat', label: 'Chat', icon: MessageSquare },
@@ -328,8 +328,8 @@ export function LiveRoomOverlay({
             onClick={() => setActiveTab(id)}
             className={`flex flex-1 items-center justify-center gap-1.5 py-2.5 ${
               activeTab === id
-                ? 'border-b-2 border-[#00E5FF] text-[#00E5FF]'
-                : 'text-[#B8C4CC]'
+                ? 'border-b-2 border-[#FFA82A] text-[#FFA82A]'
+                : 'text-[#E8CFCB]'
             }`}
           >
             <Icon size={14} />
@@ -338,16 +338,16 @@ export function LiveRoomOverlay({
         ))}
       </div>
 
-      <div className="flex flex-1 flex-col overflow-hidden bg-[#03090D] p-3">
+      <div className="flex flex-1 flex-col overflow-hidden bg-[#260607] p-3">
         {activeTab === 'chat' && (
           <>
             <div className="flex-1 space-y-2 overflow-y-auto pb-2">
               {comments.length === 0 ? (
-                <p className="text-center text-xs text-[#6E8594]">No comments yet. Say hi!</p>
+                <p className="text-center text-xs text-[#DCBAB5]">No comments yet. Say hi!</p>
               ) : (
                 comments.map((c) => (
-                  <div key={c.id} className="rounded-xl bg-[#071923] px-3 py-2 text-xs">
-                    <span className="text-[#B8C4CC]">{c.body}</span>
+                  <div key={c.id} className="rounded-xl bg-[#67100C] px-3 py-2 text-xs">
+                    <span className="text-[#E8CFCB]">{c.body}</span>
                   </div>
                 ))
               )}
@@ -358,12 +358,12 @@ export function LiveRoomOverlay({
                   value={commentText}
                   onChange={(e) => setCommentText(e.target.value)}
                   placeholder="Write a comment..."
-                  className="flex-1 rounded-full border border-[#124D60] bg-[#071923] px-4 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
+                  className="flex-1 rounded-full border border-[#94635E] bg-[#67100C] px-4 py-2 text-xs text-white outline-none focus:border-[#FFA82A]"
                 />
                 <button
                   type="submit"
                   disabled={sending}
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-[#00E5FF] text-[#001116]"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FE7253] text-[#260607]"
                 >
                   <Send size={14} />
                 </button>
@@ -376,12 +376,12 @@ export function LiveRoomOverlay({
           <>
             <div className="flex-1 space-y-2 overflow-y-auto pb-2">
               {questions.length === 0 ? (
-                <p className="text-center text-xs text-[#6E8594]">No questions yet.</p>
+                <p className="text-center text-xs text-[#DCBAB5]">No questions yet.</p>
               ) : (
                 questions.map((q) => (
-                  <div key={q.id} className="rounded-xl border border-[#124D60] bg-[#071923] p-3 text-xs">
+                  <div key={q.id} className="rounded-xl border border-[#94635E] bg-[#67100C] p-3 text-xs">
                     <p>{q.question}</p>
-                    <p className="mt-1 text-[10px] uppercase text-[#00E5FF]">{q.status}</p>
+                    <p className="mt-1 text-[10px] uppercase text-[#FFA82A]">{q.status}</p>
                   </div>
                 ))
               )}
@@ -392,12 +392,12 @@ export function LiveRoomOverlay({
                   value={questionText}
                   onChange={(e) => setQuestionText(e.target.value)}
                   placeholder="Ask the host a question..."
-                  className="flex-1 rounded-full border border-[#124D60] bg-[#071923] px-4 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
+                  className="flex-1 rounded-full border border-[#94635E] bg-[#67100C] px-4 py-2 text-xs text-white outline-none focus:border-[#FFA82A]"
                 />
                 <button
                   type="submit"
                   disabled={sending}
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-[#00E5FF] text-[#001116]"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FE7253] text-[#260607]"
                 >
                   <Send size={14} />
                 </button>
@@ -409,10 +409,10 @@ export function LiveRoomOverlay({
         {activeTab === 'polls' && (
           <div className="flex-1 space-y-3 overflow-y-auto">
             {polls.length === 0 ? (
-              <p className="text-center text-xs text-[#6E8594]">No polls active.</p>
+              <p className="text-center text-xs text-[#DCBAB5]">No polls active.</p>
             ) : (
               polls.map((poll) => (
-                <div key={poll.id} className="rounded-xl border border-[#124D60] bg-[#071923] p-3">
+                <div key={poll.id} className="rounded-xl border border-[#94635E] bg-[#67100C] p-3">
                   <p className="text-xs font-bold">{poll.question}</p>
                   <div className="mt-2 space-y-1.5">
                     {poll.options.map((opt) => {
@@ -424,8 +424,8 @@ export function LiveRoomOverlay({
                           onClick={() => void handleVote(poll.id, opt.key)}
                           className={`w-full rounded-lg border px-3 py-2 text-left text-xs ${
                             selected
-                              ? 'border-[#00E5FF] bg-[#00E5FF]/15 text-[#00E5FF]'
-                              : 'border-[#124D60] text-[#B8C4CC]'
+                              ? 'border-[#FFA82A] bg-[#FFA82A]/15 text-[#FFA82A]'
+                              : 'border-[#94635E] text-[#E8CFCB]'
                           }`}
                         >
                           {opt.label}
@@ -445,7 +445,7 @@ export function LiveRoomOverlay({
               <button
                 type="button"
                 onClick={() => void handleRequestToJoin()}
-                className="w-full rounded-full bg-[#00E5FF] py-2.5 text-xs font-bold text-[#001116]"
+                className="w-full rounded-full bg-[#FE7253] py-2.5 text-xs font-bold text-[#260607]"
               >
                 Request to Join Stage
               </button>
@@ -453,18 +453,18 @@ export function LiveRoomOverlay({
             {guests.map((g) => (
               <div
                 key={g.id}
-                className="flex items-center justify-between rounded-xl border border-[#124D60] bg-[#071923] p-3 text-xs"
+                className="flex items-center justify-between rounded-xl border border-[#94635E] bg-[#67100C] p-3 text-xs"
               >
                 <div>
                   <p className="font-bold">Guest {g.user_id.slice(0, 8)}</p>
-                  <p className="text-[10px] uppercase text-[#00E5FF]">{g.status}</p>
+                  <p className="text-[10px] uppercase text-[#FFA82A]">{g.status}</p>
                 </div>
                 {isHost && g.status === 'requested' && (
                   <div className="flex gap-2">
                     <button
                       type="button"
                       onClick={() => void updateGuestStatus(supabase, g.id, 'approved')}
-                      className="rounded-full bg-[#00E5FF] px-3 py-1 text-[11px] font-bold text-[#001116]"
+                      className="rounded-full bg-[#FE7253] px-3 py-1 text-[11px] font-bold text-[#260607]"
                     >
                       Approve
                     </button>
@@ -485,10 +485,10 @@ export function LiveRoomOverlay({
 
       {consentPromptOpen && (
         <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/80 p-4">
-          <div className="w-full max-w-sm rounded-2xl border border-[#00E5FF]/40 bg-[#071923] p-5 text-center space-y-4">
-            <ShieldCheck className="mx-auto text-[#00E5FF]" size={32} />
+          <div className="w-full max-w-sm rounded-2xl border border-[#FFA82A]/40 bg-[#67100C] p-5 text-center space-y-4">
+            <ShieldCheck className="mx-auto text-[#FFA82A]" size={32} />
             <h3 className="text-base font-extrabold">Recording Consent</h3>
-            <p className="text-xs text-[#B8C4CC]">
+            <p className="text-xs text-[#E8CFCB]">
               This LIVE session may be recorded for replay. Do you consent to your video and audio being included?
             </p>
             <div className="flex gap-3">
@@ -502,7 +502,7 @@ export function LiveRoomOverlay({
               <button
                 type="button"
                 onClick={() => void handleGrantConsent(true)}
-                className="flex-1 rounded-full bg-[#00E5FF] py-2.5 text-xs font-bold text-[#001116]"
+                className="flex-1 rounded-full bg-[#FE7253] py-2.5 text-xs font-bold text-[#260607]"
               >
                 I Consent
               </button>
