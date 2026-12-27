@@ -57,9 +57,9 @@ export function GoLiveModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-0 sm:items-center sm:p-4">
-      <div className="w-full max-w-md rounded-t-3xl border border-[#124D60] bg-[#071923] text-white sm:rounded-3xl">
+      <div className="w-full max-w-md rounded-t-3xl border border-[#94635E] bg-[#67100C] text-white sm:rounded-3xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#124D60] px-5 py-4">
+        <div className="flex items-center justify-between border-b border-[#94635E] px-5 py-4">
           <div className="flex items-center gap-2">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-red-600">
               <Radio size={14} />
@@ -69,7 +69,7 @@ export function GoLiveModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-1.5 text-[#B8C4CC] hover:bg-white/10"
+            className="rounded-full p-1.5 text-[#E8CFCB] hover:bg-white/10"
           >
             <X size={18} />
           </button>
@@ -84,7 +84,7 @@ export function GoLiveModal({
           )}
 
           <div>
-            <label className="mb-1.5 block text-xs font-bold text-[#B8C4CC]">
+            <label className="mb-1.5 block text-xs font-bold text-[#E8CFCB]">
               Title *
             </label>
             <input
@@ -93,12 +93,12 @@ export function GoLiveModal({
               onChange={(e) => setTitle(e.target.value)}
               maxLength={120}
               placeholder="What are we talking about?"
-              className="w-full rounded-xl border border-[#124D60] bg-[#03090D] px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#00E5FF]"
+              className="w-full rounded-xl border border-[#94635E] bg-[#260607] px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#FFA82A]"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-bold text-[#B8C4CC]">
+            <label className="mb-1.5 block text-xs font-bold text-[#E8CFCB]">
               Description (optional)
             </label>
             <textarea
@@ -106,12 +106,12 @@ export function GoLiveModal({
               onChange={(e) => setDescription(e.target.value)}
               rows={2}
               placeholder="Add a quick note for viewers..."
-              className="w-full resize-none rounded-xl border border-[#124D60] bg-[#03090D] px-3.5 py-2 text-sm text-white outline-none focus:border-[#00E5FF]"
+              className="w-full resize-none rounded-xl border border-[#94635E] bg-[#260607] px-3.5 py-2 text-sm text-white outline-none focus:border-[#FFA82A]"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-bold text-[#B8C4CC]">
+            <label className="mb-1.5 block text-xs font-bold text-[#E8CFCB]">
               Audience
             </label>
             <div className="grid grid-cols-3 gap-2">
@@ -130,8 +130,8 @@ export function GoLiveModal({
                     onClick={() => setVisibility(id)}
                     className={`flex flex-col items-center gap-1 rounded-xl border py-2.5 text-[11px] font-bold transition ${
                       active
-                        ? 'border-[#00E5FF] bg-[#00E5FF]/15 text-[#00E5FF]'
-                        : 'border-[#124D60] bg-[#03090D] text-[#B8C4CC]'
+                        ? 'border-[#FFA82A] bg-[#FFA82A]/15 text-[#FFA82A]'
+                        : 'border-[#94635E] bg-[#260607] text-[#E8CFCB]'
                     }`}
                   >
                     <Icon size={15} />
@@ -142,34 +142,34 @@ export function GoLiveModal({
             </div>
           </div>
 
-          <div className="space-y-2.5 rounded-xl border border-[#124D60] bg-[#03090D] p-3">
+          <div className="space-y-2.5 rounded-xl border border-[#94635E] bg-[#260607] p-3">
             <label className="flex items-center justify-between text-xs">
-              <span className="flex items-center gap-2 text-[#B8C4CC]">
-                <Video size={14} className="text-[#00E5FF]" /> Enable recording & consent
+              <span className="flex items-center gap-2 text-[#E8CFCB]">
+                <Video size={14} className="text-[#FFA82A]" /> Enable recording & consent
               </span>
               <input
                 type="checkbox"
                 checked={recordingEnabled}
                 onChange={(e) => setRecordingEnabled(e.target.checked)}
-                className="h-4 w-4 accent-[#00E5FF]"
+                className="h-4 w-4 accent-[#FFA82A]"
               />
             </label>
             <label className="flex items-center justify-between text-xs">
-              <span className="text-[#B8C4CC]">Allow live comments</span>
+              <span className="text-[#E8CFCB]">Allow live comments</span>
               <input
                 type="checkbox"
                 checked={commentsEnabled}
                 onChange={(e) => setCommentsEnabled(e.target.checked)}
-                className="h-4 w-4 accent-[#00E5FF]"
+                className="h-4 w-4 accent-[#FFA82A]"
               />
             </label>
             <label className="flex items-center justify-between text-xs">
-              <span className="text-[#B8C4CC]">Allow Q&A questions</span>
+              <span className="text-[#E8CFCB]">Allow Q&A questions</span>
               <input
                 type="checkbox"
                 checked={questionsEnabled}
                 onChange={(e) => setQuestionsEnabled(e.target.checked)}
-                className="h-4 w-4 accent-[#00E5FF]"
+                className="h-4 w-4 accent-[#FFA82A]"
               />
             </label>
           </div>
