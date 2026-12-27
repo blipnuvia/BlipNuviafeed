@@ -152,7 +152,7 @@ export function BlipCallOverlay({
 
   const renderCircularAvatar = (sizeClass: string, textClass: string) => (
     <div
-      className={`${sizeClass} overflow-hidden rounded-full border-2 border-[#00E5FF]/80 bg-[#071923] shadow-[0_0_28px_rgba(0,229,255,0.28)] flex items-center justify-center shrink-0`}
+      className={`${sizeClass} overflow-hidden rounded-full border-2 border-[#FFA82A]/80 bg-[#67100C] shadow-[0_0_28px_rgba(255,168,42,0.28)] flex items-center justify-center shrink-0`}
     >
       {peerAvatarUrl ? (
         <img
@@ -161,7 +161,7 @@ export function BlipCallOverlay({
           className="h-full w-full object-cover"
         />
       ) : (
-        <span className={`${textClass} font-extrabold text-[#00E5FF]`}>{initials}</span>
+        <span className={`${textClass} font-extrabold text-[#FFA82A]`}>{initials}</span>
       )}
     </div>
   );
@@ -169,13 +169,13 @@ export function BlipCallOverlay({
   // Full-screen Contact Info overlay (distinct BLIPNUVIA glassmorphic design)
   if (contactInfoOpen) {
     return (
-      <div className="fixed inset-0 z-[70] flex h-[100dvh] w-full flex-col overflow-y-auto bg-[#03090D] text-white">
-        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-[#00E5FF]/20 bg-[#071923]/95 px-4 py-3 backdrop-blur-md">
+      <div className="fixed inset-0 z-[70] flex h-[100dvh] w-full flex-col overflow-y-auto bg-[#260607] text-white">
+        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-[#FFA82A]/20 bg-[#67100C]/95 px-4 py-3 backdrop-blur-md">
           <button
             type="button"
             onClick={() => setContactInfoOpen(false)}
             aria-label="Back"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#00E5FF]/25 bg-[#041118] text-[#00E5FF]"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#FFA82A]/25 bg-[#3A0A09] text-[#FFA82A]"
           >
             <ArrowLeft size={20} />
           </button>
@@ -184,7 +184,7 @@ export function BlipCallOverlay({
             type="button"
             onClick={() => setMenuOpen(true)}
             aria-label="More options"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#00E5FF]/25 bg-[#041118] text-white"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#FFA82A]/25 bg-[#3A0A09] text-white"
           >
             <MoreVertical size={20} />
           </button>
@@ -195,7 +195,7 @@ export function BlipCallOverlay({
             {renderCircularAvatar('h-32 w-32', 'text-3xl')}
             <div>
               <h2 className="text-2xl font-extrabold text-white">{peerName}</h2>
-              <p className="text-sm text-[#00E5FF]">{formattedHandle}</p>
+              <p className="text-sm text-[#FFA82A]">{formattedHandle}</p>
             </div>
 
             <div className="mt-1 flex items-center gap-4">
@@ -205,7 +205,7 @@ export function BlipCallOverlay({
                   setContactInfoOpen(false);
                   onOpenChat?.(peerId);
                 }}
-                className="flex h-12 w-12 items-center justify-center rounded-full border border-[#00E5FF]/40 bg-[#071923] text-[#00E5FF]"
+                className="flex h-12 w-12 items-center justify-center rounded-full border border-[#FFA82A]/40 bg-[#67100C] text-[#FFA82A]"
                 title="Message"
               >
                 <MessageSquare size={20} />
@@ -216,7 +216,7 @@ export function BlipCallOverlay({
                   setContactInfoOpen(false);
                   onStartCall?.(peerId, 'audio');
                 }}
-                className="flex h-12 w-12 items-center justify-center rounded-full border border-[#00E5FF]/40 bg-[#071923] text-[#00E5FF]"
+                className="flex h-12 w-12 items-center justify-center rounded-full border border-[#FFA82A]/40 bg-[#67100C] text-[#FFA82A]"
                 title="Voice Call"
               >
                 <Phone size={20} />
@@ -227,7 +227,7 @@ export function BlipCallOverlay({
                   setContactInfoOpen(false);
                   onStartCall?.(peerId, 'video');
                 }}
-                className="flex h-12 w-12 items-center justify-center rounded-full border border-[#00E5FF]/40 bg-[#071923] text-[#00E5FF]"
+                className="flex h-12 w-12 items-center justify-center rounded-full border border-[#FFA82A]/40 bg-[#67100C] text-[#FFA82A]"
                 title="Video Call"
               >
                 <Video size={20} />
@@ -236,21 +236,21 @@ export function BlipCallOverlay({
           </div>
 
           {statusNotice && (
-            <div className="rounded-2xl border border-[#00E5FF]/40 bg-[#071923] px-4 py-2.5 text-center text-xs font-semibold text-[#00E5FF]">
+            <div className="rounded-2xl border border-[#FFA82A]/40 bg-[#67100C] px-4 py-2.5 text-center text-xs font-semibold text-[#FFA82A]">
               {statusNotice}
             </div>
           )}
 
-          <section className="rounded-2xl border border-[#00E5FF]/20 bg-[#071923]/90 p-4">
+          <section className="rounded-2xl border border-[#FFA82A]/20 bg-[#67100C]/90 p-4">
             <div className="mb-3 flex items-center justify-between">
               <span className="text-sm font-bold text-white">Media, links and docs</span>
-              <span className="text-xs font-semibold text-[#00E5FF]">0</span>
+              <span className="text-xs font-semibold text-[#FFA82A]">0</span>
             </div>
             <div className="grid grid-cols-3 gap-2.5">
               {[0, 1, 2].map((slot) => (
                 <div
                   key={slot}
-                  className="flex h-20 items-center justify-center rounded-xl border border-dashed border-[#00E5FF]/25 bg-[#041118] text-[11px] text-[#7E9BA8]"
+                  className="flex h-20 items-center justify-center rounded-xl border border-dashed border-[#FFA82A]/25 bg-[#3A0A09] text-[11px] text-[#DCBAB5]"
                 >
                   Empty
                 </div>
@@ -258,17 +258,17 @@ export function BlipCallOverlay({
             </div>
           </section>
 
-          <section className="overflow-hidden rounded-2xl border border-[#00E5FF]/20 bg-[#071923]/90 divide-y divide-[#00E5FF]/15">
+          <section className="overflow-hidden rounded-2xl border border-[#FFA82A]/20 bg-[#67100C]/90 divide-y divide-[#94635E]/40">
             <button
               type="button"
               onClick={() => triggerNotice('Storage breakdown is up to date.')}
-              className="flex w-full items-center justify-between px-4 py-3.5 text-left hover:bg-[#0B2534]"
+              className="flex w-full items-center justify-between px-4 py-3.5 text-left hover:bg-[#7D1D17]"
             >
               <div className="flex items-center gap-3">
-                <Database size={18} className="text-[#00E5FF]" />
+                <Database size={18} className="text-[#FFA82A]" />
                 <div>
                   <p className="text-sm font-semibold">Manage storage</p>
-                  <p className="text-xs text-[#8DA9B5]">0 KB cached</p>
+                  <p className="text-xs text-[#DCBAB5]">0 KB cached</p>
                 </div>
               </div>
             </button>
@@ -276,10 +276,10 @@ export function BlipCallOverlay({
             <button
               type="button"
               onClick={() => triggerNotice('Media visibility follows your BLIPNUVIA privacy rules.')}
-              className="flex w-full items-center justify-between px-4 py-3.5 text-left hover:bg-[#0B2534]"
+              className="flex w-full items-center justify-between px-4 py-3.5 text-left hover:bg-[#7D1D17]"
             >
               <div className="flex items-center gap-3">
-                <Eye size={18} className="text-[#00E5FF]" />
+                <Eye size={18} className="text-[#FFA82A]" />
                 <p className="text-sm font-semibold">Media visibility</p>
               </div>
             </button>
@@ -292,23 +292,23 @@ export function BlipCallOverlay({
                 setDisappearingTimer(next);
                 triggerNotice(`Disappearing messages set to ${next}.`);
               }}
-              className="flex w-full items-center justify-between px-4 py-3.5 text-left hover:bg-[#0B2534]"
+              className="flex w-full items-center justify-between px-4 py-3.5 text-left hover:bg-[#7D1D17]"
             >
               <div className="flex items-center gap-3">
-                <Timer size={18} className="text-[#00E5FF]" />
+                <Timer size={18} className="text-[#FFA82A]" />
                 <div>
                   <p className="text-sm font-semibold">Disappearing messages</p>
-                  <p className="text-xs text-[#8DA9B5]">{disappearingTimer}</p>
+                  <p className="text-xs text-[#DCBAB5]">{disappearingTimer}</p>
                 </div>
               </div>
             </button>
 
             <div className="flex items-center justify-between px-4 py-3.5">
               <div className="flex items-center gap-3">
-                <Lock size={18} className="text-[#00E5FF]" />
+                <Lock size={18} className="text-[#FFA82A]" />
                 <div>
                   <p className="text-sm font-semibold">Chat lock</p>
-                  <p className="text-xs text-[#8DA9B5]">Lock and hide this thread</p>
+                  <p className="text-xs text-[#DCBAB5]">Lock and hide this thread</p>
                 </div>
               </div>
               <button
@@ -317,21 +317,21 @@ export function BlipCallOverlay({
                 aria-checked={chatLocked}
                 onClick={() => setChatLocked((v) => !v)}
                 className={`flex h-7 w-12 items-center rounded-full p-1 transition ${
-                  chatLocked ? 'bg-[#00E5FF] justify-end' : 'bg-[#133444] justify-start'
+                  chatLocked ? 'bg-[#FE7253] justify-end' : 'bg-[#3A0A09] justify-start'
                 }`}
               >
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#03090D]">
-                  {chatLocked && <Check size={12} className="text-[#00E5FF]" />}
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#260607]">
+                  {chatLocked && <Check size={12} className="text-[#FFA82A]" />}
                 </span>
               </button>
             </div>
 
             <div className="flex items-center justify-between px-4 py-3.5">
               <div className="flex items-center gap-3">
-                <ShieldAlert size={18} className="text-[#00E5FF]" />
+                <ShieldAlert size={18} className="text-[#FFA82A]" />
                 <div>
                   <p className="text-sm font-semibold">Restricted chat</p>
-                  <p className="text-xs text-[#8DA9B5]">Limit alerts &amp; invites</p>
+                  <p className="text-xs text-[#DCBAB5]">Limit alerts &amp; invites</p>
                 </div>
               </div>
               <button
@@ -340,28 +340,28 @@ export function BlipCallOverlay({
                 aria-checked={restrictedChat}
                 onClick={() => setRestrictedChat((v) => !v)}
                 className={`flex h-7 w-12 items-center rounded-full p-1 transition ${
-                  restrictedChat ? 'bg-[#00E5FF] justify-end' : 'bg-[#133444] justify-start'
+                  restrictedChat ? 'bg-[#FE7253] justify-end' : 'bg-[#3A0A09] justify-start'
                 }`}
               >
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#03090D]">
-                  {restrictedChat && <Check size={12} className="text-[#00E5FF]" />}
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#260607]">
+                  {restrictedChat && <Check size={12} className="text-[#FFA82A]" />}
                 </span>
               </button>
             </div>
           </section>
 
-          <section className="overflow-hidden rounded-2xl border border-[#00E5FF]/20 bg-[#071923]/90 divide-y divide-[#00E5FF]/15">
+          <section className="overflow-hidden rounded-2xl border border-[#FFA82A]/20 bg-[#67100C]/90 divide-y divide-[#94635E]/40">
             <button
               type="button"
               onClick={() => {
                 setIsFavorite((v) => !v);
                 triggerNotice(!isFavorite ? 'Added to Favourites.' : 'Removed from Favourites.');
               }}
-              className="flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-[#0B2534]"
+              className="flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-[#7D1D17]"
             >
               <Heart
                 size={18}
-                className={isFavorite ? 'fill-[#00E5FF] text-[#00E5FF]' : 'text-[#00E5FF]'}
+                className={isFavorite ? 'fill-[#FFA82A] text-[#FFA82A]' : 'text-[#FFA82A]'}
               />
               <span className="text-sm font-semibold">
                 {isFavorite ? 'Remove from Favourites' : 'Add to Favourites'}
@@ -385,18 +385,18 @@ export function BlipCallOverlay({
   // Circular Quick-Action Popup when tapping a participant's avatar
   if (avatarPreviewOpen) {
     return (
-      <div className="fixed inset-0 z-[65] flex h-[100dvh] w-full flex-col items-center justify-center bg-[#03090D]/90 px-6 text-white backdrop-blur-md">
+      <div className="fixed inset-0 z-[65] flex h-[100dvh] w-full flex-col items-center justify-center bg-[#260607]/90 px-6 text-white backdrop-blur-md">
         <button
           type="button"
           onClick={() => setAvatarPreviewOpen(false)}
           aria-label="Close preview"
-          className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full border border-[#00E5FF]/30 bg-[#071923] text-white"
+          className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full border border-[#FFA82A]/30 bg-[#67100C] text-white"
         >
           <X size={20} />
         </button>
 
         <div className="mb-5 text-center">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#00E5FF]">
+          <p className="text-xs font-bold uppercase tracking-widest text-[#FFA82A]">
             {formattedHandle}
           </p>
           <h2 className="mt-1 text-2xl font-extrabold">{peerName}</h2>
@@ -412,7 +412,7 @@ export function BlipCallOverlay({
               onOpenChat?.(peerId);
             }}
             aria-label="Message"
-            className="flex h-13 w-13 items-center justify-center rounded-full border border-[#00E5FF]/50 bg-[#071923] text-[#00E5FF] shadow-lg shadow-[#00E5FF]/15"
+            className="flex h-13 w-13 items-center justify-center rounded-full border border-[#FFA82A]/50 bg-[#67100C] text-[#FFA82A] shadow-lg shadow-[#FE7253]/15"
           >
             <MessageSquare size={22} />
           </button>
@@ -424,7 +424,7 @@ export function BlipCallOverlay({
               onStartCall?.(peerId, 'audio');
             }}
             aria-label="Voice call"
-            className="flex h-13 w-13 items-center justify-center rounded-full border border-[#00E5FF]/50 bg-[#071923] text-[#00E5FF] shadow-lg shadow-[#00E5FF]/15"
+            className="flex h-13 w-13 items-center justify-center rounded-full border border-[#FFA82A]/50 bg-[#67100C] text-[#FFA82A] shadow-lg shadow-[#FE7253]/15"
           >
             <Phone size={22} />
           </button>
@@ -436,7 +436,7 @@ export function BlipCallOverlay({
               onStartCall?.(peerId, 'video');
             }}
             aria-label="Video call"
-            className="flex h-13 w-13 items-center justify-center rounded-full border border-[#00E5FF]/50 bg-[#071923] text-[#00E5FF] shadow-lg shadow-[#00E5FF]/15"
+            className="flex h-13 w-13 items-center justify-center rounded-full border border-[#FFA82A]/50 bg-[#67100C] text-[#FFA82A] shadow-lg shadow-[#FE7253]/15"
           >
             <Video size={22} />
           </button>
@@ -448,7 +448,7 @@ export function BlipCallOverlay({
               setContactInfoOpen(true);
             }}
             aria-label="Contact info"
-            className="flex h-13 w-13 items-center justify-center rounded-full border border-[#00E5FF] bg-[#00E5FF] text-[#03090D] shadow-lg shadow-[#00E5FF]/25"
+            className="flex h-13 w-13 items-center justify-center rounded-full border border-[#FE7253] bg-[#FE7253] text-[#260607] shadow-lg shadow-[#FE7253]/25"
           >
             <Info size={22} />
           </button>
@@ -460,17 +460,17 @@ export function BlipCallOverlay({
   // Full-screen 3-dot Call Menu overlay
   if (menuOpen) {
     return (
-      <div className="fixed inset-0 z-[60] flex h-[100dvh] w-full flex-col bg-[#03090D] text-white">
-        <header className="flex items-center justify-between border-b border-[#00E5FF]/20 bg-[#071923] px-4 py-3.5">
+      <div className="fixed inset-0 z-[60] flex h-[100dvh] w-full flex-col bg-[#260607] text-white">
+        <header className="flex items-center justify-between border-b border-[#FFA82A]/20 bg-[#67100C] px-4 py-3.5">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#00E5FF]">BLIPNUVIA</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#FFA82A]">BLIPNUVIA</p>
             <h2 className="text-lg font-extrabold">Call Options</h2>
           </div>
           <button
             type="button"
             onClick={() => setMenuOpen(false)}
             aria-label="Close menu"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#00E5FF]/30 bg-[#041118] text-white"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#FFA82A]/30 bg-[#3A0A09] text-white"
           >
             <X size={20} />
           </button>
@@ -483,13 +483,13 @@ export function BlipCallOverlay({
               setMenuOpen(false);
               setAvatarPreviewOpen(true);
             }}
-            className="flex items-center justify-between rounded-2xl border border-[#00E5FF]/25 bg-[#071923] px-4 py-4 text-left"
+            className="flex items-center justify-between rounded-2xl border border-[#FFA82A]/25 bg-[#67100C] px-4 py-4 text-left"
           >
             <div className="flex items-center gap-3">
               {renderCircularAvatar('h-11 w-11', 'text-sm')}
               <div>
                 <p className="text-sm font-bold">{peerName}</p>
-                <p className="text-xs text-[#00E5FF]">Open circular quick-action preview</p>
+                <p className="text-xs text-[#FFA82A]">Open circular quick-action preview</p>
               </div>
             </div>
           </button>
@@ -500,9 +500,9 @@ export function BlipCallOverlay({
               setMenuOpen(false);
               setContactInfoOpen(true);
             }}
-            className="flex items-center gap-3 rounded-2xl border border-[#00E5FF]/25 bg-[#071923] px-4 py-4 text-left"
+            className="flex items-center gap-3 rounded-2xl border border-[#FFA82A]/25 bg-[#67100C] px-4 py-4 text-left"
           >
-            <Info size={20} className="text-[#00E5FF]" />
+            <Info size={20} className="text-[#FFA82A]" />
             <span className="text-sm font-bold">Contact info</span>
           </button>
 
@@ -512,9 +512,9 @@ export function BlipCallOverlay({
               setMenuOpen(false);
               onOpenChat?.(peerId);
             }}
-            className="flex items-center gap-3 rounded-2xl border border-[#00E5FF]/25 bg-[#071923] px-4 py-4 text-left"
+            className="flex items-center gap-3 rounded-2xl border border-[#FFA82A]/25 bg-[#67100C] px-4 py-4 text-left"
           >
-            <MessageSquare size={20} className="text-[#00E5FF]" />
+            <MessageSquare size={20} className="text-[#FFA82A]" />
             <span className="text-sm font-bold">Open chat</span>
           </button>
 
@@ -525,9 +525,9 @@ export function BlipCallOverlay({
               setMenuOpen(false);
               triggerNotice(!isFavorite ? 'Added to Favourites.' : 'Removed from Favourites.');
             }}
-            className="flex items-center gap-3 rounded-2xl border border-[#00E5FF]/25 bg-[#071923] px-4 py-4 text-left"
+            className="flex items-center gap-3 rounded-2xl border border-[#FFA82A]/25 bg-[#67100C] px-4 py-4 text-left"
           >
-            <Bookmark size={20} className="text-[#00E5FF]" />
+            <Bookmark size={20} className="text-[#FFA82A]" />
             <span className="text-sm font-bold">
               {isFavorite ? 'Remove from Favourites' : 'Add to Favourites'}
             </span>
@@ -555,16 +555,16 @@ export function BlipCallOverlay({
   // True full-screen Incoming Call overlay
   if (isIncomingRinging) {
     return (
-      <div className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col justify-between bg-[#03090D] px-6 py-10 text-white">
+      <div className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col justify-between bg-[#260607] px-6 py-10 text-white">
         <div className="flex items-center justify-between">
-          <span className="rounded-full border border-[#00E5FF]/35 bg-[#071923] px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#00E5FF]">
+          <span className="rounded-full border border-[#FFA82A]/35 bg-[#67100C] px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#FFA82A]">
             Incoming {activeCall.call_type === 'video' ? 'Video' : 'Voice'} Call
           </span>
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
             aria-label="Call options"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#00E5FF]/30 bg-[#071923] text-white"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#FFA82A]/30 bg-[#67100C] text-white"
           >
             <MoreVertical size={20} />
           </button>
@@ -581,7 +581,7 @@ export function BlipCallOverlay({
           </button>
           <div>
             <h2 className="text-3xl font-extrabold">{peerName}</h2>
-            <p className="mt-1 text-sm text-[#8DA9B5]">{formattedHandle}</p>
+            <p className="mt-1 text-sm text-[#DCBAB5]">{formattedHandle}</p>
           </div>
         </div>
 
@@ -597,7 +597,7 @@ export function BlipCallOverlay({
           <button
             type="button"
             onClick={() => void onAccept(activeCall)}
-            className="flex items-center gap-2 rounded-full bg-[#00E5FF] px-7 py-4 text-sm font-bold text-[#03090D] shadow-lg shadow-[#00E5FF]/25"
+            className="flex items-center gap-2 rounded-full bg-[#FE7253] px-7 py-4 text-sm font-bold text-[#260607] shadow-lg shadow-[#FE7253]/25"
           >
             {activeCall.call_type === 'video' ? <Video size={20} /> : <Phone size={20} />}
             Accept
@@ -609,8 +609,8 @@ export function BlipCallOverlay({
 
   // True full-screen Active Voice / Video Call overlay
   return (
-    <div className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col bg-[#03090D] text-white">
-      <div className="flex items-center justify-between border-b border-[#124D60] bg-[#071923] px-4 py-3">
+    <div className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col bg-[#260607] text-white">
+      <div className="flex items-center justify-between border-b border-[#94635E] bg-[#67100C] px-4 py-3">
         <button
           type="button"
           onClick={() => setAvatarPreviewOpen(true)}
@@ -619,7 +619,7 @@ export function BlipCallOverlay({
           {renderCircularAvatar('h-10 w-10', 'text-xs')}
           <div>
             <p className="text-sm font-extrabold">{peerName}</p>
-            <p className="text-xs capitalize text-[#00E5FF]">
+            <p className="text-xs capitalize text-[#FFA82A]">
               {activeCall.call_type} call · {activeCall.status}
             </p>
           </div>
@@ -630,7 +630,7 @@ export function BlipCallOverlay({
             type="button"
             onClick={() => setMenuOpen(true)}
             aria-label="Call options"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#00E5FF]/30 bg-[#041118] text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#FFA82A]/30 bg-[#3A0A09] text-white"
           >
             <MoreVertical size={18} />
           </button>
@@ -645,13 +645,13 @@ export function BlipCallOverlay({
         </div>
       </div>
 
-      <div className="flex flex-1 items-center justify-center overflow-hidden bg-[#03090D]">
+      <div className="flex flex-1 items-center justify-center overflow-hidden bg-[#260607]">
         {error ? (
           <p className="px-4 text-center text-sm text-red-300">{error}</p>
         ) : connecting || !roomAuth ? (
           <div className="flex flex-col items-center gap-4 px-6 text-center">
             {renderCircularAvatar('h-32 w-32', 'text-3xl')}
-            <p className="text-sm text-[#B8C4CC]">Connecting to call room...</p>
+            <p className="text-sm text-[#E8CFCB]">Connecting to call room...</p>
           </div>
         ) : (
           <div className="h-full w-full">
