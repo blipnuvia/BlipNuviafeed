@@ -114,7 +114,7 @@ export default function StickerOverlay({
               touchAction: 'none',
             }}
             className={`absolute cursor-grab active:cursor-grabbing ${
-              isSelected ? 'ring-2 ring-[#00e5ff] rounded-xl' : ''
+              isSelected ? 'ring-2 ring-[#FFA82A] rounded-xl' : ''
             }`}
           >
             <div className="relative w-28 h-28 flex items-center justify-center">
@@ -145,7 +145,7 @@ export default function StickerOverlay({
                 <button
                   type="button"
                   onClick={(e) => toggleAudio(e, s)}
-                  className="absolute -top-2 -left-2 rounded-full bg-black/80 px-1.5 py-0.5 text-[11px] text-[#00e5ff] border border-[#00e5ff]/40"
+                  className="absolute -top-2 -left-2 rounded-full bg-black/80 px-1.5 py-0.5 text-[11px] text-[#FFA82A] border border-[#FFA82A]/40"
                   title="Play/pause sticker sound"
                 >
                   {playingAudioId === s.id ? '⏸' : '🔊'}
@@ -155,26 +155,26 @@ export default function StickerOverlay({
               {isSelected && (
                 <div
                   onPointerDown={(e) => e.stopPropagation()}
-                  className="absolute -bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-1 rounded-full bg-black/90 px-2 py-0.5 border border-[#333333] text-[11px] text-white whitespace-nowrap"
+                  className="absolute -bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-1 rounded-full bg-black/90 px-2 py-0.5 border border-[#94635E] text-[11px] text-white whitespace-nowrap"
                 >
                   <button
                     type="button"
                     onClick={() => updateSticker(s.id, { scale: Math.max(0.5, s.scale - 0.15) })}
-                    className="px-1 hover:text-[#00e5ff]"
+                    className="px-1 hover:text-[#FFA82A]"
                   >
                     -
                   </button>
                   <button
                     type="button"
                     onClick={() => updateSticker(s.id, { scale: Math.min(2.5, s.scale + 0.15) })}
-                    className="px-1 hover:text-[#00e5ff]"
+                    className="px-1 hover:text-[#FFA82A]"
                   >
                     +
                   </button>
                   <button
                     type="button"
                     onClick={() => updateSticker(s.id, { rotation: (s.rotation + 15) % 360 })}
-                    className="px-1 hover:text-[#00e5ff]"
+                    className="px-1 hover:text-[#FFA82A]"
                   >
                     ↻
                   </button>
