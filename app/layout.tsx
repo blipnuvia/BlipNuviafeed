@@ -25,8 +25,24 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#260607',
+  themeColor: '#FAF9F6',
 };
+
+// Runs before the first paint so there is no white flash. Light unless Dark was picked;
+// the phone's own dark mode is deliberately ignored.
+const appearanceScript = `(function () {
+  var mode = 'light';
+  try {
+    if (localStorage.getItem('blipnuvia_appearance') === 'dark') mode = 'dark';
+  } catch (e) {}
+  document.documentElement.setAttribute('data-theme', mode);
+  if (mode === 'dark') {
+    document.addEventListener('DOMContentLoaded', function () {
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', '#061614');
+    });
+  }
+})();`;
 
 export default function RootLayout({
   children,
@@ -34,8 +50,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark bg-[#000000]">
-      <body className="min-h-dvh w-full overflow-x-hidden bg-transparent text-white antialiased selection:bg-[#FFA82A]/30 selection:text-white">
+    <html lang="en" data-theme="light" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: appearanceScript }} />
+      </head>
+      <body className="min-h-dvh w-full overflow-x-hidden antialiased">
         {children}
       </body>
     </html>
