@@ -516,22 +516,22 @@ const DEFAULT_USER_SETTINGS: UserSettingsState = {
 };
 
 const CHAT_WALLPAPERS: { id: string; label: string; className: string }[] = [
-  { id: 'pitch-black', label: 'Pitch Black', className: 'bg-[#000000]' },
+  { id: 'pitch-black', label: 'Plain', className: 'bg-[rgb(var(--bn-bg))]' },
   {
     id: 'neon-dusk',
-    label: 'Cyan Dusk',
-    className: 'bg-[radial-gradient(circle_at_top_right,rgba(255,168,42,0.22),#000000_65%)]',
+    label: 'Sage Dusk',
+    className: 'bg-[radial-gradient(circle_at_top_right,rgb(var(--bn-jade)/0.22),rgb(var(--bn-bg))_65%)]',
   },
   {
     id: 'cyber-violet',
-    label: 'Ocean Blue',
-    className: 'bg-[radial-gradient(circle_at_bottom_left,rgba(254,114,83,0.25),#000000_68%)]',
+    label: 'Jade Glow',
+    className: 'bg-[radial-gradient(circle_at_bottom_left,rgb(var(--bn-jade)/0.25),rgb(var(--bn-bg))_68%)]',
   },
   {
     id: 'magenta-aura',
     label: 'BlipNuvia Aura',
     className:
-      'bg-[linear-gradient(160deg,rgba(255,168,42,0.16)_0%,#090909_48%,rgba(254,114,83,0.20)_100%)]',
+      'bg-[linear-gradient(160deg,rgb(var(--bn-jade)/0.16)_0%,rgb(var(--bn-bg))_48%,rgb(var(--bn-jade)/0.2)_100%)]',
   },
 ];
 
@@ -643,9 +643,9 @@ function BlipNuviaVerifiedBadge({ size = 14 }: { size?: number }) {
       >
         <defs>
           <linearGradient id="discBlueTickGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#C29E2D" />
-            <stop offset="55%" stopColor="#FE7253" />
-            <stop offset="100%" stopColor="#FE7253" />
+            <stop offset="0%" stopColor="rgb(var(--bn-jade))" />
+            <stop offset="55%" stopColor="rgb(var(--bn-jade))" />
+            <stop offset="100%" stopColor="rgb(var(--bn-jade))" />
           </linearGradient>
         </defs>
         <path
@@ -670,7 +670,7 @@ function BlipNuviaOnlineDot({ size = 'sm' }: { size?: 'sm' | 'md' }) {
     <span
       title="Active now"
       aria-label="Active now"
-      className={`${dims} rounded-full bg-gradient-to-tr from-[#FFA82A] to-[#FE7253] ring-2 ring-[#000000] shadow-[0_0_8px_rgba(255,168,42,0.75)] inline-block shrink-0`}
+      className={`${dims} rounded-full bg-gradient-to-tr from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] ring-2 ring-[rgb(var(--bn-card))] shadow-[0_0_8px_rgb(var(--bn-jade)/0.75)] inline-block shrink-0`}
     />
   );
 }
@@ -696,10 +696,10 @@ function BlipNuviaOrbitalBLogo({
       />
       <div
         style={{ width: size, height: size }}
-        className="relative rounded-2xl p-[1.5px] bg-gradient-to-br from-[#FFA82A] via-[#FE7253] to-[#FE7253] shadow-[0_0_18px_rgba(255,168,42,0.25)] flex-shrink-0"
+        className="relative rounded-2xl p-[1.5px] bg-gradient-to-br from-[rgb(var(--bn-jade))] via-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] shadow-[0_0_18px_rgb(var(--bn-jade)/0.25)] flex-shrink-0"
       >
-        <div className="h-full w-full rounded-[14.5px] bg-[#000000] flex items-center justify-center relative overflow-hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_25%,rgba(255,168,42,0.28),transparent_68%)]" />
+        <div className="h-full w-full rounded-[14.5px] bg-[rgb(var(--bn-bg))] flex items-center justify-center relative overflow-hidden">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_25%,rgb(var(--bn-jade)/0.28),transparent_68%)]" />
           <svg
             viewBox="0 0 64 64"
             className="relative z-10 h-7 w-7 overflow-visible"
@@ -708,9 +708,9 @@ function BlipNuviaOrbitalBLogo({
           >
             <defs>
               <linearGradient id="blipNuviaOrbitalGrad" x1="8%" y1="8%" x2="92%" y2="92%">
-                <stop offset="0%" stopColor="#FFA82A" />
-                <stop offset="55%" stopColor="#FE7253" />
-                <stop offset="100%" stopColor="#FE7253" />
+                <stop offset="0%" stopColor="rgb(var(--bn-jade))" />
+                <stop offset="55%" stopColor="rgb(var(--bn-jade))" />
+                <stop offset="100%" stopColor="rgb(var(--bn-jade))" />
               </linearGradient>
               <filter id="blipNuviaOrbitalGlow" x="-35%" y="-35%" width="170%" height="170%">
                 <feGaussianBlur stdDeviation="2.1" result="blur" />
@@ -739,7 +739,7 @@ function BlipNuviaOrbitalBLogo({
             {/* Four-point guiding star */}
             <path
               d="M53 4 L55.2 10.8 L62 13 L55.2 15.2 L53 22 L50.8 15.2 L44 13 L50.8 10.8 Z"
-              fill="#FFA82A"
+              fill="rgb(var(--bn-jade))"
               filter="url(#blipNuviaOrbitalGlow)"
             />
           </svg>
@@ -748,11 +748,11 @@ function BlipNuviaOrbitalBLogo({
       {!iconOnly && (
         <div className="flex min-w-0 flex-col gap-0.5 leading-none">
           <div className="flex items-center gap-1.5">
-            <span className="blipnuvia-manrope text-base sm:text-lg leading-none font-extrabold tracking-wide text-[#FFFFFF]">
+            <span className="blipnuvia-manrope text-base sm:text-lg leading-none font-extrabold tracking-wide text-[rgb(var(--bn-text))]">
               BLIPNUVIA
             </span>
           </div>
-          <span className="whitespace-nowrap text-[10px] leading-tight font-medium tracking-[0.06em] text-[#FFA82A]">
+          <span className="whitespace-nowrap text-[10px] leading-tight font-medium tracking-[0.06em] text-[rgb(var(--bn-jade))]">
             Connect • Belong
           </span>
         </div>
@@ -770,24 +770,24 @@ function BlipNuviaAIRobot({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
     size === 'lg' ? 'h-20 w-20' : size === 'sm' ? 'h-10 w-10' : 'h-14 w-14';
   return (
     <div
-      className={`${dims} rounded-2xl p-[1.5px] bg-gradient-to-br from-[#FFA82A] via-[#FE7253] to-[#FE7253] shadow-[0_6px_20px_rgba(255,168,42,0.32)] flex-shrink-0`}
+      className={`${dims} rounded-2xl p-[1.5px] bg-gradient-to-br from-[rgb(var(--bn-jade))] via-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] shadow-[0_6px_20px_rgb(var(--bn-jade)/0.32)] flex-shrink-0`}
     >
-      <div className="h-full w-full rounded-[14.5px] bg-[#67100C] flex items-center justify-center">
+      <div className="h-full w-full rounded-[14.5px] bg-[rgb(var(--bn-card))] flex items-center justify-center">
         <svg viewBox="0 0 64 64" className="h-4/5 w-4/5" aria-label="BlipNuvia AI Assistant">
-          <line x1="32" y1="6" x2="32" y2="14" stroke="#FE7253" strokeWidth="3" strokeLinecap="round" />
-          <circle cx="32" cy="5" r="3.5" fill="#FFA82A" />
-          <rect x="6" y="25" width="6" height="14" rx="3" fill="#FFA82A" />
-          <rect x="52" y="25" width="6" height="14" rx="3" fill="#FE7253" />
-          <rect x="12" y="15" width="40" height="32" rx="12" fill="#3A0A09" stroke="#FFA82A" strokeWidth="1.5" />
-          <rect x="17" y="21" width="30" height="17" rx="8" fill="#000000" />
-          <circle cx="25.5" cy="29.5" r="3" fill="#FFA82A" />
-          <circle cx="38.5" cy="29.5" r="3" fill="#FE7253" />
+          <line x1="32" y1="6" x2="32" y2="14" stroke="rgb(var(--bn-jade))" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="32" cy="5" r="3.5" fill="rgb(var(--bn-jade))" />
+          <rect x="6" y="25" width="6" height="14" rx="3" fill="rgb(var(--bn-jade))" />
+          <rect x="52" y="25" width="6" height="14" rx="3" fill="rgb(var(--bn-jade))" />
+          <rect x="12" y="15" width="40" height="32" rx="12" fill="rgb(var(--bn-soft))" stroke="rgb(var(--bn-jade))" strokeWidth="1.5" />
+          <rect x="17" y="21" width="30" height="17" rx="8" fill="rgb(var(--bn-text))" />
+          <circle cx="25.5" cy="29.5" r="3" fill="rgb(var(--bn-jade))" />
+          <circle cx="38.5" cy="29.5" r="3" fill="rgb(var(--bn-jade))" />
           <circle cx="26.5" cy="28.5" r="1.2" fill="#FFFFFF" />
           <circle cx="39.5" cy="28.5" r="1.2" fill="#FFFFFF" />
           <path
             d="M27 41 Q32 44.5 37 41"
             fill="none"
-            stroke="#FE7253"
+            stroke="rgb(var(--bn-jade))"
             strokeWidth="2.5"
             strokeLinecap="round"
           />
@@ -843,7 +843,7 @@ function renderRichCaption(
             e.stopPropagation();
             onHashtagClick(cleanTag);
           }}
-          className="text-[#FFA82A] font-semibold hover:underline"
+          className="text-[rgb(var(--bn-jade))] font-semibold hover:underline"
         >
           {part}
         </button>
@@ -859,7 +859,7 @@ function renderRichCaption(
             e.stopPropagation();
             onMentionClick(cleanHandle);
           }}
-          className="text-[#FE7253] font-semibold hover:underline"
+          className="text-[rgb(var(--bn-jade))] font-semibold hover:underline"
         >
           {part}
         </button>
@@ -882,6 +882,69 @@ function isStoryWithin24Hours(story: StoryItem, now = Date.now()): boolean {
 }
 
 /* ---------- Living Canvas ---------- */
+// ---- Appearance (Light is the default; Dark only when the user picks it) ----
+type Appearance = 'light' | 'dark';
+const APPEARANCE_KEY = 'blipnuvia_appearance';
+const APPEARANCE_EVENT = 'blipnuvia-appearance-change';
+
+function applyAppearance(mode: Appearance) {
+  document.documentElement.dataset.theme = mode;
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', mode === 'dark' ? '#061614' : '#FAF9F6');
+  try {
+    localStorage.setItem(APPEARANCE_KEY, mode);
+  } catch {
+    // Ignore storage errors
+  }
+  window.dispatchEvent(new CustomEvent(APPEARANCE_EVENT, { detail: mode }));
+}
+
+const APPEARANCE_OPTIONS = [
+  { id: 'light', label: 'Light', note: 'White and sage (default)', bg: '#FAF9F6', card: '#FFFFFF', soft: '#DCE8E0', text: '#17211E', jade: '#4F7A64', border: '#E3E8E4' },
+  { id: 'dark', label: 'Dark', note: 'Deep green with glass cards', bg: '#061614', card: 'rgba(15,42,36,0.82)', soft: '#0F2A24', text: '#EEF3EF', jade: '#3FBF8F', border: '#23463D' },
+] as const;
+
+function AppearancePicker({ onChoose }: { onChoose: (mode: Appearance) => void }) {
+  const [selected, setSelected] = useState<Appearance>('light');
+  useEffect(() => {
+    setSelected(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+    const onChange = (e: Event) => setSelected((e as CustomEvent<Appearance>).detail);
+    window.addEventListener(APPEARANCE_EVENT, onChange);
+    return () => window.removeEventListener(APPEARANCE_EVENT, onChange);
+  }, []);
+  return (
+    <section className="space-y-3 border-t border-[rgb(var(--bn-line))] pt-3">
+      <h3 className="text-sm font-extrabold text-[rgb(var(--bn-text))]">Appearance</h3>
+      <div className="grid grid-cols-2 gap-3">
+        {APPEARANCE_OPTIONS.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            aria-pressed={selected === option.id}
+            onClick={() => onChoose(option.id)}
+            className="relative overflow-hidden rounded-2xl border-2 p-3 text-left"
+            style={{ background: option.bg, color: option.text, borderColor: selected === option.id ? option.jade : option.border }}
+          >
+            <span className="block space-y-2 rounded-xl border p-2" style={{ background: option.card, borderColor: option.border }}>
+              <span className="block h-2 w-2/3 rounded-full" style={{ background: option.text }} />
+              <span className="block h-8 rounded-lg" style={{ background: option.soft }} />
+              <span className="block h-3 w-1/2 rounded-full" style={{ background: option.jade }} />
+            </span>
+            <span className="mt-2 block text-xs font-extrabold">{option.label}</span>
+            <span className="block text-[10px] opacity-70">{option.note}</span>
+            {selected === option.id && (
+              <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full" style={{ background: option.jade, color: option.id === 'dark' ? '#061614' : '#FFFFFF' }}>
+                <Check size={14} />
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 const CANVAS_KEY = 'blipnuvia_living_canvas';
 const CANVAS_EVENT = 'blipnuvia-canvas-change';
 const CANVAS_OPTIONS = [
@@ -910,10 +973,13 @@ const rnd = (i: number, k: number) => {
   const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
   return v - Math.floor(v);
 };
-const CORAL = '254,114,83', AMBER = '255,168,42', OXBLOOD = '103,16,12', MUSTARD = '194,158,45';
-const TINTS = [CORAL, AMBER, OXBLOOD, MUSTARD];
+const TINTS = ['79,122,100', '79,122,100', '220,232,224', '102,115,110'];
+function themeValue(name: string, fallback: string) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+}
 
 function drawCanvas(c: CanvasRenderingContext2D, mode: CanvasMode, w: number, h: number, t: number) {
+  TINTS.forEach((tint, i) => { TINTS[i] = themeValue(`--bn-canvas-${i + 1}`, tint); });
   const rgba = (i: number, a: number) => `rgba(${TINTS[i % 4]},${a})`;
   const dot = (x: number, y: number, r: number, color: string) => {
     c.fillStyle = color; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill();
@@ -1012,10 +1078,11 @@ function CanvasLayer({ mode, follow = false }: { mode: CanvasMode; follow?: bool
       c.clearRect(0, 0, w, h);
       if (follow) {
         const bg = c.createLinearGradient(0, 0, 0, h);
-        bg.addColorStop(0, '#260607'); bg.addColorStop(1, '#000000');
+        const base = `rgb(${themeValue('--bn-bg', '250 249 246').split(' ').join(',')})`;
+        bg.addColorStop(0, base); bg.addColorStop(1, base);
         c.fillStyle = bg; c.fillRect(0, 0, w, h);
         // feed colour: oxblood -> coral -> amber
-        const stops = [[103, 16, 12], [254, 114, 83], [255, 168, 42]];
+        const stops = [3, 1, 2].map((n) => themeValue(`--bn-canvas-${n}`, TINTS[n - 1]).split(',').map(Number));
         const i = shift < 0.5 ? 0 : 1, k = shift * 2 - i;
         const mix = stops[i].map((v, n) => Math.round(v + (stops[i + 1][n] - v) * k));
         const wash = c.createRadialGradient(w / 2, 0, 0, w / 2, 0, h);
@@ -1054,12 +1121,14 @@ function CanvasLayer({ mode, follow = false }: { mode: CanvasMode; follow?: bool
     observer.observe(el);
     resize();
     sync();
+    window.addEventListener(APPEARANCE_EVENT, paint);
     document.addEventListener('visibilitychange', sync);
     motion.addEventListener?.('change', sync);
     if (follow) document.addEventListener('scroll', onScroll, { capture: true, passive: true });
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      window.removeEventListener(APPEARANCE_EVENT, paint);
       document.removeEventListener('visibilitychange', sync);
       motion.removeEventListener?.('change', sync);
       document.removeEventListener('scroll', onScroll, { capture: true });
@@ -1084,14 +1153,14 @@ function LivingCanvasPicker() {
     window.dispatchEvent(new CustomEvent(CANVAS_EVENT, { detail: id }));
   };
   return (
-    <div className="space-y-3 border-t border-[#94635E]/70 pt-3">
-      <h3 className="text-sm font-extrabold text-white">Living Canvas</h3>
+    <div className="space-y-3 border-t border-[rgb(var(--bn-line))] pt-3">
+      <h3 className="text-sm font-extrabold text-[rgb(var(--bn-text))]">Living Canvas</h3>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {CANVAS_OPTIONS.map(([id, label]) => (
           <button key={id} type="button" onClick={() => choose(id)} aria-pressed={mode === id}
-            className={`overflow-hidden rounded-2xl border bg-[#260607] text-left ${mode === id ? 'border-[#FFA82A] shadow-[0_0_14px_rgba(255,168,42,0.35)]' : 'border-[#94635E]/50'}`}>
+            className={`overflow-hidden rounded-2xl border bg-[rgb(var(--bn-bg))] text-left ${mode === id ? 'border-[rgb(var(--bn-jade))] shadow-[0_0_14px_rgb(var(--bn-jade)/0.35)]' : 'border-[rgb(var(--bn-line))]'}`}>
             <span className="relative block h-24"><CanvasLayer mode={id} /></span>
-            <span className={`block px-3 py-2 text-xs font-bold ${mode === id ? 'bg-[#FFA82A] text-[#260607]' : 'text-white'}`}>{label}</span>
+            <span className={`block px-3 py-2 text-xs font-bold ${mode === id ? 'bg-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))]' : 'text-[rgb(var(--bn-text))]'}`}>{label}</span>
           </button>
         ))}
       </div>
@@ -1969,6 +2038,17 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     });
   }
 
+  // Saved in the account's auth metadata, so no database change is needed.
+  async function chooseAppearance(mode: Appearance) {
+    applyAppearance(mode);
+    if (!supabase || !userId) return;
+    const { error } = await supabase.auth.updateUser({ data: { appearance: mode } });
+    if (error) {
+      setSettingsSavedBanner('Saved on this phone only. Could not save to your account.');
+      setTimeout(() => setSettingsSavedBanner(''), 4000);
+    }
+  }
+
   function updateUserSettings(patch: Partial<UserSettingsState>) {
     setUserSettings((prev) => {
       const next = { ...prev, ...patch };
@@ -2742,6 +2822,12 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       setUserEmail(sessionUser?.email ?? null);
 
       if (activeUserId) {
+        // Fetch the latest account record so a choice made on another device is applied.
+        void supabase.auth.getUser().then(({ data }) => {
+          if (mounted && data.user) {
+            applyAppearance(data.user.user_metadata?.appearance === 'dark' ? 'dark' : 'light');
+          }
+        });
         await attachRealtimeChannel(activeUserId);
         if (!mounted) return;
         loadAllData(activeUserId);
@@ -2767,6 +2853,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (!mounted) return;
+      // Saving the appearance must not reload the app or reconnect realtime.
+      if (event === 'USER_UPDATED') {
+        setUserEmail(session?.user?.email ?? null);
+        return;
+      }
       if (event === 'SIGNED_IN' && session?.user) {
         setScreen('home');
         setHomeTab('For You');
@@ -3456,7 +3547,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, width, height);
           } else if (effectId === 'neon_frame') {
-            ctx.strokeStyle = '#FFA82A';
+            ctx.strokeStyle = '#3FBF8F';
             ctx.lineWidth = 10;
             ctx.strokeRect(5, 5, width - 10, height - 10);
           }
@@ -5216,7 +5307,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     return (
       <div
         key={sound.id}
-        className="rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 hover:border-[#FFA82A]/50 p-3.5 flex items-center justify-between gap-3 transition"
+        className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] hover:border-[rgb(var(--bn-jade)/0.5)] p-3.5 flex items-center justify-between gap-3 transition"
       >
         <div className="flex items-center gap-3 min-w-0">
           <button
@@ -5225,12 +5316,12 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             aria-label={isPlaying ? 'Pause sound' : 'Preview sound'}
             className={`h-11 w-11 rounded-2xl flex items-center justify-center shrink-0 transition ${
               isPlaying
-                ? 'bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] shadow-[0_0_16px_rgba(255,168,42,0.5)]'
-                : 'bg-[#67100C] border border-[#94635E] text-[#FFFFFF] hover:border-[#FFA82A]'
+                ? 'bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] shadow-[0_0_16px_rgb(var(--bn-jade)/0.5)]'
+                : 'bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] text-[rgb(var(--bn-text))] hover:border-[rgb(var(--bn-jade))]'
             }`}
           >
             {isLoadingPlay ? (
-              <Loader2 size={16} className="animate-spin text-[#FFA82A]" />
+              <Loader2 size={16} className="animate-spin text-[rgb(var(--bn-jade))]" />
             ) : isPlaying ? (
               <Pause size={16} />
             ) : (
@@ -5243,27 +5334,27 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               <button
                 type="button"
                 onClick={() => setActiveSoundDetail(sound)}
-                className="text-sm font-extrabold text-[#FFFFFF] hover:text-[#FFA82A] truncate text-left"
+                className="text-sm font-extrabold text-[rgb(var(--bn-text))] hover:text-[rgb(var(--bn-jade))] truncate text-left"
               >
                 {sound.title}
               </button>
-              <span className="px-2 py-0.5 rounded-full bg-[#FFA82A]/15 text-[#FFA82A] text-[10px] font-bold border border-[#FFA82A]/30">
+              <span className="px-2 py-0.5 rounded-full bg-[rgb(var(--bn-jade)/0.15)] text-[rgb(var(--bn-jade))] text-[10px] font-bold border border-[rgb(var(--bn-jade)/0.3)]">
                 {sound.sound_type === 'voice' ? 'Voice Clip' : 'Original'}
               </span>
               {!permCheck.allowed && (
                 <span
                   title={permCheck.reason}
-                  className="px-2 py-0.5 rounded-full bg-white/10 text-[#E8CFCB] text-[10px] font-bold inline-flex items-center gap-1"
+                  className="px-2 py-0.5 rounded-full bg-[rgb(var(--bn-text)/0.1)] text-[rgb(var(--bn-text))] text-[10px] font-bold inline-flex items-center gap-1"
                 >
                   <Lock size={9} /> Restricted
                 </span>
               )}
             </div>
-            <p className="text-xs text-[#E8CFCB] truncate">
+            <p className="text-xs text-[rgb(var(--bn-text))] truncate">
               {sound.artist_name || creator?.full_name || 'BlipNuvia Creator'}
               {creator?.handle ? ` (@${creator.handle})` : ''}
             </p>
-            <p className="text-[11px] text-[#C9A09B] flex items-center gap-2 flex-wrap">
+            <p className="text-[11px] text-[rgb(var(--bn-muted))] flex items-center gap-2 flex-wrap">
               <span>{sound.category || 'Original Audio'}</span>
               {sound.duration_seconds ? (
                 <>
@@ -5274,7 +5365,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               {usageCount > 0 && (
                 <>
                   <span>·</span>
-                  <span className="text-[#FFA82A] font-semibold">
+                  <span className="text-[rgb(var(--bn-jade))] font-semibold">
                     {usageCount} {usageCount === 1 ? 'video' : 'videos'}
                   </span>
                 </>
@@ -5290,25 +5381,25 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             title={isFav ? 'Remove from Favorites' : 'Save to Favorites'}
             className={`h-8 w-8 rounded-full border flex items-center justify-center transition ${
               isFav
-                ? 'bg-[#FFA82A]/20 border-[#FFA82A] text-[#FFA82A]'
-                : 'bg-[#67100C] border-[#94635E] text-[#E8CFCB] hover:text-[#FFFFFF]'
+                ? 'bg-[rgb(var(--bn-jade)/0.2)] border-[rgb(var(--bn-jade))] text-[rgb(var(--bn-jade))]'
+                : 'bg-[rgb(var(--bn-card))] border-[rgb(var(--bn-line))] text-[rgb(var(--bn-text))] hover:text-[rgb(var(--bn-text))]'
             }`}
           >
-            <Bookmark size={14} className={isFav ? 'fill-[#FFA82A]' : ''} />
+            <Bookmark size={14} className={isFav ? 'fill-[rgb(var(--bn-jade))]' : ''} />
           </button>
 
           {permCheck.allowed ? (
             <button
               type="button"
               onClick={() => handleSelectSoundForVideo(sound)}
-              className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] text-xs font-bold shadow-[0_0_12px_rgba(255,168,42,0.35)]"
+              className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-xs font-bold shadow-[0_0_12px_rgb(var(--bn-jade)/0.35)]"
             >
               {mode === 'editor' && selectedSoundId === sound.id ? 'Selected' : 'Use Sound'}
             </button>
           ) : (
             <span
               title={permCheck.reason}
-              className="px-3 py-1.5 rounded-full bg-white/5 border border-[#94635E]/70 text-[#C9A09B] text-[11px] font-bold cursor-not-allowed"
+              className="px-3 py-1.5 rounded-full bg-[rgb(var(--bn-text)/0.05)] border border-[rgb(var(--bn-line))] text-[rgb(var(--bn-muted))] text-[11px] font-bold cursor-not-allowed"
             >
               Unavailable
             </span>
@@ -5319,7 +5410,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               type="button"
               onClick={() => handleDeleteOwnSound(sound)}
               title="Delete your sound"
-              className="h-8 w-8 rounded-full bg-[#67100C] border border-[#94635E] text-[#FFA82A] hover:bg-[#FFA82A]/15 flex items-center justify-center"
+              className="h-8 w-8 rounded-full bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] text-[rgb(var(--bn-jade))] hover:bg-[rgb(var(--bn-jade)/0.15)] flex items-center justify-center"
             >
               <Trash2 size={13} />
             </button>
@@ -5357,7 +5448,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     return (
       <article
         key={post.id}
-        className="relative isolate block w-full min-w-0 max-w-full space-y-3 overflow-hidden rounded-[22px] border border-[#FFA82A]/30 bg-[linear-gradient(150deg,rgba(38,6,7,0.96),rgba(38,6,7,0.94))] p-3 shadow-[0_10px_30px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.045)] backdrop-blur-xl sm:space-y-3.5 sm:p-4"
+        className="relative isolate block w-full min-w-0 max-w-full space-y-3 overflow-hidden rounded-[22px] border border-[rgb(var(--bn-jade)/0.3)] bg-[linear-gradient(150deg,rgb(var(--bn-bg)/0.96),rgb(var(--bn-bg)/0.94))] p-3 shadow-[0_10px_30px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.045)] backdrop-blur-xl sm:space-y-3.5 sm:p-4"
       >
         <div className="flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-3 min-w-0">
@@ -5372,10 +5463,10 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   <img
                     src={author.avatar_url}
                     alt={author.full_name || 'Member'}
-                    className="h-11 w-11 rounded-full object-cover border border-[#FFA82A]/50 ring-2 ring-[#FFA82A]/[0.12] shadow-[0_0_14px_rgba(255,168,42,0.10)]"
+                    className="h-11 w-11 rounded-full object-cover border border-[rgb(var(--bn-jade)/0.5)] ring-2 ring-[rgb(var(--bn-jade)/0.12)] shadow-[0_0_14px_rgb(var(--bn-jade)/0.1)]"
                   />
                 ) : (
-                  <div className="h-11 w-11 rounded-full bg-gradient-to-br from-[#3A0A09] to-[#000000] text-white text-sm font-extrabold flex items-center justify-center border border-[#FFA82A]/40">
+                  <div className="h-11 w-11 rounded-full bg-gradient-to-br from-[rgb(var(--bn-soft))] to-[rgb(var(--bn-bg))] text-[rgb(var(--bn-text))] text-sm font-extrabold flex items-center justify-center border border-[rgb(var(--bn-jade)/0.4)]">
                     {getInitials(author?.full_name, author?.handle)}
                   </div>
                 )}
@@ -5391,10 +5482,10 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   onClick={() => handleToggleFollow(authorUid)}
                   title={isFollowingAuthor ? 'Following' : 'Follow creator'}
                   aria-label={isFollowingAuthor ? 'Following' : 'Follow creator'}
-                  className={`absolute -bottom-1 left-1/2 -translate-x-1/2 h-5 w-5 rounded-full flex items-center justify-center text-[10px] font-extrabold border border-[#000000] transition ${
+                  className={`absolute -bottom-1 left-1/2 -translate-x-1/2 h-5 w-5 rounded-full flex items-center justify-center text-[10px] font-extrabold border border-[rgb(var(--bn-bg))] transition ${
                     isFollowingAuthor
-                      ? 'bg-[#3A0A09] text-[#FFA82A]'
-                      : 'bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] shadow-[0_0_8px_rgba(255,168,42,0.6)]'
+                      ? 'bg-[rgb(var(--bn-soft))] text-[rgb(var(--bn-jade))]'
+                      : 'bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] shadow-[0_0_8px_rgb(var(--bn-jade)/0.6)]'
                   }`}
                 >
                   {isFollowingAuthor ? <Check size={11} strokeWidth={3} /> : <Plus size={11} strokeWidth={3} />}
@@ -5406,21 +5497,21 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 <button
                   type="button"
                   onClick={() => openUserProfile(authorUid)}
-                  className="max-w-[42vw] sm:max-w-none text-[14px] font-bold text-[#FFFFFF] hover:underline truncate"
+                  className="max-w-[42vw] sm:max-w-none text-[14px] font-bold text-[rgb(var(--bn-text))] hover:underline truncate"
                 >
                   {author?.full_name || 'BlipNuvia Member'}
                 </button>
                 {author?.is_verified && <BlipNuviaVerifiedBadge size={15} />}
                 {author?.handle && (
-                  <span className="text-xs text-[#C9A09B] truncate">@{author.handle}</span>
+                  <span className="text-xs text-[rgb(var(--bn-muted))] truncate">@{author.handle}</span>
                 )}
                 {author?.profile_type && author.profile_type !== 'Personal' && (
-                  <span className="px-2 py-0.5 rounded-full bg-[#FFA82A]/15 text-[#FFA82A] text-[10px] font-bold border border-[#FFA82A]/30">
+                  <span className="px-2 py-0.5 rounded-full bg-[rgb(var(--bn-jade)/0.15)] text-[rgb(var(--bn-jade))] text-[10px] font-bold border border-[rgb(var(--bn-jade)/0.3)]">
                     {author.profile_type}
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-[#C9A09B] flex items-center gap-1.5 flex-wrap leading-tight">
+              <p className="text-[11px] text-[rgb(var(--bn-muted))] flex items-center gap-1.5 flex-wrap leading-tight">
                 <span>{formatTimeAgo(post.created_at)}</span>
                 <span>·</span>
                 {postCommunity ? (
@@ -5429,20 +5520,20 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       e.stopPropagation();
                       openCommunityDetail(postCommunity.id);
                     }}
-                    className="font-semibold text-[#FFA82A] hover:underline cursor-pointer"
+                    className="font-semibold text-[rgb(var(--bn-jade))] hover:underline cursor-pointer"
                   >
                     {postCommunity.name}
                   </span>
                 ) : (
-                  <span className="text-[#C9A09B]">{subtitleContext}</span>
+                  <span className="text-[rgb(var(--bn-muted))]">{subtitleContext}</span>
                 )}
                 {post.visibility === 'followers' && (
-                  <span className="inline-flex items-center gap-0.5 text-[10px] text-[#C9A09B]">
+                  <span className="inline-flex items-center gap-0.5 text-[10px] text-[rgb(var(--bn-muted))]">
                     · <Users size={10} /> Followers
                   </span>
                 )}
                 {post.visibility === 'private' && (
-                  <span className="inline-flex items-center gap-0.5 text-[10px] text-[#C9A09B]">
+                  <span className="inline-flex items-center gap-0.5 text-[10px] text-[rgb(var(--bn-muted))]">
                     · <Lock size={10} /> Only Me
                   </span>
                 )}
@@ -5457,8 +5548,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 onClick={() => handleToggleFollow(authorUid)}
                 className={`px-3 py-1 rounded-full text-[11px] font-bold transition ${
                   isFollowingAuthor
-                    ? 'bg-white/10 text-[#E8CFCB] border border-[#94635E]'
-                    : 'bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] shadow-[0_0_12px_rgba(255,168,42,0.35)]'
+                    ? 'bg-[rgb(var(--bn-text)/0.1)] text-[rgb(var(--bn-text))] border border-[rgb(var(--bn-line))]'
+                    : 'bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] shadow-[0_0_12px_rgb(var(--bn-jade)/0.35)]'
                 }`}
               >
                 {isFollowingAuthor ? 'Following' : 'Follow'}
@@ -5468,16 +5559,16 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               type="button"
               onClick={() => setOpenMenuPostId(openMenuPostId === post.id ? null : post.id)}
               aria-label="More options"
-              className="h-8 w-8 rounded-full hover:bg-white/10 flex items-center justify-center text-[#E8CFCB] font-extrabold tracking-widest"
+              className="h-8 w-8 rounded-full hover:bg-[rgb(var(--bn-text)/0.1)] flex items-center justify-center text-[rgb(var(--bn-text))] font-extrabold tracking-widest"
             >
               •••
             </button>
             {openMenuPostId === post.id && (
-              <div className="absolute right-0 top-9 w-48 rounded-2xl bg-[#67100C] border border-[#94635E] shadow-2xl py-1.5 z-20 text-xs font-semibold text-[#FFFFFF]">
+              <div className="absolute right-0 top-9 w-48 rounded-2xl bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] shadow-2xl py-1.5 z-20 text-xs font-semibold text-[rgb(var(--bn-text))]">
                 <button
                   type="button"
                   onClick={() => handleToggleSave(post.id)}
-                  className="w-full text-left px-3.5 py-2 hover:bg-white/10"
+                  className="w-full text-left px-3.5 py-2 hover:bg-[rgb(var(--bn-text)/0.1)]"
                 >
                   {isSaved ? 'Remove Saved' : 'Save Post'}
                 </button>
@@ -5487,7 +5578,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     handleToggleRepost(post.id);
                     setOpenMenuPostId(null);
                   }}
-                  className="w-full text-left px-3.5 py-2 hover:bg-white/10"
+                  className="w-full text-left px-3.5 py-2 hover:bg-[rgb(var(--bn-text)/0.1)]"
                 >
                   {isReposted ? 'Undo Repost' : 'Repost'}
                 </button>
@@ -5497,7 +5588,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     handleSharePost(post);
                     setOpenMenuPostId(null);
                   }}
-                  className="w-full text-left px-3.5 py-2 hover:bg-white/10"
+                  className="w-full text-left px-3.5 py-2 hover:bg-[rgb(var(--bn-text)/0.1)]"
                 >
                   Share Post
                 </button>
@@ -5508,7 +5599,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       handleToggleFollow(authorUid);
                       setOpenMenuPostId(null);
                     }}
-                    className="w-full text-left px-3.5 py-2 hover:bg-white/10"
+                    className="w-full text-left px-3.5 py-2 hover:bg-[rgb(var(--bn-text)/0.1)]"
                   >
                     {isFollowingAuthor ? 'Unfollow' : 'Follow'}
                   </button>
@@ -5517,7 +5608,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   <button
                     type="button"
                     onClick={() => handleDeletePost(post.id)}
-                    className="w-full text-left px-3.5 py-2 text-[#FFA82A] hover:bg-white/10"
+                    className="w-full text-left px-3.5 py-2 text-[rgb(var(--bn-jade))] hover:bg-[rgb(var(--bn-text)/0.1)]"
                   >
                     Delete Post
                   </button>
@@ -5528,10 +5619,10 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         </div>
 
         {post.title && !/^(video post|image post|photo post)$/i.test(post.title.trim()) && (
-          <h3 className="text-[15px] font-bold text-[#FFFFFF] leading-snug">{post.title}</h3>
+          <h3 className="text-[15px] font-bold text-[rgb(var(--bn-text))] leading-snug">{post.title}</h3>
         )}
         {bodyText && (
-          <p className="text-[14px] sm:text-[15px] font-medium text-white/95 whitespace-pre-line leading-[1.55] break-words tracking-[0.005em]">
+          <p className="text-[14px] sm:text-[15px] font-medium text-[rgb(var(--bn-text)/0.95)] whitespace-pre-line leading-[1.55] break-words tracking-[0.005em]">
             {renderRichCaption(
               bodyText,
               (tag) => {
@@ -5548,20 +5639,20 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
         {/* SOUND ATTRIBUTION PILL WHEN POST HAS AN ATTACHED SOUND */}
         {attachedSound && (
-          <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 px-3 py-2">
+          <div className="flex items-center justify-between gap-2 rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] px-3 py-2">
             <button
               type="button"
               onClick={() => setActiveSoundDetail(attachedSound)}
               className="flex items-center gap-2 min-w-0 text-left"
             >
-              <span className="h-7 w-7 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] flex items-center justify-center shrink-0">
+              <span className="h-7 w-7 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] flex items-center justify-center shrink-0">
                 <Music size={13} />
               </span>
               <div className="min-w-0">
-                <p className="text-xs font-extrabold text-[#FFFFFF] truncate">
+                <p className="text-xs font-extrabold text-[rgb(var(--bn-text))] truncate">
                   {attachedSound.title}
                 </p>
-                <p className="text-[10px] text-[#E8CFCB] truncate">
+                <p className="text-[10px] text-[rgb(var(--bn-text))] truncate">
                   Original sound ·{' '}
                   {attachedSound.artist_name ||
                     soundCreator?.full_name ||
@@ -5574,7 +5665,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               <button
                 type="button"
                 onClick={() => handleTogglePlaySound(attachedSound)}
-                className="h-7 w-7 rounded-full bg-[#67100C] border border-[#94635E] text-[#FFFFFF] flex items-center justify-center hover:border-[#FFA82A]"
+                className="h-7 w-7 rounded-full bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] text-[rgb(var(--bn-text))] flex items-center justify-center hover:border-[rgb(var(--bn-jade))]"
                 title="Preview sound"
               >
                 {playingSoundId === attachedSound.id ? <Pause size={12} /> : <Play size={12} />}
@@ -5583,7 +5674,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 <button
                   type="button"
                   onClick={() => handleSelectSoundForVideo(attachedSound)}
-                  className="px-2.5 py-1 rounded-full bg-[#FFA82A]/15 text-[#FFA82A] border border-[#FFA82A]/30 text-[10px] font-bold"
+                  className="px-2.5 py-1 rounded-full bg-[rgb(var(--bn-jade)/0.15)] text-[rgb(var(--bn-jade))] border border-[rgb(var(--bn-jade)/0.3)] text-[10px] font-bold"
                 >
                   Use Sound
                 </button>
@@ -5594,7 +5685,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
         {galleryImages.length > 0 && (
           <div
-            className={`relative w-full min-w-0 max-w-full rounded-[18px] border border-[#FFA82A]/30 bg-[#260607] shadow-[0_0_18px_rgba(255,168,42,0.06)] overflow-hidden ${
+            className={`relative w-full min-w-0 max-w-full rounded-[18px] border border-[rgb(var(--bn-jade)/0.3)] bg-[rgb(var(--bn-bg))] shadow-[0_0_18px_rgb(var(--bn-jade)/0.06)] overflow-hidden ${
               galleryImages.length > 1 ? 'grid grid-cols-2 gap-1' : ''
             }`}
           >
@@ -5620,17 +5711,17 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         )}
 
         {/* 5 Distinct Interaction Controls: Like, Comment, Save, Repost, Share */}
-        <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-1 gap-y-1 border-t border-[#FFA82A]/[0.14] pt-2.5 text-xs font-semibold text-[#E8CFCB] sm:gap-2">
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-1 gap-y-1 border-t border-[rgb(var(--bn-jade)/0.14)] pt-2.5 text-xs font-semibold text-[rgb(var(--bn-text))] sm:gap-2">
           <button
             type="button"
             onClick={() => handleToggleLike(post.id)}
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full transition ${
               isLiked
-                ? 'bg-[#FFA82A]/15 text-[#FFA82A]'
-                : 'hover:bg-white/5 hover:text-[#FFFFFF]'
+                ? 'bg-[rgb(var(--bn-jade)/0.15)] text-[rgb(var(--bn-jade))]'
+                : 'hover:bg-[rgb(var(--bn-text)/0.05)] hover:text-[rgb(var(--bn-text))]'
             }`}
           >
-            <Heart size={16} className={isLiked ? 'fill-[#FFA82A] text-[#FFA82A]' : ''} />
+            <Heart size={16} className={isLiked ? 'fill-[rgb(var(--bn-jade))] text-[rgb(var(--bn-jade))]' : ''} />
             <span>{postLikesList.length}</span>
           </button>
           <button
@@ -5638,7 +5729,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             onClick={() =>
               setOpenCommentsPostId(openCommentsPostId === post.id ? null : post.id)
             }
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full hover:bg-white/5 hover:text-[#FFFFFF] transition"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full hover:bg-[rgb(var(--bn-text)/0.05)] hover:text-[rgb(var(--bn-text))] transition"
           >
             <MessageCircle size={16} />
             <span>{postCommentsList.length}</span>
@@ -5648,11 +5739,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             onClick={() => handleToggleSave(post.id)}
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full transition ${
               isSaved
-                ? 'bg-[#FE7253]/20 text-[#FE7253]'
-                : 'hover:bg-white/5 hover:text-[#FFFFFF]'
+                ? 'bg-[rgb(var(--bn-jade)/0.2)] text-[rgb(var(--bn-jade))]'
+                : 'hover:bg-[rgb(var(--bn-text)/0.05)] hover:text-[rgb(var(--bn-text))]'
             }`}
           >
-            <Bookmark size={16} className={isSaved ? 'fill-[#FE7253] text-[#FE7253]' : ''} />
+            <Bookmark size={16} className={isSaved ? 'fill-[rgb(var(--bn-jade))] text-[rgb(var(--bn-jade))]' : ''} />
             <span>{postSavesCount}</span>
           </button>
           <button
@@ -5660,8 +5751,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             onClick={() => handleToggleRepost(post.id)}
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full transition ${
               isReposted
-                ? 'bg-[#FE7253]/15 text-[#FE7253]'
-                : 'hover:bg-white/5 hover:text-[#FFFFFF]'
+                ? 'bg-[rgb(var(--bn-jade)/0.15)] text-[rgb(var(--bn-jade))]'
+                : 'hover:bg-[rgb(var(--bn-text)/0.05)] hover:text-[rgb(var(--bn-text))]'
             }`}
           >
             <Repeat2 size={16} />
@@ -5670,7 +5761,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           <button
             type="button"
             onClick={() => handleSharePost(post)}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full hover:bg-white/5 hover:text-[#FFFFFF] transition"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full hover:bg-[rgb(var(--bn-text)/0.05)] hover:text-[rgb(var(--bn-text))] transition"
           >
             <Share2 size={15} />
             <span className="hidden sm:inline">Share</span>
@@ -5678,9 +5769,9 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         </div>
 
         {openCommentsPostId === post.id && (
-          <div className="pt-3 border-t border-[#94635E]/70 space-y-2.5">
+          <div className="pt-3 border-t border-[rgb(var(--bn-line))] space-y-2.5">
             {postCommentsList.length === 0 ? (
-              <p className="text-xs text-[#C9A09B]">No comments yet.</p>
+              <p className="text-xs text-[rgb(var(--bn-muted))]">No comments yet.</p>
             ) : (
               <div className="space-y-2">
                 {postCommentsList.map((c) => {
@@ -5688,8 +5779,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   return (
                     <div
                       key={c.id}
-                      className={`rounded-2xl bg-[#000000] border border-[#94635E]/70 px-3.5 py-2 text-xs ${
-                        c.parent_id ? 'ml-5 border-l-2 border-l-[#FFA82A]' : ''
+                      className={`rounded-2xl bg-[rgb(var(--bn-bg))] border border-[rgb(var(--bn-line))] px-3.5 py-2 text-xs ${
+                        c.parent_id ? 'ml-5 border-l-2 border-l-[rgb(var(--bn-jade))]' : ''
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2.5">
@@ -5697,13 +5788,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           <button
                             type="button"
                             onClick={() => openUserProfile(c.author_id)}
-                            className="font-extrabold text-[#FFFFFF] hover:underline inline-flex items-center gap-1"
+                            className="font-extrabold text-[rgb(var(--bn-text))] hover:underline inline-flex items-center gap-1"
                           >
                             <span>{cAuthor?.full_name || cAuthor?.handle || 'Member'}</span>
                             {cAuthor?.is_verified && <BlipNuviaVerifiedBadge size={12} />}
                             <span>:</span>
                           </button>
-                          <span className="text-[#E8CFCB]">{c.body}</span>
+                          <span className="text-[rgb(var(--bn-text))]">{c.body}</span>
                         </div>
                         <button
                           type="button"
@@ -5711,7 +5802,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                             setReplyingToCommentId(c.id);
                             setCommentText(`@${cAuthor?.handle || 'member'} `);
                           }}
-                          className="text-[11px] font-bold text-[#FFA82A] shrink-0"
+                          className="text-[11px] font-bold text-[rgb(var(--bn-jade))] shrink-0"
                         >
                           Reply
                         </button>
@@ -5722,7 +5813,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               </div>
             )}
             {replyingToCommentId && (
-              <div className="flex items-center justify-between text-[11px] text-[#FFA82A] px-1">
+              <div className="flex items-center justify-between text-[11px] text-[rgb(var(--bn-jade))] px-1">
                 <span>Replying to comment #{replyingToCommentId}</span>
                 <button
                   type="button"
@@ -5741,12 +5832,12 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 value={commentText}
                 onChange={(e) => setCommentText(e.target.value)}
                 placeholder={replyingToCommentId ? 'Write a reply...' : 'Add a comment...'}
-                className="flex-1 rounded-full bg-[#260607]/80 border border-[#94635E] px-3.5 py-2 text-xs text-[#FFFFFF] placeholder:text-[#C9A09B] focus:outline-none focus:border-[#FFA82A]"
+                className="flex-1 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] px-3.5 py-2 text-xs text-[rgb(var(--bn-text))] placeholder:text-[rgb(var(--bn-muted))] focus:outline-none focus:border-[rgb(var(--bn-jade))]"
               />
               <button
                 type="button"
                 onClick={() => handleAddComment(post.id, replyingToCommentId)}
-                className="px-3.5 py-2 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] text-xs font-bold"
+                className="px-3.5 py-2 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-xs font-bold"
               >
                 Send
               </button>
@@ -5762,7 +5853,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
   const activeSelectedSound = selectedSoundId ? soundMap[selectedSoundId] || null : null;
 
   return (
-    <div className="flex h-[100dvh] min-h-0 w-full min-w-0 max-w-[100vw] flex-col overflow-hidden relative isolate text-[#FFFFFF]">
+    <div className="flex h-[100dvh] min-h-0 w-full min-w-0 max-w-[100vw] flex-col overflow-hidden relative isolate text-[rgb(var(--bn-text))]">
       <LivingBackground />
       <GifPicker
         open={showGifPicker}
@@ -5799,13 +5890,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         onCreated={() => setRefreshStickersKey((k) => k + 1)}
       />
       {shareToast && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] px-4 py-2 text-xs font-bold shadow-[0_0_20px_rgba(255,168,42,0.45)]">
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] px-4 py-2 text-xs font-bold shadow-[0_0_20px_rgb(var(--bn-jade)/0.45)]">
           {shareToast}
         </div>
       )}
 
       {/* HOME BRAND HEADER — dedicated screens own their own headers */}
-      {screen === 'home' && <header className="relative z-40 w-full max-w-[100vw] shrink-0 overflow-x-clip border-b border-[#FFA82A]/20 bg-[rgba(38,6,7,0.94)] pt-[env(safe-area-inset-top)] shadow-[0_8px_28px_rgba(0,0,0,0.28)] backdrop-blur-2xl">
+      {screen === 'home' && <header className="relative z-40 w-full max-w-[100vw] shrink-0 overflow-x-clip border-b border-[rgb(var(--bn-jade)/0.2)] bg-[rgb(var(--bn-bg)/0.94)] pt-[env(safe-area-inset-top)] shadow-[0_8px_28px_rgba(0,0,0,0.28)] backdrop-blur-2xl">
         <div className="mx-auto flex w-full max-w-4xl min-w-0 items-center justify-between gap-2 px-3 py-2 sm:px-4 sm:py-2.5">
           <button
             type="button"
@@ -5824,7 +5915,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               type="button"
               onClick={() => setScreen('ai')}
               aria-label="Open BlipNuvia AI"
-              className="h-10 px-3 rounded-full text-sm font-bold flex items-center justify-center gap-1.5 leading-none transition bg-[#67100C] border border-[#94635E] text-[#FFFFFF] hover:border-[#FFA82A]"
+              className="h-10 px-3 rounded-full text-sm font-bold flex items-center justify-center gap-1.5 leading-none transition bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] text-[rgb(var(--bn-text))] hover:border-[rgb(var(--bn-jade))]"
             >
               <Sparkles size={16} />
               <span>AI</span>
@@ -5833,7 +5924,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               type="button"
               onClick={() => setScreen('notifications')}
               aria-label="Open notifications"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#FFA82A]/35 bg-[rgba(38,6,7,0.78)] text-white transition hover:border-[#FFA82A] hover:text-[#FFA82A]"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[rgb(var(--bn-jade)/0.35)] bg-[rgb(var(--bn-bg)/0.78)] text-[rgb(var(--bn-text))] transition hover:border-[rgb(var(--bn-jade))] hover:text-[rgb(var(--bn-jade))]"
             >
               <Bell size={19} />
             </button>
@@ -5842,28 +5933,28 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               onClick={() => setShowTopMoreMenu((open) => !open)}
               aria-label="More options"
               aria-expanded={showTopMoreMenu}
-              className="flex h-10 w-10 shrink-0 rounded-full bg-[#67100C] border border-[#94635E] items-center justify-center text-[#FFFFFF] hover:border-[#FFA82A]"
+              className="flex h-10 w-10 shrink-0 rounded-full bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] items-center justify-center text-[rgb(var(--bn-text))] hover:border-[rgb(var(--bn-jade))]"
             >
               <MoreVertical size={20} />
             </button>
             {showTopMoreMenu && (
-              <div className="absolute right-0 top-12 z-50 w-60 rounded-2xl border border-[#94635E] bg-[#67100C] p-2 shadow-[0_12px_36px_rgba(0,0,0,0.75)]">
-                <button type="button" onClick={() => { setScreen('trails'); setShowTopMoreMenu(false); }} className="w-full rounded-xl px-4 py-3 text-left text-base font-semibold text-white hover:bg-white/10">
+              <div className="absolute right-0 top-12 z-50 w-60 rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-card))] p-2 shadow-[0_12px_36px_rgba(0,0,0,0.75)]">
+                <button type="button" onClick={() => { setScreen('trails'); setShowTopMoreMenu(false); }} className="w-full rounded-xl px-4 py-3 text-left text-base font-semibold text-[rgb(var(--bn-text))] hover:bg-[rgb(var(--bn-text)/0.1)]">
                   🧭 BlipNuvia Trail
                 </button>
-                <button type="button" onClick={() => { setScreen('sounds'); setShowTopMoreMenu(false); }} className="w-full rounded-xl px-4 py-3 text-left text-base font-semibold text-white hover:bg-white/10">
+                <button type="button" onClick={() => { setScreen('sounds'); setShowTopMoreMenu(false); }} className="w-full rounded-xl px-4 py-3 text-left text-base font-semibold text-[rgb(var(--bn-text))] hover:bg-[rgb(var(--bn-text)/0.1)]">
                   🎵 BlipNuvia Sound
                 </button>
-                <button type="button" onClick={() => { setScreen('settings'); setShowTopMoreMenu(false); }} className="w-full rounded-xl px-4 py-3 text-left text-base font-semibold text-white hover:bg-white/10">
+                <button type="button" onClick={() => { setScreen('settings'); setShowTopMoreMenu(false); }} className="w-full rounded-xl px-4 py-3 text-left text-base font-semibold text-[rgb(var(--bn-text))] hover:bg-[rgb(var(--bn-text)/0.1)]">
                   <span className="inline-flex items-center gap-3"><SettingsIcon size={18} /> Settings</span>
                 </button>
-                <div className="my-1 border-t border-[#94635E]/70" />
+                <div className="my-1 border-t border-[rgb(var(--bn-line))]" />
                 {userId ? (
-                  <button type="button" onClick={() => { setShowTopMoreMenu(false); void handleSignOut(); }} className="w-full rounded-xl px-4 py-3 text-left text-base font-semibold text-white hover:bg-white/10">
+                  <button type="button" onClick={() => { setShowTopMoreMenu(false); void handleSignOut(); }} className="w-full rounded-xl px-4 py-3 text-left text-base font-semibold text-[rgb(var(--bn-text))] hover:bg-[rgb(var(--bn-text)/0.1)]">
                     <span className="inline-flex items-center gap-3"><LogOut size={18} /> Sign Out / Logout</span>
                   </button>
                 ) : (
-                  <button type="button" onClick={() => { setShowTopMoreMenu(false); setAuthMode('signin'); setShowAuthModal(true); }} className="w-full rounded-xl px-4 py-3 text-left text-base font-semibold text-white hover:bg-white/10">
+                  <button type="button" onClick={() => { setShowTopMoreMenu(false); setAuthMode('signin'); setShowAuthModal(true); }} className="w-full rounded-xl px-4 py-3 text-left text-base font-semibold text-[rgb(var(--bn-text))] hover:bg-[rgb(var(--bn-text)/0.1)]">
                     Sign In
                   </button>
                 )}
@@ -5905,8 +5996,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               onClick={() => setScreen(item.id)}
               className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-semibold transition ${
                 screen === item.id
-                  ? 'bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] shadow-[0_0_16px_rgba(255,168,42,0.32)]'
-                  : 'bg-[#67100C] hover:bg-white/10 text-[#E8CFCB] hover:text-[#FFFFFF] border border-[#94635E]/70'
+                  ? 'bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] shadow-[0_0_16px_rgb(var(--bn-jade)/0.32)]'
+                  : 'bg-[rgb(var(--bn-card))] hover:bg-[rgb(var(--bn-text)/0.1)] text-[rgb(var(--bn-text))] hover:text-[rgb(var(--bn-text))] border border-[rgb(var(--bn-line))]'
               }`}
             >
               <span>{item.icon}</span>
@@ -5922,7 +6013,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           {/* SCREEN 1: HOME */}
           {screen === 'home' && (
             <>
-              <div className="relative z-10 mb-3 w-full rounded-full border border-[#FFA82A]/30 bg-[rgba(38,6,7,0.82)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_8px_24px_rgba(0,0,0,0.22)] backdrop-blur-2xl">
+              <div className="relative z-10 mb-3 w-full rounded-full border border-[rgb(var(--bn-jade)/0.3)] bg-[rgb(var(--bn-bg)/0.82)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_8px_24px_rgba(0,0,0,0.22)] backdrop-blur-2xl">
                 <div
                   data-top-tabs="home"
                   onTouchStart={handleHomeTabTouchStart}
@@ -5944,12 +6035,12 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           }
                         }}
                         className={`relative shrink-0 py-3 text-[12px] sm:text-sm font-bold transition-colors ${
-                          active ? 'text-[#FFFFFF]' : 'text-[#C9A09B] hover:text-[#E8CFCB]'
+                          active ? 'text-[rgb(var(--bn-text))]' : 'text-[rgb(var(--bn-muted))] hover:text-[rgb(var(--bn-text))]'
                         }`}
                       >
                         {tab}
                         {active && (
-                          <span className="absolute bottom-0 left-1/2 h-[3px] w-2/3 -translate-x-1/2 rounded-full bg-[#FE7253] shadow-[0_0_10px_rgba(255,168,42,0.65)]" />
+                          <span className="absolute bottom-0 left-1/2 h-[3px] w-2/3 -translate-x-1/2 rounded-full bg-[rgb(var(--bn-jade))] shadow-[0_0_10px_rgb(var(--bn-jade)/0.65)]" />
                         )}
                       </button>
                     );
@@ -5957,7 +6048,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 </div>
               </div>
               {/* Grouped Stories Tray */}
-              <section className="stories-tray relative z-0 mb-3 block w-full min-w-0 shrink-0 border-b border-[#FFA82A]/20 bg-gradient-to-b from-[#3A0A09]/30 to-transparent pb-3 pt-1">
+              <section className="stories-tray relative z-0 mb-3 block w-full min-w-0 shrink-0 border-b border-[rgb(var(--bn-jade)/0.2)] bg-gradient-to-b from-[rgb(var(--bn-soft)/0.3)] to-transparent pb-3 pt-1">
                 <div data-no-main-swipe className="flex w-full min-w-0 max-w-full items-start gap-3 overflow-x-auto overscroll-x-contain px-1 pb-2 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   <button
                     type="button"
@@ -5969,12 +6060,12 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     className="flex min-w-[68px] shrink-0 flex-col items-center gap-1.5"
                   >
                     <div className="relative">
-                      <div className={liveHostIds.has(userId || '') ? 'live-ring-active' : activeStoryAuthorIds.has(userId || '') ? 'story-ring-active' : 'h-16 w-16 rounded-full border-2 border-dashed border-[#FFA82A] bg-[#67100C] flex items-center justify-center text-[#FFA82A] text-2xl font-bold'}>
-                        <div className="story-ring-inner h-14 w-14 overflow-hidden rounded-full bg-[#67100C] flex items-center justify-center">
+                      <div className={liveHostIds.has(userId || '') ? 'live-ring-active' : activeStoryAuthorIds.has(userId || '') ? 'story-ring-active' : 'h-16 w-16 rounded-full border-2 border-dashed border-[rgb(var(--bn-jade))] bg-[rgb(var(--bn-card))] flex items-center justify-center text-[rgb(var(--bn-jade))] text-2xl font-bold'}>
+                        <div className="story-ring-inner h-14 w-14 overflow-hidden rounded-full bg-[rgb(var(--bn-card))] flex items-center justify-center">
                           {profileMap[userId || '']?.avatar_url ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={profileMap[userId || '']!.avatar_url!} alt="Your Story" className="h-full w-full object-cover" />
-                          ) : <span className="text-[#FFA82A] text-2xl font-bold">+</span>}
+                          ) : <span className="text-[rgb(var(--bn-jade))] text-2xl font-bold">+</span>}
                         </div>
                       </div>
                       {liveHostIds.has(userId || '') ? (
@@ -5995,7 +6086,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                               setPublishingMenuOpen(true);
                             }
                           }}
-                          className="absolute bottom-0 right-0 flex h-5 w-5 cursor-pointer items-center justify-center rounded-full border-2 border-[#260607] bg-[#FE7253] text-xs font-bold text-[#260607] shadow-[0_0_10px_rgba(255,168,42,0.35)]"
+                          className="absolute bottom-0 right-0 flex h-5 w-5 cursor-pointer items-center justify-center rounded-full border-2 border-[rgb(var(--bn-card))] bg-[rgb(var(--bn-jade))] text-xs font-bold text-[rgb(var(--bn-on-jade))] shadow-[0_0_10px_rgb(var(--bn-jade)/0.35)]"
                         >+</span>
                       )}
                     </div>
@@ -6019,7 +6110,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       >
                         <div className="relative">
                           <div className={isLive ? 'live-ring-active' : 'story-ring-active'}>
-                            <div className="story-ring-inner h-14 w-14 overflow-hidden rounded-full bg-[#67100C] flex items-center justify-center text-sm font-extrabold text-white">
+                            <div className="story-ring-inner h-14 w-14 overflow-hidden rounded-full bg-[rgb(var(--bn-card))] flex items-center justify-center text-sm font-extrabold text-[rgb(var(--bn-text))]">
                               {group.profile?.avatar_url ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img src={group.profile.avatar_url} alt={label} className="h-full w-full object-cover" />
@@ -6031,7 +6122,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           </div>
                           {isLive && <span className="live-badge-pill absolute -bottom-1 left-1/2 -translate-x-1/2">LIVE</span>}
                         </div>
-                        <span className="w-full truncate text-center text-[11px] font-medium tracking-wide text-[#E8CFCB]">{label}</span>
+                        <span className="w-full truncate text-center text-[11px] font-medium tracking-wide text-[rgb(var(--bn-text))]">{label}</span>
                       </button>
                     );
                   })}
@@ -6039,11 +6130,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               </section>
               {/* Communities Drawer when Communities Tab is Selected */}
               {homeTab === 'Communities' && (
-                <section className="bg-[#67100C] border border-[#94635E]/70 rounded-3xl p-4 space-y-3">
+                <section className="bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] rounded-3xl p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2.5">
                     <div>
-                      <h2 className="text-lg font-bold text-white tracking-tight">Communities</h2>
-                      <p className="text-xs text-[#E8CFCB]">
+                      <h2 className="text-lg font-bold text-[rgb(var(--bn-text))] tracking-tight">Communities</h2>
+                      <p className="text-xs text-[rgb(var(--bn-text))]">
                         Join communities, view discussions, or start a new one.
                       </p>
                     </div>
@@ -6053,13 +6144,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         if (!userId) setShowAuthModal(true);
                         else setShowCommunityModal(true);
                       }}
-                      className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] text-xs font-bold"
+                      className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-xs font-bold"
                     >
                       + New Community
                     </button>
                   </div>
                   {visibleCommunities.length === 0 ? (
-                    <p className="text-xs text-[#C9A09B] py-1">
+                    <p className="text-xs text-[rgb(var(--bn-muted))] py-1">
                       No communities yet. Create the first community on BLIPNUVIA.
                     </p>
                   ) : (
@@ -6073,8 +6164,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         return (
                           <div
                             key={comm.id}
-                            className={`rounded-2xl p-3.5 bg-[#000000] border transition ${
-                              isSelected ? 'border-[#FFA82A]' : 'border-[#94635E]/70'
+                            className={`rounded-2xl p-3.5 bg-[rgb(var(--bn-bg))] border transition ${
+                              isSelected ? 'border-[rgb(var(--bn-jade))]' : 'border-[rgb(var(--bn-line))]'
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2.5">
@@ -6083,10 +6174,10 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                 onClick={() => openCommunityDetail(comm.id)}
                                 className="text-left"
                               >
-                                <p className="text-sm font-bold text-[#FFFFFF] hover:underline">
+                                <p className="text-sm font-bold text-[rgb(var(--bn-text))] hover:underline">
                                   {comm.name}
                                 </p>
-                                <p className="text-[11px] text-[#C9A09B]">
+                                <p className="text-[11px] text-[rgb(var(--bn-muted))]">
                                   {comm.category} · {count} {count === 1 ? 'member' : 'members'}
                                 </p>
                               </button>
@@ -6095,8 +6186,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                 onClick={() => handleToggleJoinCommunity(comm.id)}
                                 className={`px-3 py-1 rounded-full text-xs font-bold ${
                                   isJoined
-                                    ? 'bg-[#FFA82A]/15 text-[#FFA82A] border border-[#FFA82A]/30'
-                                    : 'bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607]'
+                                    ? 'bg-[rgb(var(--bn-jade)/0.15)] text-[rgb(var(--bn-jade))] border border-[rgb(var(--bn-jade)/0.3)]'
+                                    : 'bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))]'
                                 }`}
                               >
                                 {isJoined ? 'Joined' : 'Join'}
@@ -6111,21 +6202,21 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               )}
 
               {dbError && (
-                <div className="rounded-2xl border border-[#FFA82A] bg-[#67100C] p-4 text-xs text-[#FFFFFF]">
-                  <strong className="text-[#FFA82A]">Database Notice:</strong> {dbError}
+                <div className="rounded-2xl border border-[rgb(var(--bn-jade))] bg-[rgb(var(--bn-card))] p-4 text-xs text-[rgb(var(--bn-text))]">
+                  <strong className="text-[rgb(var(--bn-jade))]">Database Notice:</strong> {dbError}
                 </div>
               )}
 
               {/* Feed Cards */}
               {loadingData ? (
-                <div className="w-full rounded-2xl p-5 bg-[#67100C] border border-[#94635E]/70 text-center text-base font-semibold text-white">
+                <div className="w-full rounded-2xl p-5 bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] text-center text-base font-semibold text-[rgb(var(--bn-text))]">
                   Loading posts...
                 </div>
               ) : filteredPosts.length === 0 ? (
                 !userId ? (
-                  <div className="w-full rounded-2xl p-5 bg-[#67100C] border border-[#94635E]/70 text-center space-y-2">
-                    <p className="text-base font-semibold text-white">No posts yet.</p>
-                    <p className="text-sm text-[#C9A09B] max-w-sm mx-auto">Sign in and tap + to publish the first real post.</p>
+                  <div className="w-full rounded-2xl p-5 bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] text-center space-y-2">
+                    <p className="text-base font-semibold text-[rgb(var(--bn-text))]">No posts yet.</p>
+                    <p className="text-sm text-[rgb(var(--bn-muted))] max-w-sm mx-auto">Sign in and tap + to publish the first real post.</p>
                   </div>
                 ) : null
               ) : (
@@ -6137,17 +6228,17 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           {/* BLIPNUVIA SOUNDS HUB SCREEN */}
           {screen === 'sounds' && (
             <div className="space-y-4">
-              <div className="bg-[#67100C] border border-[#94635E]/70 rounded-3xl p-5 space-y-4">
+              <div className="bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] rounded-3xl p-5 space-y-4">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <div>
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FFA82A]/15 text-[#FFA82A] text-[10px] font-extrabold uppercase border border-[#FFA82A]/30">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[rgb(var(--bn-jade)/0.15)] text-[rgb(var(--bn-jade))] text-[10px] font-extrabold uppercase border border-[rgb(var(--bn-jade)/0.3)]">
                       <Music size={11} />
                       <span>BlipNuvia Sounds</span>
                     </div>
-                    <h2 className="mt-1 text-lg font-extrabold text-[#FFFFFF]">
+                    <h2 className="mt-1 text-lg font-extrabold text-[rgb(var(--bn-text))]">
                       Original Audio & Voice Clips
                     </h2>
-                    <p className="text-xs text-[#E8CFCB]">
+                    <p className="text-xs text-[rgb(var(--bn-text))]">
                       Browse creator audio, upload original tracks, or record voice clips for your videos.
                     </p>
                   </div>
@@ -6162,9 +6253,9 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         handleResetVoiceClipRecorder();
                         setShowVoiceSoundModal(true);
                       }}
-                      className="px-3.5 py-2 rounded-full bg-[#260607]/80 border border-[#FFA82A]/50 text-[#FFFFFF] text-xs font-bold inline-flex items-center gap-1.5 hover:border-[#FFA82A]"
+                      className="px-3.5 py-2 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-jade)/0.5)] text-[rgb(var(--bn-text))] text-xs font-bold inline-flex items-center gap-1.5 hover:border-[rgb(var(--bn-jade))]"
                     >
-                      <Mic size={14} className="text-[#FFA82A]" />
+                      <Mic size={14} className="text-[rgb(var(--bn-jade))]" />
                       <span>Record Voice</span>
                     </button>
                     <button
@@ -6177,7 +6268,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         setSoundUploadError('');
                         setShowSoundUploadModal(true);
                       }}
-                      className="px-4 py-2 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] text-xs font-bold inline-flex items-center gap-1.5 shadow-[0_0_16px_rgba(255,168,42,0.38)]"
+                      className="px-4 py-2 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-xs font-bold inline-flex items-center gap-1.5 shadow-[0_0_16px_rgb(var(--bn-jade)/0.38)]"
                     >
                       <Upload size={14} />
                       <span>Upload Sound</span>
@@ -6192,17 +6283,17 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     value={soundSearchQuery}
                     onChange={(e) => setSoundSearchQuery(e.target.value)}
                     placeholder="Search sounds by title, creator, or category..."
-                    className="w-full rounded-full bg-[#260607]/80 border border-[#94635E] pl-9 pr-8 py-2 text-xs text-[#FFFFFF] placeholder:text-[#C9A09B] focus:outline-none focus:border-[#FFA82A]"
+                    className="w-full rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] pl-9 pr-8 py-2 text-xs text-[rgb(var(--bn-text))] placeholder:text-[rgb(var(--bn-muted))] focus:outline-none focus:border-[rgb(var(--bn-jade))]"
                   />
                   <Search
                     size={15}
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#C9A09B]"
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[rgb(var(--bn-muted))]"
                   />
                   {soundSearchQuery && (
                     <button
                       type="button"
                       onClick={() => setSoundSearchQuery('')}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#C9A09B] hover:text-[#FFFFFF]"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[rgb(var(--bn-muted))] hover:text-[rgb(var(--bn-text))]"
                     >
                       <X size={14} />
                     </button>
@@ -6228,8 +6319,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       onClick={() => setSoundTab(tab)}
                       className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
                         soundTab === tab
-                          ? 'bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607]'
-                          : 'bg-[#260607]/80 text-[#E8CFCB] border border-[#94635E] hover:text-[#FFFFFF]'
+                          ? 'bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))]'
+                          : 'bg-[rgb(var(--bn-bg)/0.8)] text-[rgb(var(--bn-text))] border border-[rgb(var(--bn-line))] hover:text-[rgb(var(--bn-text))]'
                       }`}
                     >
                       {tab}
@@ -6240,15 +6331,15 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
               {/* Sounds List */}
               {loadingData ? (
-                <div className="bg-[#67100C] border border-[#94635E]/70 rounded-3xl p-8 text-center text-xs text-[#E8CFCB]">
+                <div className="bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] rounded-3xl p-8 text-center text-xs text-[rgb(var(--bn-text))]">
                   Loading BlipNuvia Sounds...
                 </div>
               ) : filteredSoundsHubList.length === 0 ? (
-                <div className="bg-[#67100C] border border-[#94635E]/70 rounded-3xl p-8 text-center space-y-2">
-                  <p className="text-sm font-extrabold text-[#FFFFFF]">
+                <div className="bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] rounded-3xl p-8 text-center space-y-2">
+                  <p className="text-sm font-extrabold text-[rgb(var(--bn-text))]">
                     No sounds in {soundTab} yet.
                   </p>
-                  <p className="text-xs text-[#C9A09B]">
+                  <p className="text-xs text-[rgb(var(--bn-muted))]">
                     {soundTab === 'Your Audio'
                       ? 'Upload an original audio file or record a voice clip to build your library.'
                       : soundTab === 'Favorites'
@@ -6266,24 +6357,24 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
           {/* SCREEN 2: UNIVERSAL DISCOVER & SEARCH */}
           {(screen === 'discover' || screen === 'search') && (
-            <div className="min-h-full w-full space-y-4 bg-[#260607] px-4 pt-[max(env(safe-area-inset-top),0.75rem)]">
-              <div className="sticky top-0 z-20 -mx-4 flex items-center gap-3 border-b border-[#94635E]/70 bg-[#260607]/95 px-4 py-3 backdrop-blur-xl">
-                <h1 className="shrink-0 text-lg font-extrabold text-white">Discover</h1>
+            <div className="min-h-full w-full space-y-4 bg-[rgb(var(--bn-bg))] px-4 pt-[max(env(safe-area-inset-top),0.75rem)]">
+              <div className="sticky top-0 z-20 -mx-4 flex items-center gap-3 border-b border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.95)] px-4 py-3 backdrop-blur-xl">
+                <h1 className="shrink-0 text-lg font-extrabold text-[rgb(var(--bn-text))]">Discover</h1>
                 <div className="relative min-w-0 flex-1">
-                  <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#FFA82A]" />
-                  <input ref={discoverSearchInputRef} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search people, posts, creators, communities..." className="w-full rounded-full border border-[#94635E] bg-[#3A0A09] py-2.5 pl-9 pr-3 text-xs text-white outline-none focus:border-[#FFA82A]" />
+                  <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[rgb(var(--bn-jade))]" />
+                  <input ref={discoverSearchInputRef} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search people, posts, creators, communities..." className="w-full rounded-full border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-soft))] py-2.5 pl-9 pr-3 text-xs text-[rgb(var(--bn-text))] outline-none focus:border-[rgb(var(--bn-jade))]" />
                 </div>
               </div>
-              {!searchQuery && <section className="rounded-2xl border border-[#FFA82A]/30 bg-gradient-to-r from-[#94635E] to-[#3A0A09] p-4">
-                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#FFA82A]">Trending on BlipNuvia</p>
-                <h2 className="mt-1 text-lg font-extrabold text-white">What’s happening today?</h2>
-                <div className="mt-3 flex gap-2 overflow-x-auto" data-no-main-swipe>{['#BlipNuviaVibes', '#CreatorSpotlight', '#MadeOnBlip', '#NowTrending'].map(tag => <button key={tag} onClick={() => setSearchQuery(tag)} className="shrink-0 rounded-full bg-black/30 px-3 py-1.5 text-[11px] font-bold text-[#C29E2D]">{tag}</button>)}</div>
+              {!searchQuery && <section className="rounded-2xl border border-[rgb(var(--bn-jade)/0.3)] bg-gradient-to-r from-[rgb(var(--bn-line))] to-[rgb(var(--bn-soft))] p-4">
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[rgb(var(--bn-jade))]">Trending on BlipNuvia</p>
+                <h2 className="mt-1 text-lg font-extrabold text-[rgb(var(--bn-text))]">What’s happening today?</h2>
+                <div className="mt-3 flex gap-2 overflow-x-auto" data-no-main-swipe>{['#BlipNuviaVibes', '#CreatorSpotlight', '#MadeOnBlip', '#NowTrending'].map(tag => <button key={tag} onClick={() => setSearchQuery(tag)} className="shrink-0 rounded-full bg-black/30 px-3 py-1.5 text-[11px] font-bold text-[rgb(var(--bn-jade))]">{tag}</button>)}</div>
               </section>}
               {!searchQuery && <section className="grid grid-cols-2 gap-2.5">
-                {visiblePosts.slice(0, 8).map((post, index) => <button key={`discover-tile-${post.id}`} onClick={() => { setSearchQuery(post.tag ? `#${post.tag}` : ''); setSearchCategory('Posts'); }} className={`relative min-h-40 overflow-hidden rounded-2xl border border-[#94635E] bg-[#3A0A09] text-left ${index % 3 === 0 ? 'row-span-2 min-h-64' : ''}`}>
+                {visiblePosts.slice(0, 8).map((post, index) => <button key={`discover-tile-${post.id}`} onClick={() => { setSearchQuery(post.tag ? `#${post.tag}` : ''); setSearchCategory('Posts'); }} className={`relative min-h-40 overflow-hidden rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-soft))] text-left ${index % 3 === 0 ? 'row-span-2 min-h-64' : ''}`}>
                   {post.media_url && <img src={post.media_url} alt="" className="absolute inset-0 h-full w-full object-cover opacity-80" />}
                   <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent" />
-                  <span className="absolute bottom-3 left-3 right-3 text-xs font-extrabold text-white">{post.title || post.tag || 'Discover a new post'}</span>
+                  <span className="absolute bottom-3 left-3 right-3 text-xs font-extrabold text-[rgb(var(--bn-text))]">{post.title || post.tag || 'Discover a new post'}</span>
                 </button>)}
               </section>}
               <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
@@ -6306,8 +6397,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     onClick={() => setSearchCategory(cat)}
                     className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
                       searchCategory === cat
-                        ? 'bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607]'
-                        : 'bg-[#67100C] text-[#E8CFCB] border border-[#94635E] hover:text-[#FFFFFF]'
+                        ? 'bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))]'
+                        : 'bg-[rgb(var(--bn-card))] text-[rgb(var(--bn-text))] border border-[rgb(var(--bn-line))] hover:text-[rgb(var(--bn-text))]'
                     }`}
                   >
                     {cat}
@@ -6320,13 +6411,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 universalSearchResults.sounds.length > 0 && (
                   <section className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-sm font-extrabold text-[#FFFFFF]">
+                      <h3 className="text-sm font-extrabold text-[rgb(var(--bn-text))]">
                         Sounds ({universalSearchResults.sounds.length})
                       </h3>
                       <button
                         type="button"
                         onClick={() => setScreen('sounds')}
-                        className="text-xs font-bold text-[#FFA82A]"
+                        className="text-xs font-bold text-[rgb(var(--bn-jade))]"
                       >
                         Open Sounds Hub →
                       </button>
@@ -6340,19 +6431,19 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 )}
 
               {!searchQuery && searchCategory === 'Top' && (
-                <div className="rounded-3xl bg-[#67100C] border border-[#94635E]/70 p-5 flex items-center justify-between gap-4">
+                <div className="rounded-3xl bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] p-5 flex items-center justify-between gap-4">
                   <div className="space-y-1.5">
-                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#FFA82A]/15 text-[#FFA82A] text-[10px] font-extrabold uppercase border border-[#FFA82A]/30">
+                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-[rgb(var(--bn-jade)/0.15)] text-[rgb(var(--bn-jade))] text-[10px] font-extrabold uppercase border border-[rgb(var(--bn-jade)/0.3)]">
                       BLIPNUVIA AI
                     </span>
-                    <h2 className="text-lg font-extrabold text-[#FFFFFF]">Ask, Create, Explore</h2>
-                    <p className="text-xs text-[#E8CFCB] max-w-md">
+                    <h2 className="text-lg font-extrabold text-[rgb(var(--bn-text))]">Ask, Create, Explore</h2>
+                    <p className="text-xs text-[rgb(var(--bn-text))] max-w-md">
                       Interact with BLIPNUVIA AI using text, voice notes, photos, videos, or documents.
                     </p>
                     <button
                       type="button"
                       onClick={() => setScreen('ai')}
-                      className="mt-1 px-4 py-2 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] text-xs font-bold"
+                      className="mt-1 px-4 py-2 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-xs font-bold"
                     >
                       Open BLIPNUVIA AI
                     </button>
@@ -6363,11 +6454,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
               {(searchCategory === 'Top' || searchCategory === 'People and Creators') && (
                 <section className="space-y-3">
-                  <h3 className="text-sm font-extrabold text-[#FFFFFF]">
+                  <h3 className="text-sm font-extrabold text-[rgb(var(--bn-text))]">
                     People and Creators ({universalSearchResults.profiles.length})
                   </h3>
                   {universalSearchResults.profiles.length === 0 ? (
-                    <p className="text-xs text-[#C9A09B]">No matching people or creators found.</p>
+                    <p className="text-xs text-[rgb(var(--bn-muted))]">No matching people or creators found.</p>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {universalSearchResults.profiles.slice(0, 6).map((person) => {
@@ -6375,14 +6466,14 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         return (
                           <div
                             key={person.id}
-                            className="rounded-2xl bg-[#67100C] border border-[#94635E]/70 p-3.5 flex items-center justify-between gap-2"
+                            className="rounded-2xl bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] p-3.5 flex items-center justify-between gap-2"
                           >
                             <button
                               type="button"
                               onClick={() => openUserProfile(person.id)}
                               className="flex items-center gap-2.5 text-left min-w-0"
                             >
-                              <div className="relative h-10 w-10 rounded-full bg-[#260607]/80 border border-[#FFA82A]/40 text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                              <div className="relative h-10 w-10 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-jade)/0.4)] text-[rgb(var(--bn-text))] text-xs font-extrabold flex items-center justify-center shrink-0">
                                 {getInitials(person.full_name, person.handle)}
                                 {canSeeOnlineStatus(person.id) && (
                                   <span className="absolute -bottom-0.5 -right-0.5">
@@ -6391,11 +6482,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                 )}
                               </div>
                               <div className="min-w-0">
-                                <p className="text-sm font-bold text-[#FFFFFF] truncate flex items-center gap-1">
+                                <p className="text-sm font-bold text-[rgb(var(--bn-text))] truncate flex items-center gap-1">
                                   <span className="truncate">{person.full_name || 'Member'}</span>
                                   {person.is_verified && <BlipNuviaVerifiedBadge size={13} />}
                                 </p>
-                                <p className="text-[11px] text-[#C9A09B] truncate">
+                                <p className="text-[11px] text-[rgb(var(--bn-muted))] truncate">
                                   @{person.handle || 'user'} · {person.profile_type || 'Personal'}
                                 </p>
                               </div>
@@ -6406,8 +6497,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                 onClick={() => handleToggleFollow(person.id)}
                                 className={`px-3 py-1 rounded-full text-xs font-bold shrink-0 ${
                                   isFollowing
-                                    ? 'bg-white/10 text-[#E8CFCB]'
-                                    : 'bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607]'
+                                    ? 'bg-[rgb(var(--bn-text)/0.1)] text-[rgb(var(--bn-text))]'
+                                    : 'bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))]'
                                 }`}
                               >
                                 {isFollowing ? 'Following' : 'Follow'}
@@ -6424,7 +6515,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               {(searchCategory === 'Top' || searchCategory === 'Businesses') &&
                 universalSearchResults.businesses.length > 0 && (
                   <section className="space-y-3">
-                    <h3 className="text-sm font-extrabold text-[#FFFFFF]">
+                    <h3 className="text-sm font-extrabold text-[rgb(var(--bn-text))]">
                       Businesses ({universalSearchResults.businesses.length})
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -6433,15 +6524,15 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           key={biz.id}
                           type="button"
                           onClick={() => openUserProfile(biz.id)}
-                          className="rounded-2xl bg-[#67100C] border border-[#94635E]/70 p-3.5 text-left flex items-center gap-3 hover:border-[#FFA82A]/50"
+                          className="rounded-2xl bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] p-3.5 text-left flex items-center gap-3 hover:border-[rgb(var(--bn-jade)/0.5)]"
                         >
-                          <Building2 size={20} className="text-[#FFA82A] shrink-0" />
+                          <Building2 size={20} className="text-[rgb(var(--bn-jade))] shrink-0" />
                           <div className="min-w-0">
-                            <p className="text-sm font-bold text-[#FFFFFF] truncate flex items-center gap-1">
+                            <p className="text-sm font-bold text-[rgb(var(--bn-text))] truncate flex items-center gap-1">
                               <span>{biz.full_name || biz.handle}</span>
                               {biz.is_verified && <BlipNuviaVerifiedBadge size={13} />}
                             </p>
-                            <p className="text-xs text-[#C9A09B] truncate">
+                            <p className="text-xs text-[rgb(var(--bn-muted))] truncate">
                               {biz.bio || 'Business profile on BLIPNUVIA'}
                             </p>
                           </div>
@@ -6454,22 +6545,22 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               {debouncedSearchQuery.length >= 2 && (
                 <section className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-extrabold text-[#FFFFFF] flex items-center gap-1.5">
-                      <Sparkles size={15} className="text-[#FFA82A]" />
+                    <h3 className="text-sm font-extrabold text-[rgb(var(--bn-text))] flex items-center gap-1.5">
+                      <Sparkles size={15} className="text-[rgb(var(--bn-jade))]" />
                       Live BlipNuvia Results for &ldquo;{debouncedSearchQuery}&rdquo;
                     </h3>
                     {liveSearchLoading && (
-                      <span className="text-xs text-[#E8CFCB] flex items-center gap-1">
-                        <Loader2 size={13} className="animate-spin text-[#FFA82A]" /> Searching...
+                      <span className="text-xs text-[rgb(var(--bn-text))] flex items-center gap-1">
+                        <Loader2 size={13} className="animate-spin text-[rgb(var(--bn-jade))]" /> Searching...
                       </span>
                     )}
                   </div>
                   {liveSearchData?.summary && (
-                    <div className="rounded-2xl bg-[#67100C] border border-[#FFA82A]/35 p-4 text-xs text-[#FFFFFF] leading-relaxed space-y-2.5">
-                      <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#FFA82A]">
+                    <div className="rounded-2xl bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-jade)/0.35)] p-4 text-xs text-[rgb(var(--bn-text))] leading-relaxed space-y-2.5">
+                      <div className="flex items-center gap-1.5 text-[11px] font-bold text-[rgb(var(--bn-jade))]">
                         <Sparkles size={13} /> BLIPNUVIA AI Overview
                       </div>
-                      <p className="text-[#E8CFCB]">{liveSearchData.summary}</p>
+                      <p className="text-[rgb(var(--bn-text))]">{liveSearchData.summary}</p>
                       {liveSearchData.relatedSearches.length > 0 && (
                         <div className="flex flex-wrap gap-1.5 pt-1">
                           {liveSearchData.relatedSearches.map((chip) => (
@@ -6477,7 +6568,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                               key={chip}
                               type="button"
                               onClick={() => setSearchQuery(chip)}
-                              className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-[#FFA82A]/25 text-[11px] text-[#FFFFFF] font-medium transition"
+                              className="px-2.5 py-1 rounded-full bg-[rgb(var(--bn-text)/0.1)] hover:bg-[rgb(var(--bn-jade)/0.25)] text-[11px] text-[rgb(var(--bn-text))] font-medium transition"
                             >
                               {chip}
                             </button>
@@ -6494,22 +6585,22 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           href={item.url || '#'}
                           target={item.url ? '_blank' : undefined}
                           rel="noopener noreferrer"
-                          className="block rounded-2xl bg-[#67100C] border border-[#94635E]/70 hover:border-[#FFA82A]/50 p-3.5 text-left transition space-y-1.5"
+                          className="block rounded-2xl bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] hover:border-[rgb(var(--bn-jade)/0.5)] p-3.5 text-left transition space-y-1.5"
                         >
                           <div className="flex items-center justify-between gap-2.5">
-                            <span className="px-2 py-0.5 rounded-full bg-[#FFA82A]/15 text-[#FFA82A] text-[10px] font-bold">
+                            <span className="px-2 py-0.5 rounded-full bg-[rgb(var(--bn-jade)/0.15)] text-[rgb(var(--bn-jade))] text-[10px] font-bold">
                               {item.category || 'Web'}
                             </span>
                             {item.source && (
-                              <span className="text-[10px] text-[#C9A09B] truncate">
+                              <span className="text-[10px] text-[rgb(var(--bn-muted))] truncate">
                                 {item.source}
                               </span>
                             )}
                           </div>
-                          <p className="text-sm font-bold text-[#FFFFFF] line-clamp-2">
+                          <p className="text-sm font-bold text-[rgb(var(--bn-text))] line-clamp-2">
                             {item.title}
                           </p>
-                          <p className="text-xs text-[#E8CFCB] line-clamp-2">
+                          <p className="text-xs text-[rgb(var(--bn-text))] line-clamp-2">
                             {item.snippet}
                           </p>
                         </a>
@@ -6521,7 +6612,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
               {(searchCategory === 'Top' || searchCategory === 'Topics') && (
                 <section className="space-y-3">
-                  <h3 className="text-sm font-extrabold text-[#FFFFFF]">
+                  <h3 className="text-sm font-extrabold text-[rgb(var(--bn-text))]">
                     Topics, Events & Opportunities
                   </h3>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -6534,10 +6625,10 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           setHomeTab('For You');
                           setScreen('home');
                         }}
-                        className="text-left p-3.5 rounded-2xl bg-[#67100C] border border-[#94635E]/70 hover:border-[#FFA82A] transition"
+                        className="text-left p-3.5 rounded-2xl bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] hover:border-[rgb(var(--bn-jade))] transition"
                       >
-                        <p className="text-sm font-bold text-[#FFFFFF]">#{topic}</p>
-                        <p className="text-[11px] text-[#C9A09B]">Explore posts</p>
+                        <p className="text-sm font-bold text-[rgb(var(--bn-text))]">#{topic}</p>
+                        <p className="text-[11px] text-[rgb(var(--bn-muted))]">Explore posts</p>
                       </button>
                     ))}
                   </div>
@@ -6547,7 +6638,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               {(searchCategory === 'Top' || searchCategory === 'Communities') && (
                 <section className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-extrabold text-[#FFFFFF]">
+                    <h3 className="text-sm font-extrabold text-[rgb(var(--bn-text))]">
                       Communities ({universalSearchResults.communities.length})
                     </h3>
                     <button
@@ -6556,13 +6647,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         if (!userId) setShowAuthModal(true);
                         else setShowCommunityModal(true);
                       }}
-                      className="text-xs font-bold text-[#FFA82A]"
+                      className="text-xs font-bold text-[rgb(var(--bn-jade))]"
                     >
                       + Create Community
                     </button>
                   </div>
                   {universalSearchResults.communities.length === 0 ? (
-                    <div className="rounded-2xl bg-[#67100C] border border-[#94635E]/70 p-4 text-xs text-[#C9A09B]">
+                    <div className="rounded-2xl bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] p-4 text-xs text-[rgb(var(--bn-muted))]">
                       No matching communities yet.
                     </div>
                   ) : (
@@ -6575,17 +6666,17 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         return (
                           <div
                             key={comm.id}
-                            className="rounded-2xl bg-[#67100C] border border-[#94635E]/70 p-4 flex items-center justify-between gap-2"
+                            className="rounded-2xl bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] p-4 flex items-center justify-between gap-2"
                           >
                             <button
                               type="button"
                               onClick={() => openCommunityDetail(comm.id)}
                               className="text-left"
                             >
-                              <p className="text-sm font-bold text-[#FFFFFF] hover:underline">
+                              <p className="text-sm font-bold text-[rgb(var(--bn-text))] hover:underline">
                                 {comm.name}
                               </p>
-                              <p className="text-xs text-[#C9A09B]">
+                              <p className="text-xs text-[rgb(var(--bn-muted))]">
                                 {comm.category} · {count} {count === 1 ? 'member' : 'members'}
                               </p>
                             </button>
@@ -6594,8 +6685,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                               onClick={() => handleToggleJoinCommunity(comm.id)}
                               className={`px-3 py-1.5 rounded-full text-xs font-bold ${
                                 isJoined
-                                  ? 'bg-[#FFA82A]/15 text-[#FFA82A]'
-                                  : 'bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607]'
+                                  ? 'bg-[rgb(var(--bn-jade)/0.15)] text-[rgb(var(--bn-jade))]'
+                                  : 'bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))]'
                               }`}
                             >
                               {isJoined ? 'Joined' : 'Join'}
@@ -6610,7 +6701,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
               {(searchCategory === 'Videos' || searchCategory === 'Photos') && (
                 <section className="space-y-3">
-                  <h3 className="text-sm font-extrabold text-[#FFFFFF]">
+                  <h3 className="text-sm font-extrabold text-[rgb(var(--bn-text))]">
                     {searchCategory} (
                     {searchCategory === 'Videos'
                       ? universalSearchResults.videos.length
@@ -6628,11 +6719,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
               {(searchCategory === 'Top' || searchCategory === 'Posts') && (
                 <section className="space-y-3">
-                  <h3 className="text-sm font-extrabold text-[#FFFFFF]">
+                  <h3 className="text-sm font-extrabold text-[rgb(var(--bn-text))]">
                     Posts ({universalSearchResults.posts.length})
                   </h3>
                   {universalSearchResults.posts.length === 0 ? (
-                    <p className="text-xs text-[#C9A09B]">No matching posts found.</p>
+                    <p className="text-xs text-[rgb(var(--bn-muted))]">No matching posts found.</p>
                   ) : (
                     <div className="space-y-4">
                       {universalSearchResults.posts.filter((post) => post.is_adult_only !== true || (currentUserProfile?.is_adult === true && currentUserProfile.age_tier === 'adult')).map((post) => renderPostCard(post))}
@@ -6645,14 +6736,14 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
           {/* SCREEN 3: BLIPNUVIA AI — UNIFIED MULTIMODAL COMPOSER */}
           {screen === 'ai' && (
-            <div className="fixed inset-0 z-40 flex h-[100dvh] w-full flex-col overflow-hidden bg-[#000000] px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)] sm:px-5">
-              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#94635E]/70 pb-4">
+            <div className="fixed inset-0 z-40 flex h-[100dvh] w-full flex-col overflow-hidden bg-[rgb(var(--bn-bg))] px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)] sm:px-5">
+              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[rgb(var(--bn-line))] pb-4">
                 <div className="flex items-center gap-3.5">
-                  <button type="button" onClick={() => setScreen('home')} aria-label="Close BLIPNUVIA AI" className="h-9 w-9 rounded-full border border-[#94635E] text-[#FFA82A]">←</button>
+                  <button type="button" onClick={() => setScreen('home')} aria-label="Close BLIPNUVIA AI" className="h-9 w-9 rounded-full border border-[rgb(var(--bn-line))] text-[rgb(var(--bn-jade))]">←</button>
                   <BlipNuviaAIRobot size="md" />
                   <div>
-                    <h2 className="text-base font-extrabold text-[#FFFFFF]">BLIPNUVIA AI</h2>
-                    <p className="text-xs text-[#E8CFCB]">
+                    <h2 className="text-base font-extrabold text-[rgb(var(--bn-text))]">BLIPNUVIA AI</h2>
+                    <p className="text-xs text-[rgb(var(--bn-text))]">
                       Multimodal assistant — ask with text, voice notes, photos, videos, or files.
                     </p>
                   </div>
@@ -6661,21 +6752,21 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   <button
                     type="button"
                     onClick={() => setAiMessages([])}
-                    className="text-xs font-bold text-[#C9A09B] hover:text-[#FFFFFF]"
+                    className="text-xs font-bold text-[rgb(var(--bn-muted))] hover:text-[rgb(var(--bn-text))]"
                   >
                     Clear
                   </button>
                 )}
               </div>
               {aiError && (
-                <div className="rounded-2xl bg-[#FFA82A]/15 border border-[#FFA82A]/40 text-[#FFA82A] px-3.5 py-2 text-xs font-semibold flex items-center gap-2">
+                <div className="rounded-2xl bg-[rgb(var(--bn-jade)/0.15)] border border-[rgb(var(--bn-jade)/0.4)] text-[rgb(var(--bn-jade))] px-3.5 py-2 text-xs font-semibold flex items-center gap-2">
                   <AlertCircle size={14} />
                   <span>{aiError}</span>
                 </div>
               )}
               {aiMessages.length === 0 && (
                 <div className="space-y-3">
-                  <div className="rounded-2xl border border-[#FFA82A]/25 bg-[#67100C] p-4 text-sm leading-relaxed text-[#FFFFFF]">Hey buddy! I&apos;m BLIPNUVIA AI, your intelligent assistant. I&apos;m here to help you explore, connect, create and get more from the BlipNuvia community. What can I help you with today?</div>
+                  <div className="rounded-2xl border border-[rgb(var(--bn-jade)/0.25)] bg-[rgb(var(--bn-card))] p-4 text-sm leading-relaxed text-[rgb(var(--bn-text))]">Hey buddy! I&apos;m BLIPNUVIA AI, your intelligent assistant. I&apos;m here to help you explore, connect, create and get more from the BlipNuvia community. What can I help you with today?</div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {[
                     'Give me post ideas for my BLIPNUVIA account',
@@ -6687,7 +6778,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       key={prompt}
                       type="button"
                       onClick={() => handleAskAI(prompt)}
-                      className="text-left p-3 rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 text-xs font-semibold text-[#FFFFFF] hover:border-[#FFA82A] transition"
+                      className="text-left p-3 rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] text-xs font-semibold text-[rgb(var(--bn-text))] hover:border-[rgb(var(--bn-jade))] transition"
                     >
                       ✨ {prompt}
                     </button>
@@ -6704,8 +6795,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     <div
                       className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-line space-y-2 ${
                         msg.role === 'user'
-                          ? 'bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607]'
-                          : 'bg-[#260607]/80 border border-[#94635E]/70 text-[#FFFFFF]'
+                          ? 'bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))]'
+                          : 'bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] text-[rgb(var(--bn-text))]'
                       }`}
                     >
                       {msg.imagePreview && (
@@ -6725,12 +6816,12 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         />
                       )}
                       {msg.fileName && (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[rgb(var(--bn-text)/0.15)] px-2.5 py-0.5 text-[11px] font-semibold">
                           <FileText size={11} /> {msg.fileName}
                         </span>
                       )}
                       {msg.hasAudio && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[rgb(var(--bn-text)/0.15)] px-2.5 py-0.5 text-[11px] font-semibold">
                           <Mic size={11} /> Voice note attached
                         </span>
                       )}
@@ -6739,43 +6830,43 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   </div>
                 ))}
                 {aiLoading && (
-                  <div className="flex items-center gap-2 text-xs text-[#E8CFCB]">
-                    <Loader2 size={14} className="animate-spin text-[#FFA82A]" />
+                  <div className="flex items-center gap-2 text-xs text-[rgb(var(--bn-text))]">
+                    <Loader2 size={14} className="animate-spin text-[rgb(var(--bn-jade))]" />
                     <span>BLIPNUVIA AI is processing your request...</span>
                   </div>
                 )}
               </div>
               {(aiImagePreview || aiVideoPreview || aiDocFile || recordedAudioBlob || isRecordingAudio) && (
-                <div className="rounded-2xl bg-[#260607]/80 border border-[#94635E] p-2.5 flex items-center justify-between gap-2 text-xs text-[#FFFFFF]">
+                <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-2.5 flex items-center justify-between gap-2 text-xs text-[rgb(var(--bn-text))]">
                   <div className="flex items-center gap-2.5 min-w-0 flex-wrap">
                     {aiImagePreview && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={aiImagePreview}
                         alt="Preview"
-                        className="h-10 w-10 rounded-lg object-cover border border-[#FFA82A]/40"
+                        className="h-10 w-10 rounded-lg object-cover border border-[rgb(var(--bn-jade)/0.4)]"
                       />
                     )}
                     {aiVideoPreview && (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FE7253]/20 text-[#FE7253] font-bold">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[rgb(var(--bn-jade)/0.2)] text-[rgb(var(--bn-jade))] font-bold">
                         <Video size={13} /> {aiVideoFile?.name || 'Video attached'}
                       </span>
                     )}
                     {aiDocFile && (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FFA82A]/15 text-[#FFA82A] font-bold truncate max-w-[200px]">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[rgb(var(--bn-jade)/0.15)] text-[rgb(var(--bn-jade))] font-bold truncate max-w-[200px]">
                         <FileText size={13} /> {aiDocFile.name}
                       </span>
                     )}
                     {isRecordingAudio && (
                       <div className="flex items-center gap-2">
-                        <span className="inline-flex items-center gap-1.5 font-bold text-[#FFA82A]">
-                          <span className="h-2 w-2 rounded-full bg-[#FE7253] animate-ping" />
+                        <span className="inline-flex items-center gap-1.5 font-bold text-[rgb(var(--bn-jade))]">
+                          <span className="h-2 w-2 rounded-full bg-[rgb(var(--bn-jade))] animate-ping" />
                           Recording voice... {recordingSeconds}s
                         </span>
                         <button
                           type="button"
                           onClick={stopAudioRecording}
-                          className="px-2.5 py-1 rounded-full bg-[#FE7253] text-[#260607] text-[11px] font-bold flex items-center gap-1"
+                          className="px-2.5 py-1 rounded-full bg-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-[11px] font-bold flex items-center gap-1"
                         >
                           <Square size={10} /> Stop
                         </button>
@@ -6783,7 +6874,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     )}
                     {recordedAudioBlob && !isRecordingAudio && (
                       <div className="flex items-center gap-2">
-                        <span className="inline-flex items-center gap-1 font-bold text-[#FFA82A]">
+                        <span className="inline-flex items-center gap-1 font-bold text-[rgb(var(--bn-jade))]">
                           <Mic size={13} /> Voice note ({recordingSeconds}s)
                         </span>
                         {recordedAudioUrl && (
@@ -6805,7 +6896,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       setRecordedAudioBlob(null);
                       setRecordedAudioUrl('');
                     }}
-                    className="text-xs font-bold text-[#FFA82A] shrink-0"
+                    className="text-xs font-bold text-[rgb(var(--bn-jade))] shrink-0"
                   >
                     Remove
                   </button>
@@ -6852,9 +6943,9 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   e.target.value = '';
                 }}
               />
-              <div className="relative pt-2 border-t border-[#94635E]/70">
+              <div className="relative pt-2 border-t border-[rgb(var(--bn-line))]">
                 {showAiPlusMenu && (
-                  <div className="absolute bottom-16 left-0 z-30 w-52 rounded-2xl bg-[#67100C] border border-[#94635E] shadow-2xl p-1.5 space-y-1">
+                  <div className="absolute bottom-16 left-0 z-30 w-52 rounded-2xl bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] shadow-2xl p-1.5 space-y-1">
                     <button
                       type="button"
                       onClick={() => {
@@ -6862,9 +6953,9 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         if (isRecordingAudio) stopAudioRecording();
                         else startAudioRecording();
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-[#FFFFFF] hover:bg-white/10 text-left"
+                      className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-[rgb(var(--bn-text))] hover:bg-[rgb(var(--bn-text)/0.1)] text-left"
                     >
-                      <span className="h-7 w-7 rounded-full bg-[#FFA82A]/20 text-[#FFA82A] flex items-center justify-center">
+                      <span className="h-7 w-7 rounded-full bg-[rgb(var(--bn-jade)/0.2)] text-[rgb(var(--bn-jade))] flex items-center justify-center">
                         <Mic size={14} />
                       </span>
                       <span>Voice Note</span>
@@ -6875,9 +6966,9 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         setShowAiPlusMenu(false);
                         aiImageInputRef.current?.click();
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-[#FFFFFF] hover:bg-white/10 text-left"
+                      className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-[rgb(var(--bn-text))] hover:bg-[rgb(var(--bn-text)/0.1)] text-left"
                     >
-                      <span className="h-7 w-7 rounded-full bg-[#FE7253]/20 text-[#FE7253] flex items-center justify-center">
+                      <span className="h-7 w-7 rounded-full bg-[rgb(var(--bn-jade)/0.2)] text-[rgb(var(--bn-jade))] flex items-center justify-center">
                         <ImageIcon size={14} />
                       </span>
                       <span>Photos</span>
@@ -6888,9 +6979,9 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         setShowAiPlusMenu(false);
                         aiVideoInputRef.current?.click();
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-[#FFFFFF] hover:bg-white/10 text-left"
+                      className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-[rgb(var(--bn-text))] hover:bg-[rgb(var(--bn-text)/0.1)] text-left"
                     >
-                      <span className="h-7 w-7 rounded-full bg-[#FE7253]/20 text-[#FE7253] flex items-center justify-center">
+                      <span className="h-7 w-7 rounded-full bg-[rgb(var(--bn-jade)/0.2)] text-[rgb(var(--bn-jade))] flex items-center justify-center">
                         <Video size={14} />
                       </span>
                       <span>Videos</span>
@@ -6901,9 +6992,9 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         setShowAiPlusMenu(false);
                         aiDocInputRef.current?.click();
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-[#FFFFFF] hover:bg-white/10 text-left"
+                      className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-[rgb(var(--bn-text))] hover:bg-[rgb(var(--bn-text)/0.1)] text-left"
                     >
-                      <span className="h-7 w-7 rounded-full bg-white/10 text-[#FFFFFF] flex items-center justify-center">
+                      <span className="h-7 w-7 rounded-full bg-[rgb(var(--bn-text)/0.1)] text-[rgb(var(--bn-text))] flex items-center justify-center">
                         <FileText size={14} />
                       </span>
                       <span>Files</span>
@@ -6915,13 +7006,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     e.preventDefault();
                     handleAskAI();
                   }}
-                  className="flex items-center gap-2 rounded-full bg-[#67100C] border border-[#94635E] focus-within:border-[#FFA82A] px-2 py-1.5"
+                  className="flex items-center gap-2 rounded-full bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] focus-within:border-[rgb(var(--bn-jade))] px-2 py-1.5"
                 >
                   <button
                     type="button"
                     onClick={() => setShowAiPlusMenu((prev) => !prev)}
                     aria-label="Add attachment"
-                    className="h-9 w-9 rounded-full bg-[#FE7253] text-[#260607] flex items-center justify-center shrink-0 hover:bg-[#FE7253] transition"
+                    className="h-9 w-9 rounded-full bg-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] flex items-center justify-center shrink-0 hover:bg-[rgb(var(--bn-jade))] transition"
                   >
                     <Plus size={18} strokeWidth={2.6} />
                   </button>
@@ -6930,13 +7021,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     value={aiInput}
                     onChange={(e) => setAiInput(e.target.value)}
                     placeholder="Ask BlipNuvia anything..."
-                    className="flex-1 min-w-0 bg-transparent px-2 py-1.5 text-sm text-[#FFFFFF] placeholder:text-[#E8CFCB]/70 focus:outline-none"
+                    className="flex-1 min-w-0 bg-transparent px-2 py-1.5 text-sm text-[rgb(var(--bn-text))] placeholder:text-[rgb(var(--bn-text)/0.7)] focus:outline-none"
                   />
                   <button
                     type="submit"
                     disabled={aiLoading}
                     aria-label="Send message"
-                    className="h-9 px-4 rounded-full bg-[#FE7253] hover:bg-[#FE7253] text-[#260607] text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 disabled:opacity-50 transition"
+                    className="h-9 px-4 rounded-full bg-[rgb(var(--bn-jade))] hover:bg-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 disabled:opacity-50 transition"
                   >
                     <Send size={14} />
                     <span>Send</span>
@@ -6948,11 +7039,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
           {/* SCREEN 4: CREATOR STUDIO */}
           {screen === 'studio' && (
-            <div className="bg-[#67100C] border border-[#94635E]/70 rounded-3xl p-5 space-y-5">
+            <div className="bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] rounded-3xl p-5 space-y-5">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div>
-                  <h2 className="text-lg font-extrabold text-[#FFFFFF]">Creator Studio</h2>
-                  <p className="text-xs text-[#E8CFCB]">
+                  <h2 className="text-lg font-extrabold text-[rgb(var(--bn-text))]">Creator Studio</h2>
+                  <p className="text-xs text-[rgb(var(--bn-text))]">
                     Real engagement metrics, sounds, and content management from your BLIPNUVIA records.
                   </p>
                 </div>
@@ -6966,21 +7057,21 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         setShowComposer(true);
                       }
                     }}
-                    className="px-3.5 py-2 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] text-xs font-bold"
+                    className="px-3.5 py-2 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-xs font-bold"
                   >
                     + New Post
                   </button>
                   <button
                     type="button"
                     onClick={() => setScreen('editor')}
-                    className="px-3.5 py-2 rounded-full bg-[#260607]/80 border border-[#94635E] text-[#FFFFFF] text-xs font-bold"
+                    className="px-3.5 py-2 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] text-[rgb(var(--bn-text))] text-xs font-bold"
                   >
                     Video Studio
                   </button>
                   <button
                     type="button"
                     onClick={() => setScreen('sounds')}
-                    className="px-3.5 py-2 rounded-full bg-[#260607]/80 border border-[#FFA82A]/40 text-[#FFA82A] text-xs font-bold"
+                    className="px-3.5 py-2 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-jade)/0.4)] text-[rgb(var(--bn-jade))] text-xs font-bold"
                   >
                     Sounds Library
                   </button>
@@ -6988,12 +7079,12 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               </div>
 
               {!userId ? (
-                <div className="rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 p-4 text-xs text-[#FFFFFF] flex items-center justify-between">
+                <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-4 text-xs text-[rgb(var(--bn-text))] flex items-center justify-between">
                   <span>Sign in to view your Creator Studio analytics and posts.</span>
                   <button
                     type="button"
                     onClick={() => setShowAuthModal(true)}
-                    className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] font-bold"
+                    className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] font-bold"
                   >
                     Sign In
                   </button>
@@ -7001,34 +7092,34 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               ) : (
                 <>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div className="rounded-2xl bg-[#260607]/80 p-3.5 border border-[#94635E]/70">
-                      <p className="text-[11px] text-[#C9A09B] font-semibold">Published Posts</p>
-                      <p className="mt-1 text-xl font-extrabold text-[#FFFFFF]">{myPosts.length}</p>
+                    <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] p-3.5 border border-[rgb(var(--bn-line))]">
+                      <p className="text-[11px] text-[rgb(var(--bn-muted))] font-semibold">Published Posts</p>
+                      <p className="mt-1 text-xl font-extrabold text-[rgb(var(--bn-text))]">{myPosts.length}</p>
                     </div>
-                    <div className="rounded-2xl bg-[#260607]/80 p-3.5 border border-[#94635E]/70">
-                      <p className="text-[11px] text-[#C9A09B] font-semibold">Followers</p>
-                      <p className="mt-1 text-xl font-extrabold text-[#FFFFFF]">
+                    <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] p-3.5 border border-[rgb(var(--bn-line))]">
+                      <p className="text-[11px] text-[rgb(var(--bn-muted))] font-semibold">Followers</p>
+                      <p className="mt-1 text-xl font-extrabold text-[rgb(var(--bn-text))]">
                         {myFollowersCount}
                       </p>
                     </div>
-                    <div className="rounded-2xl bg-[#260607]/80 p-3.5 border border-[#94635E]/70">
-                      <p className="text-[11px] text-[#C9A09B] font-semibold">Likes Received</p>
-                      <p className="mt-1 text-xl font-extrabold text-[#FFA82A]">
+                    <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] p-3.5 border border-[rgb(var(--bn-line))]">
+                      <p className="text-[11px] text-[rgb(var(--bn-muted))] font-semibold">Likes Received</p>
+                      <p className="mt-1 text-xl font-extrabold text-[rgb(var(--bn-jade))]">
                         {myTotalLikesReceived}
                       </p>
                     </div>
-                    <div className="rounded-2xl bg-[#260607]/80 p-3.5 border border-[#94635E]/70">
-                      <p className="text-[11px] text-[#C9A09B] font-semibold">Comments</p>
-                      <p className="mt-1 text-xl font-extrabold text-[#FE7253]">
+                    <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] p-3.5 border border-[rgb(var(--bn-line))]">
+                      <p className="text-[11px] text-[rgb(var(--bn-muted))] font-semibold">Comments</p>
+                      <p className="mt-1 text-xl font-extrabold text-[rgb(var(--bn-jade))]">
                         {myTotalCommentsReceived}
                       </p>
                     </div>
                   </div>
 
                   <div className="space-y-2.5">
-                    <h3 className="text-sm font-extrabold text-[#FFFFFF]">Your Content</h3>
+                    <h3 className="text-sm font-extrabold text-[rgb(var(--bn-text))]">Your Content</h3>
                     {myPosts.length === 0 ? (
-                      <p className="text-xs text-[#C9A09B]">
+                      <p className="text-xs text-[rgb(var(--bn-muted))]">
                         You have not published any posts yet.
                       </p>
                     ) : (
@@ -7039,20 +7130,20 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           return (
                             <div
                               key={p.id}
-                              className="rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 p-3 flex items-center justify-between gap-3 text-xs"
+                              className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-3 flex items-center justify-between gap-3 text-xs"
                             >
                               <div className="min-w-0">
-                                <p className="font-bold text-[#FFFFFF] truncate">
+                                <p className="font-bold text-[rgb(var(--bn-text))] truncate">
                                   {p.title || p.body || 'Media Post'}
                                 </p>
-                                <p className="text-[11px] text-[#C9A09B]">
+                                <p className="text-[11px] text-[rgb(var(--bn-muted))]">
                                   {formatTimeAgo(p.created_at)} · {pLikes} likes · {pComments} comments
                                 </p>
                               </div>
                               <button
                                 type="button"
                                 onClick={() => handleDeletePost(p.id)}
-                                className="p-2 rounded-full text-[#FFA82A] hover:bg-[#FFA82A]/15"
+                                className="p-2 rounded-full text-[rgb(var(--bn-jade))] hover:bg-[rgb(var(--bn-jade)/0.15)]"
                                 title="Delete post"
                               >
                                 <Trash2 size={14} />
@@ -7070,21 +7161,21 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 <button
                   type="button"
                   onClick={() => setScreen('monetisation')}
-                  className="p-3 rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 text-xs font-bold text-[#FFFFFF] hover:border-[#FFA82A]"
+                  className="p-3 rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] text-xs font-bold text-[rgb(var(--bn-text))] hover:border-[rgb(var(--bn-jade))]"
                 >
                   💎 Monetisation
                 </button>
                 <button
                   type="button"
                   onClick={() => setScreen('wallet')}
-                  className="p-3 rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 text-xs font-bold text-[#FFFFFF] hover:border-[#FE7253]"
+                  className="p-3 rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] text-xs font-bold text-[rgb(var(--bn-text))] hover:border-[rgb(var(--bn-jade))]"
                 >
                   👛 Creator Wallet
                 </button>
                 <button
                   type="button"
                   onClick={() => setScreen('settings')}
-                  className="p-3 rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 text-xs font-bold text-[#FFFFFF] hover:border-[#FFA82A]"
+                  className="p-3 rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] text-xs font-bold text-[rgb(var(--bn-text))] hover:border-[rgb(var(--bn-jade))]"
                 >
                   ⚙️ Settings
                 </button>
@@ -7094,9 +7185,9 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
           {/* SCREEN 5: COMPLETE VIDEO CREATION, EDITING STUDIO & PUBLISHING PIPELINE */}
           {screen === 'editor' && (
-            <div className="bg-[#67100C] border border-[#94635E]/70 rounded-3xl p-4 sm:p-5 space-y-4">
+            <div className="bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] rounded-3xl p-4 sm:p-5 space-y-4">
               {/* Stage Stepper Header */}
-              <div className="flex items-center justify-between gap-2 border-b border-[#94635E]/70 pb-3 flex-wrap">
+              <div className="flex items-center justify-between gap-2 border-b border-[rgb(var(--bn-line))] pb-3 flex-wrap">
                 <div className="flex items-center gap-2">
                   {editorStage !== 'create' && (
                     <button
@@ -7104,21 +7195,21 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       onClick={() =>
                         setEditorStage(editorStage === 'publish' ? 'edit' : 'create')
                       }
-                      className="h-8 w-8 rounded-full bg-[#260607]/80 border border-[#94635E] flex items-center justify-center text-[#FFFFFF] hover:border-[#FFA82A]"
+                      className="h-8 w-8 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] flex items-center justify-center text-[rgb(var(--bn-text))] hover:border-[rgb(var(--bn-jade))]"
                       aria-label="Back"
                     >
                       <ArrowLeft size={15} />
                     </button>
                   )}
                   <div>
-                    <h2 className="text-base sm:text-lg font-extrabold text-[#FFFFFF]">
+                    <h2 className="text-base sm:text-lg font-extrabold text-[rgb(var(--bn-text))]">
                       {editorStage === 'create'
                         ? 'Create Video'
                         : editorStage === 'edit'
                         ? 'BlipNuvia Video Studio'
                         : 'Prepare & Publish'}
                     </h2>
-                    <p className="text-[11px] text-[#E8CFCB]">
+                    <p className="text-[11px] text-[rgb(var(--bn-text))]">
                       {editorStage === 'create'
                         ? 'Record with your camera or upload a video clip.'
                         : editorStage === 'edit'
@@ -7134,8 +7225,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       key={st}
                       className={`px-2.5 py-1 rounded-full capitalize ${
                         editorStage === st
-                          ? 'bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607]'
-                          : 'bg-[#260607]/80 text-[#C9A09B] border border-[#94635E]/70'
+                          ? 'bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))]'
+                          : 'bg-[rgb(var(--bn-bg)/0.8)] text-[rgb(var(--bn-muted))] border border-[rgb(var(--bn-line))]'
                       }`}
                     >
                       {i + 1}. {st}
@@ -7166,17 +7257,17 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               {editorStage === 'create' && (
                 <div className="space-y-4">
                   {cameraError && (
-                    <div className="rounded-2xl bg-[#FFA82A]/15 border border-[#FFA82A]/40 text-[#FFA82A] px-3.5 py-2.5 text-xs font-semibold flex items-center gap-2">
+                    <div className="rounded-2xl bg-[rgb(var(--bn-jade)/0.15)] border border-[rgb(var(--bn-jade)/0.4)] text-[rgb(var(--bn-jade))] px-3.5 py-2.5 text-xs font-semibold flex items-center gap-2">
                       <AlertCircle size={15} className="shrink-0" />
                       <span>{cameraError}</span>
                     </div>
                   )}
 
                   {activeSelectedSound && (
-                    <div className="rounded-2xl bg-[#260607]/80 border border-[#FFA82A]/40 p-3 flex items-center justify-between gap-2 text-xs">
+                    <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-jade)/0.4)] p-3 flex items-center justify-between gap-2 text-xs">
                       <div className="flex items-center gap-2 min-w-0">
-                        <Music size={15} className="text-[#FFA82A] shrink-0" />
-                        <span className="font-bold text-[#FFFFFF] truncate">
+                        <Music size={15} className="text-[rgb(var(--bn-jade))] shrink-0" />
+                        <span className="font-bold text-[rgb(var(--bn-text))] truncate">
                           Selected Sound: {activeSelectedSound.title}
                         </span>
                       </div>
@@ -7186,7 +7277,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           setSelectedSoundId(null);
                           setSelectedSoundAudioUrl('');
                         }}
-                        className="text-[11px] font-bold text-[#FFA82A]"
+                        className="text-[11px] font-bold text-[rgb(var(--bn-jade))]"
                       >
                         Remove
                       </button>
@@ -7195,7 +7286,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
                   {isCameraOpen ? (
                     <div className="space-y-3">
-                      <div className="relative rounded-3xl overflow-hidden bg-black border border-[#FFA82A]/50 aspect-[9/16] max-h-[420px] mx-auto flex items-center justify-center">
+                      <div className="relative rounded-3xl overflow-hidden bg-black border border-[rgb(var(--bn-jade)/0.5)] aspect-[9/16] max-h-[420px] mx-auto flex items-center justify-center">
                         <video
                           ref={liveCameraVideoRef}
                           autoPlay
@@ -7204,7 +7295,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           className="h-full w-full object-cover"
                         />
                         {isRecordingVideo && (
-                          <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#FE7253] text-[#260607] text-xs font-extrabold flex items-center gap-1.5">
+                          <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-xs font-extrabold flex items-center gap-1.5">
                             <span className="h-2 w-2 rounded-full bg-white animate-ping" />
                             <span>REC {formatDurationSeconds(videoRecordSeconds)}</span>
                           </div>
@@ -7218,7 +7309,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           }
                           disabled={isRecordingVideo}
                           title="Switch camera"
-                          className="absolute top-3 right-3 h-9 w-9 rounded-full bg-black/70 border border-[#94635E] text-white flex items-center justify-center disabled:opacity-40"
+                          className="absolute top-3 right-3 h-9 w-9 rounded-full bg-black/70 border border-[rgb(var(--bn-line))] text-white flex items-center justify-center disabled:opacity-40"
                         >
                           <SwitchCamera size={16} />
                         </button>
@@ -7228,7 +7319,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           <button
                             type="button"
                             onClick={handleStartVideoRecording}
-                            className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] text-xs font-extrabold flex items-center gap-2 shadow-[0_0_18px_rgba(255,168,42,0.45)]"
+                            className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-xs font-extrabold flex items-center gap-2 shadow-[0_0_18px_rgb(var(--bn-jade)/0.45)]"
                           >
                             <Disc size={15} />
                             <span>Start Recording</span>
@@ -7237,7 +7328,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           <button
                             type="button"
                             onClick={handleStopVideoRecording}
-                            className="px-5 py-2.5 rounded-full bg-[#FE7253] text-[#260607] text-xs font-extrabold flex items-center gap-2"
+                            className="px-5 py-2.5 rounded-full bg-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-xs font-extrabold flex items-center gap-2"
                           >
                             <Square size={13} />
                             <span>Stop Recording</span>
@@ -7246,7 +7337,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         <button
                           type="button"
                           onClick={closeCameraStream}
-                          className="px-4 py-2.5 rounded-full bg-[#260607]/80 border border-[#94635E] text-[#E8CFCB] text-xs font-bold"
+                          className="px-4 py-2.5 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] text-[rgb(var(--bn-text))] text-xs font-bold"
                         >
                           Cancel Camera
                         </button>
@@ -7254,7 +7345,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     </div>
                   ) : editorVideoPreview ? (
                     <div className="space-y-3">
-                      <div className="rounded-3xl overflow-hidden bg-black border border-[#94635E] max-h-[380px] flex items-center justify-center">
+                      <div className="rounded-3xl overflow-hidden bg-black border border-[rgb(var(--bn-line))] max-h-[380px] flex items-center justify-center">
                         <video
                           src={editorVideoPreview}
                           controls
@@ -7267,14 +7358,14 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           <button
                             type="button"
                             onClick={() => openCameraStream(cameraFacingMode)}
-                            className="px-3.5 py-2 rounded-full bg-[#260607]/80 border border-[#94635E] text-xs font-bold text-[#FFFFFF] hover:border-[#FFA82A]"
+                            className="px-3.5 py-2 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] text-xs font-bold text-[rgb(var(--bn-text))] hover:border-[rgb(var(--bn-jade))]"
                           >
                             Retake Video
                           </button>
                           <button
                             type="button"
                             onClick={() => editorInputRef.current?.click()}
-                            className="px-3.5 py-2 rounded-full bg-[#260607]/80 border border-[#94635E] text-xs font-bold text-[#FFFFFF] hover:border-[#FE7253]"
+                            className="px-3.5 py-2 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] text-xs font-bold text-[rgb(var(--bn-text))] hover:border-[rgb(var(--bn-jade))]"
                           >
                             Replace File
                           </button>
@@ -7285,7 +7376,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                               setEditorVideoFile(null);
                               setEditorVideoPreview('');
                             }}
-                            className="px-3.5 py-2 rounded-full bg-[#260607]/80 border border-[#94635E] text-xs font-bold text-[#FFA82A]"
+                            className="px-3.5 py-2 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] text-xs font-bold text-[rgb(var(--bn-jade))]"
                           >
                             Remove
                           </button>
@@ -7293,7 +7384,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         <button
                           type="button"
                           onClick={() => setEditorStage('edit')}
-                          className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] text-xs font-extrabold inline-flex items-center gap-1.5 shadow-[0_0_16px_rgba(255,168,42,0.4)]"
+                          className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-xs font-extrabold inline-flex items-center gap-1.5 shadow-[0_0_16px_rgb(var(--bn-jade)/0.4)]"
                         >
                           <span>Continue to Editing</span>
                           <ArrowRight size={14} />
@@ -7305,13 +7396,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       <button
                         type="button"
                         onClick={() => openCameraStream('environment')}
-                        className="rounded-3xl bg-[#260607]/80 border border-[#94635E] hover:border-[#FFA82A] p-6 text-left space-y-2.5 transition group"
+                        className="rounded-3xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] hover:border-[rgb(var(--bn-jade))] p-6 text-left space-y-2.5 transition group"
                       >
-                        <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-[#FFA82A] to-[#FE7253] text-[#260607] flex items-center justify-center">
+                        <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] flex items-center justify-center">
                           <Camera size={22} />
                         </div>
-                        <h3 className="text-sm font-extrabold text-[#FFFFFF]">Record Video</h3>
-                        <p className="text-xs text-[#C9A09B]">
+                        <h3 className="text-sm font-extrabold text-[rgb(var(--bn-text))]">Record Video</h3>
+                        <p className="text-xs text-[rgb(var(--bn-muted))]">
                           Open your front or rear camera to capture a new video clip directly in BlipNuvia.
                         </p>
                       </button>
@@ -7319,13 +7410,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       <button
                         type="button"
                         onClick={() => editorInputRef.current?.click()}
-                        className="rounded-3xl bg-[#260607]/80 border border-[#94635E] hover:border-[#FE7253] p-6 text-left space-y-2.5 transition group"
+                        className="rounded-3xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] hover:border-[rgb(var(--bn-jade))] p-6 text-left space-y-2.5 transition group"
                       >
-                        <div className="h-12 w-12 rounded-2xl bg-[#67100C] border border-[#FE7253]/50 text-[#FE7253] flex items-center justify-center">
+                        <div className="h-12 w-12 rounded-2xl bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-jade)/0.5)] text-[rgb(var(--bn-jade))] flex items-center justify-center">
                           <Upload size={22} />
                         </div>
-                        <h3 className="text-sm font-extrabold text-[#FFFFFF]">Upload Video</h3>
-                        <p className="text-xs text-[#C9A09B]">
+                        <h3 className="text-sm font-extrabold text-[rgb(var(--bn-text))]">Upload Video</h3>
+                        <p className="text-xs text-[rgb(var(--bn-muted))]">
                           Select a video from your phone gallery or computer to trim, style, and add sounds.
                         </p>
                       </button>
@@ -7333,8 +7424,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   )}
 
                   {videoDrafts.length > 0 && (
-                    <div className="rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 p-3.5 space-y-2">
-                      <p className="text-xs font-extrabold text-[#FFFFFF]">
+                    <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-3.5 space-y-2">
+                      <p className="text-xs font-extrabold text-[rgb(var(--bn-text))]">
                         Saved Video Edit Presets ({videoDrafts.length})
                       </p>
                       <div className="flex gap-2 overflow-x-auto">
@@ -7356,7 +7447,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                               setVoiceoverVolume(vd.voiceoverVolume);
                               showToast('Loaded saved edit preset.');
                             }}
-                            className="shrink-0 px-3 py-1.5 rounded-full bg-[#67100C] border border-[#94635E] text-[11px] font-bold text-[#FFFFFF] hover:border-[#FFA82A]"
+                            className="shrink-0 px-3 py-1.5 rounded-full bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] text-[11px] font-bold text-[rgb(var(--bn-text))] hover:border-[rgb(var(--bn-jade))]"
                           >
                             {vd.caption.slice(0, 22) || `Preset (${vd.filterId})`}
                           </button>
@@ -7378,7 +7469,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         onClick={handleEditorUndo}
                         disabled={editorUndoStack.length === 0}
                         title="Undo"
-                        className="h-8 w-8 rounded-full bg-[#260607]/80 border border-[#94635E] text-[#FFFFFF] flex items-center justify-center disabled:opacity-35"
+                        className="h-8 w-8 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] text-[rgb(var(--bn-text))] flex items-center justify-center disabled:opacity-35"
                       >
                         <RotateCcw size={14} />
                       </button>
@@ -7387,14 +7478,14 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         onClick={handleEditorRedo}
                         disabled={editorRedoStack.length === 0}
                         title="Redo"
-                        className="h-8 w-8 rounded-full bg-[#260607]/80 border border-[#94635E] text-[#FFFFFF] flex items-center justify-center disabled:opacity-35"
+                        className="h-8 w-8 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] text-[rgb(var(--bn-text))] flex items-center justify-center disabled:opacity-35"
                       >
                         <RotateCw size={14} />
                       </button>
                       <button
                         type="button"
                         onClick={handleEditorReset}
-                        className="px-3 py-1.5 rounded-full bg-[#260607]/80 border border-[#94635E] text-[11px] font-bold text-[#E8CFCB] hover:text-[#FFFFFF]"
+                        className="px-3 py-1.5 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] text-[11px] font-bold text-[rgb(var(--bn-text))] hover:text-[rgb(var(--bn-text))]"
                       >
                         Reset
                       </button>
@@ -7404,7 +7495,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       <button
                         type="button"
                         onClick={handleSaveVideoProjectDraft}
-                        className="px-3.5 py-1.5 rounded-full bg-[#260607]/80 border border-[#94635E] text-xs font-bold text-[#FFFFFF] hover:border-[#FFA82A]"
+                        className="px-3.5 py-1.5 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] text-xs font-bold text-[rgb(var(--bn-text))] hover:border-[rgb(var(--bn-jade))]"
                       >
                         Save Draft
                       </button>
@@ -7420,7 +7511,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           captureCoverThumbnailAtTime(editorCurrentTime || trimStart);
                           setEditorStage('publish');
                         }}
-                        className="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] text-xs font-extrabold inline-flex items-center gap-1 shadow-[0_0_16px_rgba(255,168,42,0.4)]"
+                        className="px-4 py-1.5 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-xs font-extrabold inline-flex items-center gap-1 shadow-[0_0_16px_rgb(var(--bn-jade)/0.4)]"
                       >
                         <span>Next</span>
                         <ArrowRight size={14} />
@@ -7429,15 +7520,15 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   </div>
 
                   {/* Interactive Video Canvas Preview + Live Overlays */}
-                  <div className="relative mx-auto w-full max-w-[330px] rounded-3xl overflow-hidden bg-black border border-[#94635E] shadow-2xl">
+                  <div className="relative mx-auto w-full max-w-[330px] rounded-3xl overflow-hidden bg-black border border-[rgb(var(--bn-line))] shadow-2xl">
                     {/* Add Sound Top Pill (TikTok-inspired convenience in BlipNuvia Dark Neon) */}
                     <div className="absolute top-3 inset-x-3 z-20 flex items-center justify-center">
                       <button
                         type="button"
                         onClick={() => setShowEditorSoundSheet(true)}
-                        className="max-w-full px-3.5 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-[#94635E] text-xs font-bold text-[#FFFFFF] inline-flex items-center gap-1.5 hover:border-[#FFA82A]"
+                        className="max-w-full px-3.5 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-[rgb(var(--bn-line))] text-xs font-bold text-white inline-flex items-center gap-1.5 hover:border-[rgb(var(--bn-jade))]"
                       >
-                        <Music size={13} className="text-[#FFA82A] shrink-0" />
+                        <Music size={13} className="text-[rgb(var(--bn-jade))] shrink-0" />
                         <span className="truncate">
                           {activeSelectedSound ? activeSelectedSound.title : 'Add Sound'}
                         </span>
@@ -7446,7 +7537,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
                     <div
                       className={`relative aspect-[9/16] w-full flex items-center justify-center overflow-hidden ${
-                        effectId === 'neon_frame' ? 'ring-4 ring-inset ring-[#FFA82A]' : ''
+                        effectId === 'neon_frame' ? 'ring-4 ring-inset ring-[rgb(var(--bn-jade))]' : ''
                       }`}
                     >
                       <video
@@ -7524,7 +7615,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                               textAlign: ov.align,
                             }}
                             className={`absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg font-extrabold leading-tight max-w-[85%] break-words ${fontClass} ${
-                              activeTextId === ov.id ? 'ring-2 ring-[#FFA82A]' : ''
+                              activeTextId === ov.id ? 'ring-2 ring-[rgb(var(--bn-jade))]' : ''
                             }`}
                           >
                             {ov.text}
@@ -7552,12 +7643,12 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         type="button"
                         onClick={toggleEditorPreviewPlayback}
                         aria-label={editorIsPlaying ? 'Pause preview' : 'Play preview'}
-                        className="absolute bottom-3 left-3 h-9 w-9 rounded-full bg-black/70 border border-[#94635E] text-white flex items-center justify-center"
+                        className="absolute bottom-3 left-3 h-9 w-9 rounded-full bg-black/70 border border-[rgb(var(--bn-line))] text-white flex items-center justify-center"
                       >
                         {editorIsPlaying ? <Pause size={15} /> : <Play size={15} className="ml-0.5" />}
                       </button>
 
-                      <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/70 text-[10px] font-bold text-[#FFFFFF]">
+                      <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/70 text-[10px] font-bold text-white">
                         {formatDurationSeconds(editorCurrentTime)} /{' '}
                         {formatDurationSeconds(trimEnd || editorVideoDuration)}
                       </span>
@@ -7600,8 +7691,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           }}
                           className={`shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold border transition ${
                             active
-                              ? 'bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] border-transparent'
-                              : 'bg-[#260607]/80 border-[#94635E] text-[#E8CFCB] hover:text-[#FFFFFF]'
+                              ? 'bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] border-transparent'
+                              : 'bg-[rgb(var(--bn-bg)/0.8)] border-[rgb(var(--bn-line))] text-[rgb(var(--bn-text))] hover:text-[rgb(var(--bn-text))]'
                           }`}
                         >
                           <IconComp size={14} />
@@ -7613,25 +7704,25 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
                   {/* TOOL PANEL 1: SOUND */}
                   {editorToolTab === 'sound' && (
-                    <div className="rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 p-4 space-y-3 text-xs">
+                    <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-4 space-y-3 text-xs">
                       <div className="flex items-center justify-between gap-2.5">
-                        <p className="font-extrabold text-[#FFFFFF]">Attached Sound</p>
+                        <p className="font-extrabold text-[rgb(var(--bn-text))]">Attached Sound</p>
                         <button
                           type="button"
                           onClick={() => setShowEditorSoundSheet(true)}
-                          className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] font-bold"
+                          className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] font-bold"
                         >
                           {activeSelectedSound ? 'Replace Sound' : '+ Browse Sounds'}
                         </button>
                       </div>
                       {activeSelectedSound ? (
                         <div className="space-y-3">
-                          <div className="flex items-center justify-between gap-2 rounded-xl bg-[#67100C] p-3 border border-[#94635E]/70">
+                          <div className="flex items-center justify-between gap-2 rounded-xl bg-[rgb(var(--bn-card))] p-3 border border-[rgb(var(--bn-line))]">
                             <div className="min-w-0">
-                              <p className="font-bold text-[#FFFFFF] truncate">
+                              <p className="font-bold text-[rgb(var(--bn-text))] truncate">
                                 {activeSelectedSound.title}
                               </p>
-                              <p className="text-[11px] text-[#C9A09B]">
+                              <p className="text-[11px] text-[rgb(var(--bn-muted))]">
                                 {activeSelectedSound.artist_name || 'Original Sound'} ·{' '}
                                 {formatDurationSeconds(activeSelectedSound.duration_seconds)}
                               </p>
@@ -7643,13 +7734,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                 setSelectedSoundId(null);
                                 setSelectedSoundAudioUrl('');
                               }}
-                              className="px-3 py-1 rounded-full bg-[#FFA82A]/15 text-[#FFA82A] font-bold"
+                              className="px-3 py-1 rounded-full bg-[rgb(var(--bn-jade)/0.15)] text-[rgb(var(--bn-jade))] font-bold"
                             >
                               Remove
                             </button>
                           </div>
                           <div>
-                            <div className="flex justify-between text-[11px] text-[#E8CFCB] mb-1">
+                            <div className="flex justify-between text-[11px] text-[rgb(var(--bn-text))] mb-1">
                               <span>Sound Start Offset</span>
                               <span>{soundStartOffset.toFixed(1)}s</span>
                             </div>
@@ -7660,12 +7751,12 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                               step={0.5}
                               value={soundStartOffset}
                               onChange={(e) => setSoundStartOffset(Number(e.target.value))}
-                              className="w-full accent-[#FFA82A]"
+                              className="w-full accent-[rgb(var(--bn-jade))]"
                             />
                           </div>
                         </div>
                       ) : (
-                        <p className="text-[#C9A09B]">
+                        <p className="text-[rgb(var(--bn-muted))]">
                           No sound attached yet. Tap &ldquo;+ Browse Sounds&rdquo; to pick an original audio track or voice clip.
                         </p>
                       )}
@@ -7674,17 +7765,17 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
                   {/* TOOL PANEL 2: VIDEO TRIMMING */}
                   {editorToolTab === 'trim' && (
-                    <div className="rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 p-4 space-y-3 text-xs">
+                    <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-4 space-y-3 text-xs">
                       <div className="flex items-center justify-between">
-                        <p className="font-extrabold text-[#FFFFFF]">Trim Video Clip</p>
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#FFA82A]/15 text-[#FFA82A] font-bold">
+                        <p className="font-extrabold text-[rgb(var(--bn-text))]">Trim Video Clip</p>
+                        <span className="px-2.5 py-0.5 rounded-full bg-[rgb(var(--bn-jade)/0.15)] text-[rgb(var(--bn-jade))] font-bold">
                           Resulting Duration:{' '}
                           {Math.max(0.5, (trimEnd || editorVideoDuration) - trimStart).toFixed(1)}s
                         </span>
                       </div>
                       <div className="space-y-2.5">
                         <div>
-                          <div className="flex justify-between text-[11px] text-[#E8CFCB] mb-1">
+                          <div className="flex justify-between text-[11px] text-[rgb(var(--bn-text))] mb-1">
                             <span>Start Time</span>
                             <span>{trimStart.toFixed(1)}s</span>
                           </div>
@@ -7701,11 +7792,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                 editorPreviewVideoRef.current.currentTime = val;
                               }
                             }}
-                            className="w-full accent-[#FFA82A]"
+                            className="w-full accent-[rgb(var(--bn-jade))]"
                           />
                         </div>
                         <div>
-                          <div className="flex justify-between text-[11px] text-[#E8CFCB] mb-1">
+                          <div className="flex justify-between text-[11px] text-[rgb(var(--bn-text))] mb-1">
                             <span>End Time</span>
                             <span>{(trimEnd || editorVideoDuration).toFixed(1)}s</span>
                           </div>
@@ -7722,7 +7813,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                 editorPreviewVideoRef.current.currentTime = val;
                               }
                             }}
-                            className="w-full accent-[#FE7253]"
+                            className="w-full accent-[rgb(var(--bn-jade))]"
                           />
                         </div>
                       </div>
@@ -7731,14 +7822,14 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
                   {/* TOOL PANEL 3: TEXT OVERLAYS */}
                   {editorToolTab === 'text' && (
-                    <div className="rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 p-4 space-y-3 text-xs">
+                    <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-4 space-y-3 text-xs">
                       <div className="flex gap-2">
                         <input
                           type="text"
                           value={newOverlayText}
                           onChange={(e) => setNewOverlayText(e.target.value)}
                           placeholder="Enter text overlay..."
-                          className="flex-1 rounded-full bg-[#67100C] border border-[#94635E] px-3.5 py-2 text-xs text-[#FFFFFF]"
+                          className="flex-1 rounded-full bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] px-3.5 py-2 text-xs text-[rgb(var(--bn-text))]"
                         />
                         <button
                           type="button"
@@ -7766,14 +7857,14 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                             setActiveTextId(id);
                             setNewOverlayText('');
                           }}
-                          className="px-4 py-2 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] font-bold"
+                          className="px-4 py-2 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] font-bold"
                         >
                           Add Text
                         </button>
                       </div>
 
                       {textOverlays.length > 0 && (
-                        <div className="space-y-3 pt-2 border-t border-[#94635E]/70">
+                        <div className="space-y-3 pt-2 border-t border-[rgb(var(--bn-line))]">
                           <div className="flex gap-1.5 overflow-x-auto">
                             {textOverlays.map((ov) => (
                               <button
@@ -7782,8 +7873,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                 onClick={() => setActiveTextId(ov.id)}
                                 className={`px-3 py-1 rounded-full font-bold shrink-0 ${
                                   activeTextId === ov.id
-                                    ? 'bg-[#FE7253] text-[#260607]'
-                                    : 'bg-[#67100C] text-[#E8CFCB]'
+                                    ? 'bg-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))]'
+                                    : 'bg-[rgb(var(--bn-card))] text-[rgb(var(--bn-text))]'
                                 }`}
                               >
                                 {ov.text.slice(0, 16)}
@@ -7807,7 +7898,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                     type="text"
                                     value={selectedOv.text}
                                     onChange={(e) => updateOv({ text: e.target.value })}
-                                    className="flex-1 rounded-xl bg-[#67100C] border border-[#94635E] px-3 py-1.5 text-xs text-[#FFFFFF]"
+                                    className="flex-1 rounded-xl bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] px-3 py-1.5 text-xs text-[rgb(var(--bn-text))]"
                                   />
                                   <button
                                     type="button"
@@ -7817,7 +7908,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                         prev.filter((o) => o.id !== selectedOv.id)
                                       );
                                     }}
-                                    className="px-3 py-1.5 rounded-xl bg-[#FFA82A]/15 text-[#FFA82A] font-bold"
+                                    className="px-3 py-1.5 rounded-xl bg-[rgb(var(--bn-jade)/0.15)] text-[rgb(var(--bn-jade))] font-bold"
                                   >
                                     Remove
                                   </button>
@@ -7831,7 +7922,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                         fontFamily: e.target.value as VideoTextOverlay['fontFamily'],
                                       })
                                     }
-                                    className="rounded-xl bg-[#67100C] border border-[#94635E] px-2.5 py-1.5 text-xs text-[#FFFFFF]"
+                                    className="rounded-xl bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] px-2.5 py-1.5 text-xs text-[rgb(var(--bn-text))]"
                                   >
                                     <option value="sans">Modern Sans</option>
                                     <option value="serif">Editorial Serif</option>
@@ -7846,7 +7937,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                         align: e.target.value as VideoTextOverlay['align'],
                                       })
                                     }
-                                    className="rounded-xl bg-[#67100C] border border-[#94635E] px-2.5 py-1.5 text-xs text-[#FFFFFF]"
+                                    className="rounded-xl bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] px-2.5 py-1.5 text-xs text-[rgb(var(--bn-text))]"
                                   >
                                     <option value="center">Align: Center</option>
                                     <option value="left">Align: Left</option>
@@ -7856,16 +7947,16 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                   <select
                                     value={selectedOv.bgColor}
                                     onChange={(e) => updateOv({ bgColor: e.target.value })}
-                                    className="rounded-xl bg-[#67100C] border border-[#94635E] px-2.5 py-1.5 text-xs text-[#FFFFFF]"
+                                    className="rounded-xl bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] px-2.5 py-1.5 text-xs text-[rgb(var(--bn-text))]"
                                   >
                                     <option value="rgba(0,0,0,0.65)">Dark Pill</option>
-                                    <option value="#FFA82A">Cyan Blue</option>
-                                    <option value="#FE7253">Deep Teal</option>
+                                    <option value="#4F7A64">Jade</option>
+                                    <option value="#0F2A24">Deep Green</option>
                                     <option value="transparent">No Background</option>
                                   </select>
 
                                   <div className="flex items-center gap-1.5">
-                                    {['#FFFFFF', '#FFA82A', '#FE7253', '#C29E2D', '#FACC15'].map(
+                                    {['#FFFFFF', '#4F7A64', '#3FBF8F', '#5CF2C8', '#FACC15'].map(
                                       (col) => (
                                         <button
                                           key={col}
@@ -7874,8 +7965,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                           style={{ backgroundColor: col }}
                                           className={`h-6 w-6 rounded-full border ${
                                             selectedOv.color === col
-                                              ? 'border-white scale-110'
-                                              : 'border-white/30'
+                                              ? 'border-[rgb(var(--bn-text))] scale-110'
+                                              : 'border-[rgb(var(--bn-text)/0.3)]'
                                           }`}
                                         />
                                       )
@@ -7883,7 +7974,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                   </div>
                                 </div>
 
-                                <div className="grid grid-cols-3 gap-2 text-[11px] text-[#E8CFCB]">
+                                <div className="grid grid-cols-3 gap-2 text-[11px] text-[rgb(var(--bn-text))]">
                                   <label>
                                     Size ({selectedOv.fontSize}px)
                                     <input
@@ -7894,7 +7985,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                       onChange={(e) =>
                                         updateOv({ fontSize: Number(e.target.value) })
                                       }
-                                      className="w-full accent-[#FFA82A]"
+                                      className="w-full accent-[rgb(var(--bn-jade))]"
                                     />
                                   </label>
                                   <label>
@@ -7907,7 +7998,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                       onChange={(e) =>
                                         updateOv({ xPercent: Number(e.target.value) })
                                       }
-                                      className="w-full accent-[#FFA82A]"
+                                      className="w-full accent-[rgb(var(--bn-jade))]"
                                     />
                                   </label>
                                   <label>
@@ -7920,7 +8011,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                       onChange={(e) =>
                                         updateOv({ yPercent: Number(e.target.value) })
                                       }
-                                      className="w-full accent-[#FE7253]"
+                                      className="w-full accent-[rgb(var(--bn-jade))]"
                                     />
                                   </label>
                                 </div>
@@ -7934,8 +8025,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
                   {/* TOOL PANEL 4: STICKERS & EMOJIS */}
                   {editorToolTab === 'stickers' && (
-                    <div className="rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 p-4 space-y-3 text-xs">
-                      <p className="font-extrabold text-[#FFFFFF]">Tap a Sticker to Place on Video</p>
+                    <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-4 space-y-3 text-xs">
+                      <p className="font-extrabold text-[rgb(var(--bn-text))]">Tap a Sticker to Place on Video</p>
                       <div className="grid grid-cols-6 gap-2">
                         {BLIPNUVIA_STICKERS.map((emoji) => (
                           <button
@@ -7954,18 +8045,18 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                 },
                               ]);
                             }}
-                            className="h-10 rounded-xl bg-[#67100C] border border-[#94635E]/70 hover:border-[#FFA82A] text-xl flex items-center justify-center"
+                            className="h-10 rounded-xl bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] hover:border-[rgb(var(--bn-jade))] text-xl flex items-center justify-center"
                           >
                             {emoji}
                           </button>
                         ))}
                       </div>
                       {stickers.length > 0 && (
-                        <div className="space-y-2 pt-2 border-t border-[#94635E]/70">
+                        <div className="space-y-2 pt-2 border-t border-[rgb(var(--bn-line))]">
                           {stickers.map((st, idx) => (
                             <div
                               key={st.id}
-                              className="flex items-center gap-2 bg-[#67100C] p-2 rounded-xl"
+                              className="flex items-center gap-2 bg-[rgb(var(--bn-card))] p-2 rounded-xl"
                             >
                               <span className="text-lg">{st.emoji}</span>
                               <input
@@ -7983,7 +8074,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                   )
                                 }
                                 title="Horizontal position"
-                                className="flex-1 accent-[#FFA82A]"
+                                className="flex-1 accent-[rgb(var(--bn-jade))]"
                               />
                               <input
                                 type="range"
@@ -8000,7 +8091,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                   )
                                 }
                                 title="Vertical position"
-                                className="flex-1 accent-[#FE7253]"
+                                className="flex-1 accent-[rgb(var(--bn-jade))]"
                               />
                               <input
                                 type="range"
@@ -8016,7 +8107,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                   )
                                 }
                                 title="Size"
-                                className="w-16 accent-[#FFA82A]"
+                                className="w-16 accent-[rgb(var(--bn-jade))]"
                               />
                               <button
                                 type="button"
@@ -8024,7 +8115,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                   pushEditorUndoSnapshot();
                                   setStickers((prev) => prev.filter((_, i) => i !== idx));
                                 }}
-                                className="text-[#FFA82A] font-bold px-1.5"
+                                className="text-[rgb(var(--bn-jade))] font-bold px-1.5"
                               >
                                 ×
                               </button>
@@ -8037,8 +8128,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
                   {/* TOOL PANEL 5: FILTERS */}
                   {editorToolTab === 'filters' && (
-                    <div className="rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 p-4 space-y-2.5 text-xs">
-                      <p className="font-extrabold text-[#FFFFFF]">Visual Filters</p>
+                    <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-4 space-y-2.5 text-xs">
+                      <p className="font-extrabold text-[rgb(var(--bn-text))]">Visual Filters</p>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         {VIDEO_FILTERS.map((f) => (
                           <button
@@ -8050,8 +8141,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                             }}
                             className={`p-2.5 rounded-xl border text-left font-bold transition ${
                               filterId === f.id
-                                ? 'bg-gradient-to-r from-[#FFA82A]/25 to-[#FE7253]/25 border-[#FFA82A] text-[#FFFFFF]'
-                                : 'bg-[#67100C] border-[#94635E]/70 text-[#E8CFCB]'
+                                ? 'bg-gradient-to-r from-[rgb(var(--bn-jade)/0.25)] to-[rgb(var(--bn-jade)/0.25)] border-[rgb(var(--bn-jade))] text-[rgb(var(--bn-text))]'
+                                : 'bg-[rgb(var(--bn-card))] border-[rgb(var(--bn-line))] text-[rgb(var(--bn-text))]'
                             }`}
                           >
                             {f.label}
@@ -8063,8 +8154,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
                   {/* TOOL PANEL 6: EFFECTS */}
                   {editorToolTab === 'effects' && (
-                    <div className="rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 p-4 space-y-2.5 text-xs">
-                      <p className="font-extrabold text-[#FFFFFF]">Canvas & Framing Effects</p>
+                    <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-4 space-y-2.5 text-xs">
+                      <p className="font-extrabold text-[rgb(var(--bn-text))]">Canvas & Framing Effects</p>
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         {VIDEO_EFFECTS.map((ef) => (
                           <button
@@ -8076,12 +8167,12 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                             }}
                             className={`p-2.5 rounded-xl border flex items-center justify-between font-bold transition ${
                               effectId === ef.id
-                                ? 'bg-gradient-to-r from-[#FFA82A]/25 to-[#FE7253]/25 border-[#FFA82A] text-[#FFFFFF]'
-                                : 'bg-[#67100C] border-[#94635E]/70 text-[#E8CFCB]'
+                                ? 'bg-gradient-to-r from-[rgb(var(--bn-jade)/0.25)] to-[rgb(var(--bn-jade)/0.25)] border-[rgb(var(--bn-jade))] text-[rgb(var(--bn-text))]'
+                                : 'bg-[rgb(var(--bn-card))] border-[rgb(var(--bn-line))] text-[rgb(var(--bn-text))]'
                             }`}
                           >
                             <span>{ef.label}</span>
-                            <span className="text-[10px] text-[#FFA82A]">{ef.badge}</span>
+                            <span className="text-[10px] text-[rgb(var(--bn-jade))]">{ef.badge}</span>
                           </button>
                         ))}
                       </div>
@@ -8090,21 +8181,21 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
                   {/* TOOL PANEL 7: VOICE-OVER */}
                   {editorToolTab === 'voiceover' && (
-                    <div className="rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 p-4 space-y-3 text-xs">
-                      <p className="font-extrabold text-[#FFFFFF]">Record Video Voice-Over</p>
+                    <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-4 space-y-3 text-xs">
+                      <p className="font-extrabold text-[rgb(var(--bn-text))]">Record Video Voice-Over</p>
                       {editorVOError && (
-                        <p className="text-[#FFA82A] font-semibold">{editorVOError}</p>
+                        <p className="text-[rgb(var(--bn-jade))] font-semibold">{editorVOError}</p>
                       )}
                       {isRecordingEditorVO ? (
                         <div className="flex items-center justify-between gap-2.5">
-                          <span className="inline-flex items-center gap-1.5 text-[#FFA82A] font-bold">
-                            <span className="h-2 w-2 rounded-full bg-[#FE7253] animate-ping" />
+                          <span className="inline-flex items-center gap-1.5 text-[rgb(var(--bn-jade))] font-bold">
+                            <span className="h-2 w-2 rounded-full bg-[rgb(var(--bn-jade))] animate-ping" />
                             Recording voice-over... {formatDurationSeconds(editorVOSeconds)}
                           </span>
                           <button
                             type="button"
                             onClick={handleStopEditorVoiceover}
-                            className="px-4 py-1.5 rounded-full bg-[#FE7253] text-[#260607] font-bold"
+                            className="px-4 py-1.5 rounded-full bg-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] font-bold"
                           >
                             Stop
                           </button>
@@ -8116,7 +8207,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                             <button
                               type="button"
                               onClick={handleStartEditorVoiceover}
-                              className="px-3.5 py-1.5 rounded-full bg-[#67100C] border border-[#94635E] text-[#FFFFFF] font-bold"
+                              className="px-3.5 py-1.5 rounded-full bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] text-[rgb(var(--bn-text))] font-bold"
                             >
                               Re-record
                             </button>
@@ -8127,7 +8218,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                 setEditorVOBlob(null);
                                 setEditorVOUrl('');
                               }}
-                              className="px-3.5 py-1.5 rounded-full bg-[#FFA82A]/15 text-[#FFA82A] font-bold"
+                              className="px-3.5 py-1.5 rounded-full bg-[rgb(var(--bn-jade)/0.15)] text-[rgb(var(--bn-jade))] font-bold"
                             >
                               Remove Voice-over
                             </button>
@@ -8137,7 +8228,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         <button
                           type="button"
                           onClick={handleStartEditorVoiceover}
-                          className="px-4 py-2 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] font-bold inline-flex items-center gap-1.5"
+                          className="px-4 py-2 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] font-bold inline-flex items-center gap-1.5"
                         >
                           <Mic size={14} />
                           <span>Start Voice-over Recording</span>
@@ -8148,10 +8239,10 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
                   {/* TOOL PANEL 8: AUDIO VOLUME MIX */}
                   {editorToolTab === 'audio' && (
-                    <div className="rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 p-4 space-y-3 text-xs">
-                      <p className="font-extrabold text-[#FFFFFF]">Audio Volume Balance</p>
+                    <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-4 space-y-3 text-xs">
+                      <p className="font-extrabold text-[rgb(var(--bn-text))]">Audio Volume Balance</p>
                       <div>
-                        <div className="flex justify-between text-[11px] text-[#E8CFCB] mb-1">
+                        <div className="flex justify-between text-[11px] text-[rgb(var(--bn-text))] mb-1">
                           <span>Original Video Audio</span>
                           <span>{Math.round(originalVolume * 100)}%</span>
                         </div>
@@ -8166,11 +8257,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                             setOriginalVolume(v);
                             if (editorPreviewVideoRef.current) editorPreviewVideoRef.current.volume = v;
                           }}
-                          className="w-full accent-[#FFA82A]"
+                          className="w-full accent-[rgb(var(--bn-jade))]"
                         />
                       </div>
                       <div>
-                        <div className="flex justify-between text-[11px] text-[#E8CFCB] mb-1">
+                        <div className="flex justify-between text-[11px] text-[rgb(var(--bn-text))] mb-1">
                           <span>Added BlipNuvia Sound</span>
                           <span>{Math.round(soundVolume * 100)}%</span>
                         </div>
@@ -8187,11 +8278,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                             if (editorPreviewSoundAudioRef.current)
                               editorPreviewSoundAudioRef.current.volume = v;
                           }}
-                          className="w-full accent-[#FE7253] disabled:opacity-40"
+                          className="w-full accent-[rgb(var(--bn-jade))] disabled:opacity-40"
                         />
                       </div>
                       <div>
-                        <div className="flex justify-between text-[11px] text-[#E8CFCB] mb-1">
+                        <div className="flex justify-between text-[11px] text-[rgb(var(--bn-text))] mb-1">
                           <span>Recorded Voice-Over</span>
                           <span>{Math.round(voiceoverVolume * 100)}%</span>
                         </div>
@@ -8208,7 +8299,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                             if (editorPreviewVOAudioRef.current)
                               editorPreviewVOAudioRef.current.volume = v;
                           }}
-                          className="w-full accent-[#FFA82A] disabled:opacity-40"
+                          className="w-full accent-[rgb(var(--bn-jade))] disabled:opacity-40"
                         />
                       </div>
                     </div>
@@ -8222,7 +8313,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
                     {/* Cover Frame Preview */}
                     <div className="sm:col-span-4 space-y-2">
-                      <div className="rounded-2xl overflow-hidden bg-black border border-[#94635E] aspect-[9/16] max-h-[240px] mx-auto flex items-center justify-center">
+                      <div className="rounded-2xl overflow-hidden bg-black border border-[rgb(var(--bn-line))] aspect-[9/16] max-h-[240px] mx-auto flex items-center justify-center">
                         {editorCoverDataUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
@@ -8241,7 +8332,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         )}
                       </div>
                       <div>
-                        <label className="block text-[10px] font-bold text-[#C9A09B] mb-1">
+                        <label className="block text-[10px] font-bold text-[rgb(var(--bn-muted))] mb-1">
                           Cover Frame ({editorCoverFrameTime.toFixed(1)}s)
                         </label>
                         <input
@@ -8258,7 +8349,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                               captureCoverThumbnailAtTime(t);
                             }
                           }}
-                          className="w-full accent-[#FFA82A]"
+                          className="w-full accent-[rgb(var(--bn-jade))]"
                         />
                       </div>
                     </div>
@@ -8266,7 +8357,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     {/* Caption, Hashtags, Sound Attribution & Audience Settings */}
                     <div className="sm:col-span-8 space-y-3 text-xs">
                       <div>
-                        <label className="block text-[11px] font-bold text-[#C9A09B] mb-1">
+                        <label className="block text-[11px] font-bold text-[rgb(var(--bn-muted))] mb-1">
                           Caption & Mentions
                         </label>
                         <textarea
@@ -8274,7 +8365,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           value={editorCaption}
                           onChange={(e) => setEditorCaption(e.target.value)}
                           placeholder="Describe your video, mention @friends..."
-                          className="w-full rounded-2xl border border-[#94635E] bg-[#260607]/80 px-3.5 py-2 text-xs text-[#FFFFFF]"
+                          className="w-full rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-3.5 py-2 text-xs text-[rgb(var(--bn-text))]"
                         />
                       </div>
 
@@ -8284,22 +8375,22 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           value={editorHashtags}
                           onChange={(e) => setEditorHashtags(e.target.value)}
                           placeholder="#hashtags (e.g. #blipnuvia #music)"
-                          className="rounded-2xl border border-[#94635E] bg-[#260607]/80 px-3.5 py-2 text-xs text-[#FFFFFF]"
+                          className="rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-3.5 py-2 text-xs text-[rgb(var(--bn-text))]"
                         />
                         <input
                           type="text"
                           value={editorLocationTag}
                           onChange={(e) => setEditorLocationTag(e.target.value)}
                           placeholder="Location tag (optional)"
-                          className="rounded-2xl border border-[#94635E] bg-[#260607]/80 px-3.5 py-2 text-xs text-[#FFFFFF]"
+                          className="rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-3.5 py-2 text-xs text-[rgb(var(--bn-text))]"
                         />
                       </div>
 
                       {/* Sound Attribution Summary */}
-                      <div className="rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 p-3 flex items-center justify-between gap-2">
+                      <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-3 flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
-                          <Music size={14} className="text-[#FFA82A] shrink-0" />
-                          <span className="font-bold text-[#FFFFFF] truncate">
+                          <Music size={14} className="text-[rgb(var(--bn-jade))] shrink-0" />
+                          <span className="font-bold text-[rgb(var(--bn-text))] truncate">
                             {activeSelectedSound
                               ? `Sound: ${activeSelectedSound.title} (${
                                   activeSelectedSound.artist_name || 'Original'
@@ -8310,7 +8401,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         <button
                           type="button"
                           onClick={() => setShowEditorSoundSheet(true)}
-                          className="text-[11px] font-bold text-[#FFA82A] shrink-0"
+                          className="text-[11px] font-bold text-[rgb(var(--bn-jade))] shrink-0"
                         >
                           {activeSelectedSound ? 'Change' : 'Add Sound'}
                         </button>
@@ -8318,7 +8409,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div>
-                          <label className="block text-[11px] font-bold text-[#C9A09B] mb-1">
+                          <label className="block text-[11px] font-bold text-[rgb(var(--bn-muted))] mb-1">
                             Audience Visibility
                           </label>
                           <select
@@ -8328,7 +8419,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                 e.target.value as 'public' | 'followers' | 'private'
                               )
                             }
-                            className="w-full rounded-2xl border border-[#94635E] bg-[#260607]/80 px-3 py-2 text-xs text-[#FFFFFF]"
+                            className="w-full rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-3 py-2 text-xs text-[rgb(var(--bn-text))]"
                           >
                             <option value="public">Everyone (Public)</option>
                             <option value="followers">Followers Only</option>
@@ -8337,13 +8428,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-bold text-[#C9A09B] mb-1">
+                          <label className="block text-[11px] font-bold text-[rgb(var(--bn-muted))] mb-1">
                             Post to Community (Optional)
                           </label>
                           <select
                             value={editorCommunityId}
                             onChange={(e) => setEditorCommunityId(e.target.value)}
-                            className="w-full rounded-2xl border border-[#94635E] bg-[#260607]/80 px-3 py-2 text-xs text-[#FFFFFF]"
+                            className="w-full rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-3 py-2 text-xs text-[rgb(var(--bn-text))]"
                           >
                             <option value="">Main BlipNuvia Feed</option>
                             {visibleCommunities.map((c) => (
@@ -8356,21 +8447,21 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       </div>
 
                       <div className="flex items-center gap-4 pt-1">
-                        <label className="inline-flex items-center gap-1.5 text-[#E8CFCB]">
+                        <label className="inline-flex items-center gap-1.5 text-[rgb(var(--bn-text))]">
                           <input
                             type="checkbox"
                             checked={editorAllowComments}
                             onChange={(e) => setEditorAllowComments(e.target.checked)}
-                            className="accent-[#FFA82A]"
+                            className="accent-[rgb(var(--bn-jade))]"
                           />
                           <span>Allow comments</span>
                         </label>
-                        <label className="inline-flex items-center gap-1.5 text-[#E8CFCB]">
+                        <label className="inline-flex items-center gap-1.5 text-[rgb(var(--bn-text))]">
                           <input
                             type="checkbox"
                             checked={editorAllowSharing}
                             onChange={(e) => setEditorAllowSharing(e.target.checked)}
-                            className="accent-[#FFA82A]"
+                            className="accent-[rgb(var(--bn-jade))]"
                           />
                           <span>Allow sharing</span>
                         </label>
@@ -8379,20 +8470,20 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   </div>
 
                   {editorPublishStatus && (
-                    <div className="rounded-2xl bg-[#260607]/80 border border-[#FFA82A]/40 px-4 py-2.5 text-xs font-bold text-[#FFA82A] flex items-center gap-2">
+                    <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-jade)/0.4)] px-4 py-2.5 text-xs font-bold text-[rgb(var(--bn-jade))] flex items-center gap-2">
                       <Loader2 size={14} className="animate-spin" />
                       <span>{editorPublishStatus}</span>
                     </div>
                   )}
 
                   {/* Publish Actions: Back to Edit, Save Draft, Post to Story, Publish to Feed */}
-                  <div className="pt-3 border-t border-[#94635E]/70 flex items-center justify-between gap-2 flex-wrap">
+                  <div className="pt-3 border-t border-[rgb(var(--bn-line))] flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex gap-2">
                       <button
                         type="button"
                         onClick={() => setEditorStage('edit')}
                         disabled={publishingEditedVideo}
-                        className="px-3.5 py-2 rounded-full bg-[#260607]/80 border border-[#94635E] text-xs font-bold text-[#FFFFFF]"
+                        className="px-3.5 py-2 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] text-xs font-bold text-[rgb(var(--bn-text))]"
                       >
                         ← Back to Editor
                       </button>
@@ -8400,7 +8491,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         type="button"
                         onClick={handleSaveVideoProjectDraft}
                         disabled={publishingEditedVideo}
-                        className="px-3.5 py-2 rounded-full bg-[#260607]/80 border border-[#94635E] text-xs font-bold text-[#E8CFCB]"
+                        className="px-3.5 py-2 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] text-xs font-bold text-[rgb(var(--bn-text))]"
                       >
                         Save Draft
                       </button>
@@ -8411,7 +8502,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         type="button"
                         disabled={publishingEditedVideo}
                         onClick={() => handlePublishFromVideoStudio('story')}
-                        className="px-4 py-2 rounded-full bg-[#260607]/80 border border-[#FFA82A] text-[#FFA82A] text-xs font-extrabold disabled:opacity-50"
+                        className="px-4 py-2 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-jade))] text-[rgb(var(--bn-jade))] text-xs font-extrabold disabled:opacity-50"
                       >
                         Publish to Story
                       </button>
@@ -8419,7 +8510,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         type="button"
                         disabled={publishingEditedVideo}
                         onClick={() => handlePublishFromVideoStudio('feed')}
-                        className="px-5 py-2 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] text-xs font-extrabold shadow-[0_0_18px_rgba(255,168,42,0.45)] disabled:opacity-50"
+                        className="px-5 py-2 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-xs font-extrabold shadow-[0_0_18px_rgb(var(--bn-jade)/0.45)] disabled:opacity-50"
                       >
                         {publishingEditedVideo ? 'Publishing...' : 'Publish to Feed'}
                       </button>
@@ -8432,21 +8523,21 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
           {/* SCREEN 6: MONETISATION */}
           {screen === 'monetisation' && (
-            <div className="bg-[#67100C] border border-[#94635E]/70 rounded-3xl p-5 space-y-4">
-              <h2 className="text-lg font-extrabold text-[#FFFFFF]">Monetisation</h2>
-              <p className="text-xs text-[#E8CFCB]">
+            <div className="bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] rounded-3xl p-5 space-y-4">
+              <h2 className="text-lg font-extrabold text-[rgb(var(--bn-text))]">Monetisation</h2>
+              <p className="text-xs text-[rgb(var(--bn-text))]">
                 Creator payout programmes (subscriptions, brand collaborations, and digital products) are currently in preparation. Your real eligibility progress is tracked below:
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="rounded-2xl bg-[#260607]/80 p-3.5 border border-[#94635E]/70">
-                  <p className="font-bold text-[#FFFFFF]">Account Status</p>
-                  <p className="mt-1 text-[#E8CFCB]">
+                <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] p-3.5 border border-[rgb(var(--bn-line))]">
+                  <p className="font-bold text-[rgb(var(--bn-text))]">Account Status</p>
+                  <p className="mt-1 text-[rgb(var(--bn-text))]">
                     {userId ? 'Active BLIPNUVIA Account' : 'Sign in required'}
                   </p>
                 </div>
-                <div className="rounded-2xl bg-[#260607]/80 p-3.5 border border-[#94635E]/70">
-                  <p className="font-bold text-[#FFFFFF]">Audience & Content</p>
-                  <p className="mt-1 text-[#E8CFCB]">
+                <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] p-3.5 border border-[rgb(var(--bn-line))]">
+                  <p className="font-bold text-[rgb(var(--bn-text))]">Audience & Content</p>
+                  <p className="mt-1 text-[rgb(var(--bn-text))]">
                     {myFollowersCount} followers · {myPosts.length} published posts
                   </p>
                 </div>
@@ -8456,10 +8547,10 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
           {/* SCREEN 7: CREATOR WALLET */}
           {screen === 'wallet' && (
-            <div className="bg-[#67100C] border border-[#94635E]/70 rounded-3xl p-5 space-y-3">
-              <h2 className="text-lg font-extrabold text-[#FFFFFF]">Creator Wallet</h2>
-              <p className="text-2xl font-extrabold text-[#FFA82A]">$0.00</p>
-              <p className="text-xs text-[#C9A09B]">
+            <div className="bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] rounded-3xl p-5 space-y-3">
+              <h2 className="text-lg font-extrabold text-[rgb(var(--bn-text))]">Creator Wallet</h2>
+              <p className="text-2xl font-extrabold text-[rgb(var(--bn-jade))]">$0.00</p>
+              <p className="text-xs text-[rgb(var(--bn-muted))]">
                 No payment gateway or payout transactions have been recorded for this account yet.
               </p>
             </div>
@@ -8467,38 +8558,39 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
           {/* SCREEN 8: COMPREHENSIVE SETTINGS AND PRIVACY */}
           {screen === 'settings' && (
-            <div className="bg-[#67100C] border border-[#94635E]/70 rounded-3xl p-5 space-y-5">
+            <div className="bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] rounded-3xl p-5 space-y-5">
               <div className="flex items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2">
                   {activeSettingsSection !== 'overview' && (
                     <button
                       type="button"
                       onClick={() => setActiveSettingsSection('overview')}
-                      className="px-3 py-1 rounded-full bg-white/10 text-xs font-bold text-[#FFFFFF]"
+                      className="px-3 py-1 rounded-full bg-[rgb(var(--bn-text)/0.1)] text-xs font-bold text-[rgb(var(--bn-text))]"
                     >
                       ← All
                     </button>
                   )}
-                  <h2 className="text-lg font-extrabold text-[#FFFFFF]">Settings and Privacy</h2>
+                  <h2 className="text-lg font-extrabold text-[rgb(var(--bn-text))]">Settings and Privacy</h2>
                 </div>
                 {userId && (
                   <button
                     type="button"
                     onClick={handleSignOut}
-                    className="px-3.5 py-1.5 rounded-full bg-[#FFA82A]/15 text-[#FFA82A] border border-[#FFA82A]/30 text-xs font-bold"
+                    className="px-3.5 py-1.5 rounded-full bg-[rgb(var(--bn-jade)/0.15)] text-[rgb(var(--bn-jade))] border border-[rgb(var(--bn-jade)/0.3)] text-xs font-bold"
                   >
                     Log Out
                   </button>
                 )}
               </div>
               {settingsSavedBanner && (
-                <p className="text-xs font-bold text-[#FFFFFF] bg-gradient-to-r from-[#FFA82A]/25 to-[#FE7253]/25 border border-[#FFA82A]/40 px-3.5 py-2 rounded-2xl">
+                <p className="text-xs font-bold text-[rgb(var(--bn-text))] bg-gradient-to-r from-[rgb(var(--bn-jade)/0.25)] to-[rgb(var(--bn-jade)/0.25)] border border-[rgb(var(--bn-jade)/0.4)] px-3.5 py-2 rounded-2xl">
                   {settingsSavedBanner}
                 </p>
               )}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {[
                   { id: 'overview', label: 'Edit Profile & Account', icon: UserRound },
+                  { id: 'appearance', label: 'Appearance', icon: Palette },
                   { id: 'privacy', label: 'Privacy', icon: Lock },
                   { id: 'content', label: 'Content Preferences', icon: Sliders },
                   { id: 'notifications', label: 'Notifications', icon: Bell },
@@ -8520,21 +8612,23 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       onClick={() => setActiveSettingsSection(sec.id)}
                       className={`flex items-center gap-2 p-2.5 rounded-2xl text-xs font-bold text-left border transition ${
                         active
-                          ? 'bg-gradient-to-r from-[#FFA82A]/25 to-[#FE7253]/25 border-[#FFA82A] text-[#FFFFFF]'
-                          : 'bg-[#260607]/80 border-[#94635E]/70 text-[#E8CFCB] hover:text-[#FFFFFF]'
+                          ? 'bg-gradient-to-r from-[rgb(var(--bn-jade)/0.25)] to-[rgb(var(--bn-jade)/0.25)] border-[rgb(var(--bn-jade))] text-[rgb(var(--bn-text))]'
+                          : 'bg-[rgb(var(--bn-bg)/0.8)] border-[rgb(var(--bn-line))] text-[rgb(var(--bn-text))] hover:text-[rgb(var(--bn-text))]'
                       }`}
                     >
-                      <IconComp size={14} className="text-[#FFA82A] shrink-0" />
+                      <IconComp size={14} className="text-[rgb(var(--bn-jade))] shrink-0" />
                       <span className="truncate">{sec.label}</span>
                     </button>
                   );
                 })}
               </div>
 
+              {activeSettingsSection === 'appearance' && <AppearancePicker onChoose={chooseAppearance} />}
+
               {activeSettingsSection === 'canvas' && <LivingCanvasPicker />}
 
               {activeSettingsSection === 'policies' && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-[#94635E]/70 pt-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-[rgb(var(--bn-line))] pt-3">
                   {[
                     ['about', 'About BlipNuvia'],
                     ['features', 'Explore Our Features'],
@@ -8546,38 +8640,38 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     ['deletion', 'Account Deletion Policy'],
                   ].map(([view, label]) => (
                     <button key={view} type="button" onClick={() => { setActiveInfoView(view as typeof activeInfoView); setScreen('info'); }}
-                      className="rounded-xl border border-[#94635E] bg-[#260607]/80 px-3 py-2 text-left text-xs font-bold text-[#FFA82A]">
+                      className="rounded-xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-3 py-2 text-left text-xs font-bold text-[rgb(var(--bn-jade))]">
                       {label}
                     </button>
                   ))}
                 </div>
               )}
               {activeSettingsSection === 'overview' && (
-                <div className="space-y-4 pt-2 border-t border-[#94635E]/70">
-                  <h3 className="text-sm font-extrabold text-[#FFFFFF]">A. Account & Profile Details</h3>
+                <div className="space-y-4 pt-2 border-t border-[rgb(var(--bn-line))]">
+                  <h3 className="text-sm font-extrabold text-[rgb(var(--bn-text))]">A. Account & Profile Details</h3>
                   {!userId ? (
                     <button
                       type="button"
                       onClick={() => setShowAuthModal(true)}
-                      className="px-4 py-2 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] text-xs font-bold"
+                      className="px-4 py-2 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-xs font-bold"
                     >
                       Sign In to Edit Profile
                     </button>
                   ) : (
                     <form onSubmit={handleSaveSettings} className="space-y-3">
                       <div>
-                        <label className="block text-[11px] font-bold text-[#C9A09B] mb-1">
+                        <label className="block text-[11px] font-bold text-[rgb(var(--bn-muted))] mb-1">
                           Account Email
                         </label>
                         <input
                           type="text"
                           disabled
                           value={userEmail || ''}
-                          className="w-full rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 px-3.5 py-2 text-xs text-[#C9A09B]"
+                          className="w-full rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] px-3.5 py-2 text-xs text-[rgb(var(--bn-muted))]"
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-bold text-[#C9A09B] mb-1">
+                        <label className="block text-[11px] font-bold text-[rgb(var(--bn-muted))] mb-1">
                           Profile Category
                         </label>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -8589,8 +8683,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                                 onClick={() => setEditProfileType(pt)}
                                 className={`py-2 rounded-xl text-xs font-bold border ${
                                   editProfileType === pt
-                                    ? 'bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] border-transparent'
-                                    : 'bg-[#260607]/80 text-[#E8CFCB] border-[#94635E]'
+                                    ? 'bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] border-transparent'
+                                    : 'bg-[rgb(var(--bn-bg)/0.8)] text-[rgb(var(--bn-text))] border-[rgb(var(--bn-line))]'
                                 }`}
                               >
                                 {pt}
@@ -8601,47 +8695,47 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-[11px] font-bold text-[#C9A09B] mb-1">
+                          <label className="block text-[11px] font-bold text-[rgb(var(--bn-muted))] mb-1">
                             Profile Picture
                           </label>
                           <input
                             type="file"
                             accept="image/*"
                             onChange={(e) => setAvatarFile(e.target.files?.[0] || null)}
-                            className="w-full text-xs text-[#E8CFCB]"
+                            className="w-full text-xs text-[rgb(var(--bn-text))]"
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-bold text-[#C9A09B] mb-1">Profile Banner</label>
+                          <label className="block text-[11px] font-bold text-[rgb(var(--bn-muted))] mb-1">Profile Banner</label>
                           <div className="mb-2 grid grid-cols-2 gap-2">
-                            <button type="button" onClick={() => setProfileBannerMode('static')} className={`rounded-xl border px-3 py-2 text-xs font-bold ${profileBannerMode === 'static' ? 'border-[#FFA82A] bg-[#FFA82A]/15 text-[#FFA82A]' : 'border-[#94635E] bg-black text-[#E8CFCB]'}`}>Static Cover</button>
-                            <button type="button" onClick={() => setProfileBannerMode('live')} className={`rounded-xl border px-3 py-2 text-xs font-bold ${profileBannerMode === 'live' ? 'border-[#FFA82A] bg-[#FFA82A]/15 text-[#FFA82A]' : 'border-[#94635E] bg-black text-[#E8CFCB]'}`}>Live Video</button>
+                            <button type="button" onClick={() => setProfileBannerMode('static')} className={`rounded-xl border px-3 py-2 text-xs font-bold ${profileBannerMode === 'static' ? 'border-[rgb(var(--bn-jade))] bg-[rgb(var(--bn-jade)/0.15)] text-[rgb(var(--bn-jade))]' : 'border-[rgb(var(--bn-line))] bg-black text-[rgb(var(--bn-text))]'}`}>Static Cover</button>
+                            <button type="button" onClick={() => setProfileBannerMode('live')} className={`rounded-xl border px-3 py-2 text-xs font-bold ${profileBannerMode === 'live' ? 'border-[rgb(var(--bn-jade))] bg-[rgb(var(--bn-jade)/0.15)] text-[rgb(var(--bn-jade))]' : 'border-[rgb(var(--bn-line))] bg-black text-[rgb(var(--bn-text))]'}`}>Live Video</button>
                           </div>
-                          {profileBannerMode === 'static' && <input type="file" accept="image/*" onChange={(e) => setCoverFile(e.target.files?.[0] || null)} className="w-full text-xs text-[#E8CFCB]" />}
+                          {profileBannerMode === 'static' && <input type="file" accept="image/*" onChange={(e) => setCoverFile(e.target.files?.[0] || null)} className="w-full text-xs text-[rgb(var(--bn-text))]" />}
                           {profileBannerMode === 'live' && <>
-                            <input ref={profileBannerVideoInputRef} type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" onChange={(e) => handleProfileBannerVideoSelect(e.target.files?.[0])} className="w-full text-xs text-[#E8CFCB]" />
-                            <p className="mt-1 text-[10px] text-[#C9A09B]">Banner video: up to 15 seconds and 50 MB maximum by default. Video is saved to your BLIPNUVIA profile.</p>
-                            {profileBannerVideoPreview && <div className="mt-3 overflow-hidden rounded-xl border border-[#94635E] bg-black"><video src={profileBannerVideoPreview} autoPlay loop muted playsInline preload="metadata" className="h-28 w-full object-cover" /><button type="button" onClick={() => { setProfileBannerVideo(null); setProfileBannerVideoPreview(''); setProfileBannerMode('static'); if (profileBannerVideoInputRef.current) profileBannerVideoInputRef.current.value = ''; }} className="w-full border-t border-[#94635E] px-3 py-2 text-left text-[10px] font-bold text-[#FFA82A]">Remove video and use static cover</button></div>}
-                            {profileBannerVideoError && <p role="alert" className="mt-2 text-[11px] text-red-400">{profileBannerVideoError}</p>}
+                            <input ref={profileBannerVideoInputRef} type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" onChange={(e) => handleProfileBannerVideoSelect(e.target.files?.[0])} className="w-full text-xs text-[rgb(var(--bn-text))]" />
+                            <p className="mt-1 text-[10px] text-[rgb(var(--bn-muted))]">Banner video: up to 15 seconds and 50 MB maximum by default. Video is saved to your BLIPNUVIA profile.</p>
+                            {profileBannerVideoPreview && <div className="mt-3 overflow-hidden rounded-xl border border-[rgb(var(--bn-line))] bg-black"><video src={profileBannerVideoPreview} autoPlay loop muted playsInline preload="metadata" className="h-28 w-full object-cover" /><button type="button" onClick={() => { setProfileBannerVideo(null); setProfileBannerVideoPreview(''); setProfileBannerMode('static'); if (profileBannerVideoInputRef.current) profileBannerVideoInputRef.current.value = ''; }} className="w-full border-t border-[rgb(var(--bn-line))] px-3 py-2 text-left text-[10px] font-bold text-[rgb(var(--bn-jade))]">Remove video and use static cover</button></div>}
+                            {profileBannerVideoError && <p role="alert" className="mt-2 text-[11px] text-[rgb(var(--bn-danger))]">{profileBannerVideoError}</p>}
                           </>}
-                          <label className="mt-3 block text-[11px] font-bold text-[#C9A09B] mb-1">Static Cover Photo</label>
+                          <label className="mt-3 block text-[11px] font-bold text-[rgb(var(--bn-muted))] mb-1">Static Cover Photo</label>
                           {coverPreviewUrl && (
-                            <div className="mt-3 space-y-3 rounded-2xl border border-[#94635E] bg-[#67100C] p-3">
+                            <div className="mt-3 space-y-3 rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-card))] p-3">
                               <div className="flex items-center justify-between gap-2.5">
-                                <span className="text-[11px] font-extrabold text-white">Adjust cover crop</span>
-                                <button type="button" onClick={() => { setCoverCropZoom(1); setCoverCropX(50); setCoverCropY(50); }} className="text-[10px] font-bold text-[#FFA82A]">Reset</button>
+                                <span className="text-[11px] font-extrabold text-[rgb(var(--bn-text))]">Adjust cover crop</span>
+                                <button type="button" onClick={() => { setCoverCropZoom(1); setCoverCropX(50); setCoverCropY(50); }} className="text-[10px] font-bold text-[rgb(var(--bn-jade))]">Reset</button>
                               </div>
-                              <div className="h-28 overflow-hidden rounded-xl border border-[#94635E] bg-black">
+                              <div className="h-28 overflow-hidden rounded-xl border border-[rgb(var(--bn-line))] bg-black">
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img src={coverPreviewUrl} alt="Cover crop preview" className="h-full w-full object-cover" style={{ objectPosition: `${coverCropX}% ${coverCropY}%`, transform: `scale(${coverCropZoom})` }} />
                               </div>
-                              <label className="block text-[10px] font-semibold text-[#E8CFCB]">Zoom · {coverCropZoom.toFixed(1)}×</label>
-                              <input type="range" min="1" max="2.5" step="0.1" value={coverCropZoom} onChange={(e) => setCoverCropZoom(Number(e.target.value))} className="w-full accent-[#FFA82A]" />
-                              <label className="block text-[10px] font-semibold text-[#E8CFCB]">Horizontal position</label>
-                              <input type="range" min="0" max="100" value={coverCropX} onChange={(e) => setCoverCropX(Number(e.target.value))} className="w-full accent-[#FFA82A]" />
-                              <label className="block text-[10px] font-semibold text-[#E8CFCB]">Vertical position</label>
-                              <input type="range" min="0" max="100" value={coverCropY} onChange={(e) => setCoverCropY(Number(e.target.value))} className="w-full accent-[#FFA82A]" />
-                              <p className="text-[10px] leading-relaxed text-[#C9A09B]">Preview the framing here. The adjusted crop is applied before your cover is uploaded.</p>
+                              <label className="block text-[10px] font-semibold text-[rgb(var(--bn-text))]">Zoom · {coverCropZoom.toFixed(1)}×</label>
+                              <input type="range" min="1" max="2.5" step="0.1" value={coverCropZoom} onChange={(e) => setCoverCropZoom(Number(e.target.value))} className="w-full accent-[rgb(var(--bn-jade))]" />
+                              <label className="block text-[10px] font-semibold text-[rgb(var(--bn-text))]">Horizontal position</label>
+                              <input type="range" min="0" max="100" value={coverCropX} onChange={(e) => setCoverCropX(Number(e.target.value))} className="w-full accent-[rgb(var(--bn-jade))]" />
+                              <label className="block text-[10px] font-semibold text-[rgb(var(--bn-text))]">Vertical position</label>
+                              <input type="range" min="0" max="100" value={coverCropY} onChange={(e) => setCoverCropY(Number(e.target.value))} className="w-full accent-[rgb(var(--bn-jade))]" />
+                              <p className="text-[10px] leading-relaxed text-[rgb(var(--bn-muted))]">Preview the framing here. The adjusted crop is applied before your cover is uploaded.</p>
                             </div>
                           )}
                         </div>
@@ -8651,28 +8745,28 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         value={editFullName}
                         onChange={(e) => setEditFullName(e.target.value)}
                         placeholder="Display Name / Business Name"
-                        className="w-full rounded-2xl border border-[#94635E] bg-[#260607]/80 px-3.5 py-2 text-sm text-[#FFFFFF]"
+                        className="w-full rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-3.5 py-2 text-sm text-[rgb(var(--bn-text))]"
                       />
                       <input
                         type="text"
                         value={editHandle}
                         onChange={(e) => setEditHandle(e.target.value)}
                         placeholder="Username (without @)"
-                        className="w-full rounded-2xl border border-[#94635E] bg-[#260607]/80 px-3.5 py-2 text-sm text-[#FFFFFF]"
+                        className="w-full rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-3.5 py-2 text-sm text-[rgb(var(--bn-text))]"
                       />
                       <textarea
                         rows={2}
                         value={editBio}
                         onChange={(e) => setEditBio(e.target.value)}
                         placeholder="Short Bio"
-                        className="w-full rounded-2xl border border-[#94635E] bg-[#260607]/80 px-3.5 py-2 text-sm text-[#FFFFFF]"
+                        className="w-full rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-3.5 py-2 text-sm text-[rgb(var(--bn-text))]"
                       />
                       <textarea
                         rows={2}
                         value={editAbout}
                         onChange={(e) => setEditAbout(e.target.value)}
                         placeholder="About section (services, background, or mission)"
-                        className="w-full rounded-2xl border border-[#94635E] bg-[#260607]/80 px-3.5 py-2 text-sm text-[#FFFFFF]"
+                        className="w-full rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-3.5 py-2 text-sm text-[rgb(var(--bn-text))]"
                       />
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <input
@@ -8680,20 +8774,20 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           value={editLocation}
                           onChange={(e) => setEditLocation(e.target.value)}
                           placeholder="Location (optional)"
-                          className="w-full rounded-2xl border border-[#94635E] bg-[#260607]/80 px-3.5 py-2 text-xs text-[#FFFFFF]"
+                          className="w-full rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-3.5 py-2 text-xs text-[rgb(var(--bn-text))]"
                         />
                         <input
                           type="url"
                           value={editWebsite}
                           onChange={(e) => setEditWebsite(e.target.value)}
                           placeholder="Website or external link (https://...)"
-                          className="w-full rounded-2xl border border-[#94635E] bg-[#260607]/80 px-3.5 py-2 text-xs text-[#FFFFFF]"
+                          className="w-full rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-3.5 py-2 text-xs text-[rgb(var(--bn-text))]"
                         />
                       </div>
                       <button
                         type="submit"
                         disabled={savingSettings}
-                        className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] text-xs font-bold disabled:opacity-50"
+                        className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-xs font-bold disabled:opacity-50"
                       >
                         {savingSettings ? 'Saving...' : 'Save Changes'}
                       </button>
@@ -8703,34 +8797,34 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               )}
 
               {activeSettingsSection === 'overview' && userId && (
-                <section className="space-y-2 border-t border-[#94635E]/70 pt-4">
-                  <h3 className="text-sm font-extrabold text-[#FFFFFF]">Account Management</h3>
-                  <p className="text-xs text-[#E8CFCB]">Manage access to your BlipNuvia account. Account deletion is permanent.</p>
+                <section className="space-y-2 border-t border-[rgb(var(--bn-line))] pt-4">
+                  <h3 className="text-sm font-extrabold text-[rgb(var(--bn-text))]">Account Management</h3>
+                  <p className="text-xs text-[rgb(var(--bn-text))]">Manage access to your BlipNuvia account. Account deletion is permanent.</p>
                   <button type="button" onClick={() => setDeleteAccountOpen(true)}
-                    className="rounded-full border border-red-500/60 px-4 py-2 text-xs font-bold text-red-300">
+                    className="rounded-full border border-red-500/60 px-4 py-2 text-xs font-bold text-[rgb(var(--bn-danger))]">
                     Delete Account
                   </button>
                 </section>
               )}
               {activeSettingsSection === 'privacy' && (
-                <div className="space-y-3 pt-2 border-t border-[#94635E]/70 text-xs">
-                  <h3 className="text-sm font-extrabold text-[#FFFFFF]">B. Privacy</h3>
-                  <label className="flex items-center justify-between rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 p-3.5">
+                <div className="space-y-3 pt-2 border-t border-[rgb(var(--bn-line))] text-xs">
+                  <h3 className="text-sm font-extrabold text-[rgb(var(--bn-text))]">B. Privacy</h3>
+                  <label className="flex items-center justify-between rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-3.5">
                     <div>
-                      <p className="font-bold text-[#FFFFFF]">Private Account</p>
-                      <p className="text-[11px] text-[#C9A09B]">Only approved followers can see your posts</p>
+                      <p className="font-bold text-[rgb(var(--bn-text))]">Private Account</p>
+                      <p className="text-[11px] text-[rgb(var(--bn-muted))]">Only approved followers can see your posts</p>
                     </div>
                     <input
                       type="checkbox"
                       checked={userSettings.isPrivateAccount}
                       onChange={(e) => updateUserSettings({ isPrivateAccount: e.target.checked })}
-                      className="accent-[#FFA82A] h-4 w-4"
+                      className="accent-[rgb(var(--bn-jade))] h-4 w-4"
                     />
                   </label>
-                  <div className="rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 p-3.5 flex items-center justify-between gap-2">
+                  <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-3.5 flex items-center justify-between gap-2">
                     <div>
-                      <p className="font-bold text-[#FFFFFF]">Following List Visibility</p>
-                      <p className="text-[11px] text-[#C9A09B]">Who can see who you follow</p>
+                      <p className="font-bold text-[rgb(var(--bn-text))]">Following List Visibility</p>
+                      <p className="text-[11px] text-[rgb(var(--bn-muted))]">Who can see who you follow</p>
                     </div>
                     <select
                       value={userSettings.followingListVisibility}
@@ -8739,17 +8833,17 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           followingListVisibility: e.target.value as ListVisibilityOption,
                         })
                       }
-                      className="rounded-full bg-[#67100C] border border-[#94635E] px-3 py-1.5 text-xs text-[#FFFFFF]"
+                      className="rounded-full bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] px-3 py-1.5 text-xs text-[rgb(var(--bn-text))]"
                     >
                       <option value="everyone">Everyone</option>
                       <option value="followers">Friends / Followers</option>
                       <option value="only_me">Only me</option>
                     </select>
                   </div>
-                  <div className="rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 p-3.5 flex items-center justify-between gap-2">
+                  <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-3.5 flex items-center justify-between gap-2">
                     <div>
-                      <p className="font-bold text-[#FFFFFF]">Liked Posts Visibility</p>
-                      <p className="text-[11px] text-[#C9A09B]">Who can view your Liked tab</p>
+                      <p className="font-bold text-[rgb(var(--bn-text))]">Liked Posts Visibility</p>
+                      <p className="text-[11px] text-[rgb(var(--bn-muted))]">Who can view your Liked tab</p>
                     </div>
                     <select
                       value={userSettings.likedPostsVisibility}
@@ -8758,7 +8852,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           likedPostsVisibility: e.target.value as LikedVisibilityOption,
                         })
                       }
-                      className="rounded-full bg-[#67100C] border border-[#94635E] px-3 py-1.5 text-xs text-[#FFFFFF]"
+                      className="rounded-full bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] px-3 py-1.5 text-xs text-[rgb(var(--bn-text))]"
                     >
                       <option value="everyone">Everyone</option>
                       <option value="only_me">Only me</option>
@@ -8768,10 +8862,10 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               )}
 
               {activeSettingsSection === 'content' && (
-                <div className="space-y-3 pt-2 border-t border-[#94635E]/70 text-xs">
-                  <h3 className="text-sm font-extrabold text-[#FFFFFF]">C. Content Preferences</h3>
-                  <div className="rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 p-3.5 space-y-2">
-                    <p className="font-bold text-[#FFFFFF]">Preferred Topics for For You</p>
+                <div className="space-y-3 pt-2 border-t border-[rgb(var(--bn-line))] text-xs">
+                  <h3 className="text-sm font-extrabold text-[rgb(var(--bn-text))]">C. Content Preferences</h3>
+                  <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-3.5 space-y-2">
+                    <p className="font-bold text-[rgb(var(--bn-text))]">Preferred Topics for For You</p>
                     <div className="flex flex-wrap gap-2">
                       {['Technology', 'Creativity', 'Community', 'Education', 'Business', 'Lifestyle'].map(
                         (topic) => {
@@ -8789,8 +8883,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                               }
                               className={`px-3 py-1 rounded-full font-bold ${
                                 selected
-                                  ? 'bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607]'
-                                  : 'bg-[#67100C] text-[#C9A09B] border border-[#94635E]/70'
+                                  ? 'bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))]'
+                                  : 'bg-[rgb(var(--bn-card))] text-[rgb(var(--bn-muted))] border border-[rgb(var(--bn-line))]'
                               }`}
                             >
                               #{topic}
@@ -8800,15 +8894,15 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       )}
                     </div>
                   </div>
-                  <div className="rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 p-3.5 space-y-2">
-                    <p className="font-bold text-[#FFFFFF]">Filtered Keywords</p>
+                  <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-3.5 space-y-2">
+                    <p className="font-bold text-[rgb(var(--bn-text))]">Filtered Keywords</p>
                     <div className="flex gap-2">
                       <input
                         type="text"
                         value={newMutedKeyword}
                         onChange={(e) => setNewMutedKeyword(e.target.value)}
                         placeholder="Hide posts containing word or #hashtag..."
-                        className="flex-1 rounded-full bg-[#67100C] border border-[#94635E] px-3.5 py-1.5 text-xs text-[#FFFFFF]"
+                        className="flex-1 rounded-full bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] px-3.5 py-1.5 text-xs text-[rgb(var(--bn-text))]"
                       />
                       <button
                         type="button"
@@ -8820,7 +8914,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           });
                           setNewMutedKeyword('');
                         }}
-                        className="px-3.5 py-1.5 rounded-full bg-[#FE7253] text-[#260607] font-bold"
+                        className="px-3.5 py-1.5 rounded-full bg-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] font-bold"
                       >
                         Add
                       </button>
@@ -8830,10 +8924,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               )}
 
               {activeSettingsSection !== 'overview' &&
+                activeSettingsSection !== 'appearance' &&
                 activeSettingsSection !== 'privacy' &&
                 activeSettingsSection !== 'content' && (
-                  <div className="rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 p-4 text-xs text-[#E8CFCB] space-y-2">
-                    <p className="font-bold text-[#FFFFFF] capitalize">
+                  <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-4 text-xs text-[rgb(var(--bn-text))] space-y-2">
+                    <p className="font-bold text-[rgb(var(--bn-text))] capitalize">
                       {activeSettingsSection} Preferences
                     </p>
                     <p>
@@ -8842,11 +8937,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   </div>
                 )}
 
-              <div className="pt-3 border-t border-[#94635E]/70 flex flex-wrap gap-2">
+              <div className="pt-3 border-t border-[rgb(var(--bn-line))] flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => setShowSwitchAccountModal(true)}
-                  className="px-4 py-2 rounded-full bg-[#260607]/80 border border-[#94635E] text-xs font-bold text-[#FFFFFF] hover:border-[#FE7253]"
+                  className="px-4 py-2 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] text-xs font-bold text-[rgb(var(--bn-text))] hover:border-[rgb(var(--bn-jade))]"
                 >
                   Switch Account
                 </button>
@@ -8854,7 +8949,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   <button
                     type="button"
                     onClick={handleSignOut}
-                    className="px-4 py-2 rounded-full bg-[#FFA82A]/15 border border-[#FFA82A]/35 text-xs font-bold text-[#FFA82A]"
+                    className="px-4 py-2 rounded-full bg-[rgb(var(--bn-jade)/0.15)] border border-[rgb(var(--bn-jade)/0.35)] text-xs font-bold text-[rgb(var(--bn-jade))]"
                   >
                     Log Out
                   </button>
@@ -8865,11 +8960,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
           {/* INBOX SCREEN */}
           {screen === 'inbox' && (
-            <div className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col overflow-y-auto bg-[#260607] px-0 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)]">
-              <div className="sticky top-0 z-20 mx-0 flex items-center justify-between gap-3 border-b border-[#FFA82A]/20 bg-[rgba(38,6,7,0.94)] px-4 py-3 backdrop-blur-2xl">
+            <div className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col overflow-y-auto bg-[rgb(var(--bn-bg))] px-0 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+              <div className="sticky top-0 z-20 mx-0 flex items-center justify-between gap-3 border-b border-[rgb(var(--bn-jade)/0.2)] bg-[rgb(var(--bn-bg)/0.94)] px-4 py-3 backdrop-blur-2xl">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <BlipNuviaOrbitalBLogo iconOnly size={36} />
-                  <span className="min-w-0"><span className="block text-base font-extrabold tracking-tight text-white">{inboxSection === 'contacts' ? 'Blip Space' : inboxSection === 'calls' ? 'Voice Calls' : inboxSection === 'video' ? 'Video Calls' : 'Messages'}</span><span className="block text-[9px] font-semibold tracking-[0.08em] text-[#FFA82A]">Connect • Belong</span></span>
+                  <span className="min-w-0"><span className="block text-base font-extrabold tracking-tight text-[rgb(var(--bn-text))]">{inboxSection === 'contacts' ? 'Blip Space' : inboxSection === 'calls' ? 'Voice Calls' : inboxSection === 'video' ? 'Video Calls' : 'Messages'}</span><span className="block text-[9px] font-semibold tracking-[0.08em] text-[rgb(var(--bn-jade))]">Connect • Belong</span></span>
                 </div>
                 {!activeConversationHandle ? (
                   <div className="flex items-center gap-2">
@@ -8884,18 +8979,18 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         setInboxSection('contacts');
                         setBlipSpaceSearchQuery('');
                       }
-                    }} className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FE7253] text-[#260607] shadow-[0_0_16px_rgba(255,168,42,0.22)]">{inboxSection === 'contacts' ? <UserPlus size={19} /> : <Pencil size={18} />}</button>
-                    <button type="button" aria-label="Inbox options" onClick={() => inboxSection === 'contacts' ? setShowBlipSpaceManagementMenu((value) => !value) : setShowChatThreeDotMenu((value) => !value)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#94635E] bg-[#67100C] text-white"><MoreVertical size={18} /></button>
+                    }} className="flex h-10 w-10 items-center justify-center rounded-full bg-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] shadow-[0_0_16px_rgb(var(--bn-jade)/0.22)]">{inboxSection === 'contacts' ? <UserPlus size={19} /> : <Pencil size={18} />}</button>
+                    <button type="button" aria-label="Inbox options" onClick={() => inboxSection === 'contacts' ? setShowBlipSpaceManagementMenu((value) => !value) : setShowChatThreeDotMenu((value) => !value)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-card))] text-[rgb(var(--bn-text))]"><MoreVertical size={18} /></button>
                   </div>
-                ) : <button type="button" onClick={() => { setActiveConversationHandle(''); setShowChatThreeDotMenu(false); setShowWallpaperPicker(false); }} className="rounded-full border border-[#FFA82A]/40 px-3 py-2 text-xs font-bold text-[#FFA82A]">← Inbox</button>}
+                ) : <button type="button" onClick={() => { setActiveConversationHandle(''); setShowChatThreeDotMenu(false); setShowWallpaperPicker(false); }} className="rounded-full border border-[rgb(var(--bn-jade)/0.4)] px-3 py-2 text-xs font-bold text-[rgb(var(--bn-jade))]">← Inbox</button>}
               </div>
 
               {!activeConversationHandle && userId && (
-                <nav aria-label="Inbox sections" className="fixed bottom-[calc(5.45rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex h-[66px] w-[min(74vw,420px)] -translate-x-1/2 items-center justify-between gap-0.5 rounded-full border border-[#FFA82A]/25 bg-[rgba(38,6,7,0.56)] px-2 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.32),0_0_18px_rgba(255,168,42,0.08)] backdrop-blur-xl md:bottom-5">
+                <nav aria-label="Inbox sections" className="fixed bottom-[calc(5.45rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex h-[66px] w-[min(74vw,420px)] -translate-x-1/2 items-center justify-between gap-0.5 rounded-full border border-[rgb(var(--bn-jade)/0.25)] bg-[rgb(var(--bn-bg)/0.56)] px-2 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.32),0_0_18px_rgb(var(--bn-jade)/0.08)] backdrop-blur-xl md:bottom-5">
                   {([{ id: 'chats', label: 'Messages', Icon: MessageCircle }, { id: 'contacts', label: 'Blip Space', Icon: Users }, { id: 'calls', label: 'Voice Calls', Icon: Phone }, { id: 'video', label: 'Video Calls', Icon: Video }] as const).map(({ id, label, Icon }) => {
                     const active = inboxSection === id;
                     return (
-                      <button key={id} type="button" onClick={() => { setInboxSection(id); setInboxSearchQuery(''); setShowInboxSearch(false); }} aria-label={label} aria-current={active ? 'page' : undefined} className={`relative flex h-10 min-w-0 items-center justify-center rounded-full transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFA82A] ${active ? 'gap-1.5 bg-[#FFA82A]/15 px-2 text-[#FFA82A] shadow-[inset_0_0_0_1px_rgba(255,168,42,0.28),0_0_14px_rgba(255,168,42,0.12)]' : 'w-9 px-0 text-[#E8CFCB] hover:bg-white/[0.06] hover:text-white'}`}>
+                      <button key={id} type="button" onClick={() => { setInboxSection(id); setInboxSearchQuery(''); setShowInboxSearch(false); }} aria-label={label} aria-current={active ? 'page' : undefined} className={`relative flex h-10 min-w-0 items-center justify-center rounded-full transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--bn-jade))] ${active ? 'gap-1.5 bg-[rgb(var(--bn-jade)/0.15)] px-2 text-[rgb(var(--bn-jade))] shadow-[inset_0_0_0_1px_rgb(var(--bn-jade)/0.28),0_0_14px_rgb(var(--bn-jade)/0.12)]' : 'w-9 px-0 text-[rgb(var(--bn-text))] hover:bg-[rgb(var(--bn-text)/0.06)] hover:text-[rgb(var(--bn-text))]'}`}>
                         <Icon size={19} strokeWidth={active ? 2.3 : 1.9} />
                         {active && <span className="whitespace-nowrap text-[10px] font-bold">{label}</span>}
                       </button>
@@ -8905,11 +9000,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               )}
               {!userId ? (
                 <div className="text-center py-6 space-y-2">
-                  <p className="text-xs text-[#E8CFCB]">Sign in to view and send messages.</p>
+                  <p className="text-xs text-[rgb(var(--bn-text))]">Sign in to view and send messages.</p>
                   <button
                     type="button"
                     onClick={() => setShowAuthModal(true)}
-                    className="px-4 py-2 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] text-xs font-bold"
+                    className="px-4 py-2 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-xs font-bold"
                   >
                     Sign In
                   </button>
@@ -8919,90 +9014,90 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   {inboxSection === 'contacts' ? (
                     <section className="mx-auto min-h-0 w-full max-w-3xl flex-1 space-y-4 overflow-y-auto px-4 pb-36 pt-4 sm:px-6">
                       <div className="relative">
-                        <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#C9A09B]" />
-                        <input value={blipSpaceSearchQuery} onChange={(event) => setBlipSpaceSearchQuery(event.target.value)} placeholder="Search people or contacts..." aria-label="Search Blip Space contacts" className="w-full rounded-full border border-[#FFA82A]/25 bg-[#67100C]/90 py-2.5 pl-10 pr-11 text-[13px] text-white outline-none transition duration-200 focus:border-[#FFA82A] focus:shadow-[0_0_18px_rgba(255,168,42,0.16)] sm:py-3 sm:text-sm" />
+                        <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[rgb(var(--bn-muted))]" />
+                        <input value={blipSpaceSearchQuery} onChange={(event) => setBlipSpaceSearchQuery(event.target.value)} placeholder="Search people or contacts..." aria-label="Search Blip Space contacts" className="w-full rounded-full border border-[rgb(var(--bn-jade)/0.25)] bg-[rgb(var(--bn-card)/0.9)] py-2.5 pl-10 pr-11 text-[13px] text-[rgb(var(--bn-text))] outline-none transition duration-200 focus:border-[rgb(var(--bn-jade))] focus:shadow-[0_0_18px_rgb(var(--bn-jade)/0.16)] sm:py-3 sm:text-sm" />
                         {blipSpaceSearchQuery ? (
                           <button
                             type="button"
                             aria-label="Clear people search"
                             onClick={() => setBlipSpaceSearchQuery('')}
-                            className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#FFA82A] hover:bg-[#FFA82A]/10"
+                            className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[rgb(var(--bn-jade))] hover:bg-[rgb(var(--bn-jade)/0.1)]"
                           >
                             <X size={15} />
                           </button>
                         ) : null}
                       </div>
                       <div className="flex w-full items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-                        {([{id:'all',label:'All'},{id:'blipnuvia',label:'BLIPNUVIA'},{id:'phone',label:'Phone Contacts'},{id:'favourites',label:'Favourites'}] as const).map((item) => <button key={item.id} type="button" onClick={() => setBlipSpaceFilter(item.id)} className={`shrink-0 rounded-full px-3.5 py-2.5 text-[11px] font-bold transition ${blipSpaceFilter === item.id ? 'bg-[#FE7253] text-[#260607]' : 'bg-[#3A0A09] text-[#E8CFCB] hover:text-white'}`}>{item.label}</button>)}
+                        {([{id:'all',label:'All'},{id:'blipnuvia',label:'BLIPNUVIA'},{id:'phone',label:'Phone Contacts'},{id:'favourites',label:'Favourites'}] as const).map((item) => <button key={item.id} type="button" onClick={() => setBlipSpaceFilter(item.id)} className={`shrink-0 rounded-full px-3.5 py-2.5 text-[11px] font-bold transition ${blipSpaceFilter === item.id ? 'bg-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))]' : 'bg-[rgb(var(--bn-soft))] text-[rgb(var(--bn-text))] hover:text-[rgb(var(--bn-text))]'}`}>{item.label}</button>)}
                       </div>
-                      <div className="divide-y divide-[#67100C]">
+                      <div className="divide-y divide-[rgb(var(--bn-card))]">
                         {profiles.filter((person) => (blipSpaceFilter === 'all' || blipSpaceFilter === 'blipnuvia') && person.id !== userId && `${person.full_name || ''} ${person.handle || ''}`.toLowerCase().includes(blipSpaceSearchQuery.trim().toLowerCase())).map((person) => (
                           <div key={person.id} className="flex items-center gap-3 py-3">
-                            <button type="button" onClick={() => openAvatarQuickActions(person.id)} aria-label={`Quick actions for ${person.full_name || person.handle || 'user'}`} className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#94635E] bg-[#3A0A09] text-xs font-bold text-white">
+                            <button type="button" onClick={() => openAvatarQuickActions(person.id)} aria-label={`Quick actions for ${person.full_name || person.handle || 'user'}`} className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-soft))] text-xs font-bold text-[rgb(var(--bn-text))]">
                               {person.avatar_url ? <img src={person.avatar_url} alt="" className="h-full w-full object-cover" /> : getInitials(person.full_name, person.handle)}
                             </button>
                             <button type="button" onClick={() => openUserProfile(person.id)} className="min-w-0 flex-1 text-left">
-                              <p className="truncate text-sm font-bold text-white">{person.full_name || person.handle || 'BLIPNUVIA user'}</p>
-                              <p className="truncate text-[11px] text-[#C9A09B]">@{person.handle || 'username'}</p>
+                              <p className="truncate text-sm font-bold text-[rgb(var(--bn-text))]">{person.full_name || person.handle || 'BLIPNUVIA user'}</p>
+                              <p className="truncate text-[11px] text-[rgb(var(--bn-muted))]">@{person.handle || 'username'}</p>
                             </button>
-                            <button type="button" disabled={!person.handle} onClick={() => { if (!person.handle) return; setInboxSection('chats'); setActiveConversationHandle(person.handle); setMsgRecipientHandle(person.handle); setShowChatComposer(false); }} className="shrink-0 rounded-full bg-[#FE7253] px-3.5 py-2 text-[10px] font-extrabold text-[#260607] transition hover:bg-[#FE7253] disabled:cursor-not-allowed disabled:opacity-40">Message</button>
+                            <button type="button" disabled={!person.handle} onClick={() => { if (!person.handle) return; setInboxSection('chats'); setActiveConversationHandle(person.handle); setMsgRecipientHandle(person.handle); setShowChatComposer(false); }} className="shrink-0 rounded-full bg-[rgb(var(--bn-jade))] px-3.5 py-2 text-[10px] font-extrabold text-[rgb(var(--bn-on-jade))] transition hover:bg-[rgb(var(--bn-jade))] disabled:cursor-not-allowed disabled:opacity-40">Message</button>
                           </div>
                         ))}
-                        {savedLocalContacts.filter((contact) => blipSpaceFilter === 'all' || blipSpaceFilter === 'phone').filter((contact) => `${contact.firstName} ${contact.lastName} ${contact.phone} ${contact.username}`.toLowerCase().includes(blipSpaceSearchQuery.trim().toLowerCase())).map((contact) => <div key={contact.id} className="flex items-center gap-3 py-3"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#94635E] bg-[#3A0A09] text-[#FFA82A]"><UserRound size={19}/></span><span className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-white">{contact.firstName} {contact.lastName}</p><p className="truncate text-[11px] text-[#C9A09B]">{contact.username ? `@${contact.username}` : contact.phone}</p></span><button type="button" onClick={() => { if (contact.username) { setInboxSection('chats'); setActiveConversationHandle(contact.username); setMsgRecipientHandle(contact.username); setShowChatComposer(false); } else showToast('This phone contact is saved. BLIPNUVIA account matching and invitations will be enabled after secure phone verification is connected.'); }} className="shrink-0 rounded-full border border-[#FFA82A]/40 px-3.5 py-2 text-[10px] font-extrabold text-[#FFA82A]">{contact.username ? 'Message' : 'Invite'}</button></div>)}
+                        {savedLocalContacts.filter((contact) => blipSpaceFilter === 'all' || blipSpaceFilter === 'phone').filter((contact) => `${contact.firstName} ${contact.lastName} ${contact.phone} ${contact.username}`.toLowerCase().includes(blipSpaceSearchQuery.trim().toLowerCase())).map((contact) => <div key={contact.id} className="flex items-center gap-3 py-3"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-soft))] text-[rgb(var(--bn-jade))]"><UserRound size={19}/></span><span className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-[rgb(var(--bn-text))]">{contact.firstName} {contact.lastName}</p><p className="truncate text-[11px] text-[rgb(var(--bn-muted))]">{contact.username ? `@${contact.username}` : contact.phone}</p></span><button type="button" onClick={() => { if (contact.username) { setInboxSection('chats'); setActiveConversationHandle(contact.username); setMsgRecipientHandle(contact.username); setShowChatComposer(false); } else showToast('This phone contact is saved. BLIPNUVIA account matching and invitations will be enabled after secure phone verification is connected.'); }} className="shrink-0 rounded-full border border-[rgb(var(--bn-jade)/0.4)] px-3.5 py-2 text-[10px] font-extrabold text-[rgb(var(--bn-jade))]">{contact.username ? 'Message' : 'Invite'}</button></div>)}
                         {blipSpaceSearchQuery.trim().length > 0 &&
                           profiles.filter((person) => person.id !== userId &&
                             (blipSpaceFilter === 'all' || blipSpaceFilter === 'blipnuvia') &&
                             `${person.full_name || ''} ${person.handle || ''}`.toLowerCase().includes(blipSpaceSearchQuery.trim().toLowerCase())).length === 0 &&
                           savedLocalContacts.filter((contact) => blipSpaceFilter === 'all' || blipSpaceFilter === 'phone')
                             .filter((contact) => `${contact.firstName} ${contact.lastName} ${contact.phone} ${contact.username}`.toLowerCase().includes(blipSpaceSearchQuery.trim().toLowerCase())).length === 0 && (
-                          <div className="py-12 text-center"><Users size={25} className="mx-auto text-[#FE7253]" /><p className="mt-3 text-sm font-bold text-white">No matching people</p><p className="mt-1 text-xs text-[#C9A09B]">Try another name or username.</p></div>
+                          <div className="py-12 text-center"><Users size={25} className="mx-auto text-[rgb(var(--bn-jade))]" /><p className="mt-3 text-sm font-bold text-[rgb(var(--bn-text))]">No matching people</p><p className="mt-1 text-xs text-[rgb(var(--bn-muted))]">Try another name or username.</p></div>
                         )}
                       </div>
-                      <button type="button" aria-label="Create or connect" onClick={() => setShowCreateMenu(true)} className="fixed right-5 bottom-[calc(28vh+env(safe-area-inset-bottom))] z-30 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FE7253] text-[#260607] shadow-[0_8px_24px_rgba(255,168,42,0.22)] transition hover:scale-105 active:scale-95 md:bottom-24"><UserPlus size={24} strokeWidth={2.4} /></button>
+                      <button type="button" aria-label="Create or connect" onClick={() => setShowCreateMenu(true)} className="fixed right-5 bottom-[calc(28vh+env(safe-area-inset-bottom))] z-30 flex h-14 w-14 items-center justify-center rounded-2xl bg-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] shadow-[0_8px_24px_rgb(var(--bn-jade)/0.22)] transition hover:scale-105 active:scale-95 md:bottom-24"><UserPlus size={24} strokeWidth={2.4} /></button>
                     </section>
                   ) : inboxSection === 'calls' ? (
                     <section className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-3 overflow-y-auto px-4 pb-36 pt-4 sm:px-6">
-                      <h2 className="px-1 text-sm font-extrabold text-white">Audio call history</h2>
+                      <h2 className="px-1 text-sm font-extrabold text-[rgb(var(--bn-text))]">Audio call history</h2>
                       {callHistory.filter((call) => call.call_type === 'audio').length ? callHistory.filter((call) => call.call_type === 'audio').map((call) => {
                         const otherId = call.caller_id === userId ? call.callee_id : call.caller_id;
                         const other = profileMap[otherId];
                         const incoming = call.callee_id === userId;
-                        return <article key={call.id} className="flex items-center gap-3 rounded-2xl border border-[#94635E]/70 bg-[#67100C] p-3">
-                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FFA82A]/10 text-[#FFA82A]"><Phone size={18}/></span>
-                          <div className="min-w-0 flex-1"><p className="truncate text-xs font-bold text-white">{other?.full_name || (other?.handle ? `@${other.handle}` : 'BLIPNUVIA user')}</p><p className="text-[10px] text-[#C9A09B]">{incoming ? 'Incoming' : 'Outgoing'} · {call.status} · {call.created_at ? new Date(call.created_at).toLocaleString() : ''}</p></div>
-                          {call.status === 'ringing' && call.callee_id === userId && <button type="button" onClick={() => void acceptCall(call)} className="rounded-full bg-[#FE7253] px-3 py-2 text-[10px] font-bold text-[#260607]">Answer</button>}
+                        return <article key={call.id} className="flex items-center gap-3 rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-card))] p-3">
+                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[rgb(var(--bn-jade)/0.1)] text-[rgb(var(--bn-jade))]"><Phone size={18}/></span>
+                          <div className="min-w-0 flex-1"><p className="truncate text-xs font-bold text-[rgb(var(--bn-text))]">{other?.full_name || (other?.handle ? `@${other.handle}` : 'BLIPNUVIA user')}</p><p className="text-[10px] text-[rgb(var(--bn-muted))]">{incoming ? 'Incoming' : 'Outgoing'} · {call.status} · {call.created_at ? new Date(call.created_at).toLocaleString() : ''}</p></div>
+                          {call.status === 'ringing' && call.callee_id === userId && <button type="button" onClick={() => void acceptCall(call)} className="rounded-full bg-[rgb(var(--bn-jade))] px-3 py-2 text-[10px] font-bold text-[rgb(var(--bn-on-jade))]">Answer</button>}
                         </article>;
-                      }) : <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center"><span className="flex h-16 w-16 items-center justify-center rounded-full border border-[#FFA82A]/25 bg-[#FFA82A]/10 text-[#FFA82A]"><Phone size={27}/></span><h2 className="text-base font-extrabold text-white">No audio calls yet</h2><p className="max-w-sm text-xs text-[#C9A09B]">Your incoming and outgoing audio calls will appear here.</p><button type="button" onClick={() => { setInboxSection('contacts'); setInboxSearchQuery(''); }} className="rounded-full border border-[#FFA82A]/40 px-4 py-2 text-[11px] font-bold text-[#FFA82A]">Find someone</button></div>}
+                      }) : <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center"><span className="flex h-16 w-16 items-center justify-center rounded-full border border-[rgb(var(--bn-jade)/0.25)] bg-[rgb(var(--bn-jade)/0.1)] text-[rgb(var(--bn-jade))]"><Phone size={27}/></span><h2 className="text-base font-extrabold text-[rgb(var(--bn-text))]">No audio calls yet</h2><p className="max-w-sm text-xs text-[rgb(var(--bn-muted))]">Your incoming and outgoing audio calls will appear here.</p><button type="button" onClick={() => { setInboxSection('contacts'); setInboxSearchQuery(''); }} className="rounded-full border border-[rgb(var(--bn-jade)/0.4)] px-4 py-2 text-[11px] font-bold text-[rgb(var(--bn-jade))]">Find someone</button></div>}
                     </section>
                   ) : inboxSection === 'video' ? (
                     <section className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-3 overflow-y-auto px-4 pb-36 pt-4 sm:px-6">
-                      <h2 className="px-1 text-sm font-extrabold text-white">Video call history</h2>
+                      <h2 className="px-1 text-sm font-extrabold text-[rgb(var(--bn-text))]">Video call history</h2>
                       {callHistory.filter((call) => call.call_type === 'video').length ? callHistory.filter((call) => call.call_type === 'video').map((call) => {
                         const otherId = call.caller_id === userId ? call.callee_id : call.caller_id;
                         const other = profileMap[otherId];
                         const incoming = call.callee_id === userId;
-                        return <article key={call.id} className="flex items-center gap-3 rounded-2xl border border-[#94635E]/70 bg-[#67100C] p-3">
-                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FFA82A]/10 text-[#FFA82A]"><Video size={18}/></span>
-                          <div className="min-w-0 flex-1"><p className="truncate text-xs font-bold text-white">{other?.full_name || (other?.handle ? `@${other.handle}` : 'BLIPNUVIA user')}</p><p className="text-[10px] text-[#C9A09B]">{incoming ? 'Incoming' : 'Outgoing'} · {call.status} · {call.created_at ? new Date(call.created_at).toLocaleString() : ''}</p></div>
-                          {call.status === 'ringing' && call.callee_id === userId && <button type="button" onClick={() => void acceptCall(call)} className="rounded-full bg-[#FE7253] px-3 py-2 text-[10px] font-bold text-[#260607]">Answer</button>}
+                        return <article key={call.id} className="flex items-center gap-3 rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-card))] p-3">
+                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[rgb(var(--bn-jade)/0.1)] text-[rgb(var(--bn-jade))]"><Video size={18}/></span>
+                          <div className="min-w-0 flex-1"><p className="truncate text-xs font-bold text-[rgb(var(--bn-text))]">{other?.full_name || (other?.handle ? `@${other.handle}` : 'BLIPNUVIA user')}</p><p className="text-[10px] text-[rgb(var(--bn-muted))]">{incoming ? 'Incoming' : 'Outgoing'} · {call.status} · {call.created_at ? new Date(call.created_at).toLocaleString() : ''}</p></div>
+                          {call.status === 'ringing' && call.callee_id === userId && <button type="button" onClick={() => void acceptCall(call)} className="rounded-full bg-[rgb(var(--bn-jade))] px-3 py-2 text-[10px] font-bold text-[rgb(var(--bn-on-jade))]">Answer</button>}
                         </article>;
-                      }) : <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center"><span className="flex h-16 w-16 items-center justify-center rounded-full border border-[#FFA82A]/25 bg-[#FFA82A]/10 text-[#FFA82A]"><Video size={27}/></span><h2 className="text-base font-extrabold text-white">No video calls yet</h2><p className="max-w-sm text-xs text-[#C9A09B]">Your incoming and outgoing video calls will appear here.</p><button type="button" onClick={() => { setInboxSection('contacts'); setInboxSearchQuery(''); }} className="rounded-full border border-[#FFA82A]/40 px-4 py-2 text-[11px] font-bold text-[#FFA82A]">Choose a contact</button></div>}
+                      }) : <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center"><span className="flex h-16 w-16 items-center justify-center rounded-full border border-[rgb(var(--bn-jade)/0.25)] bg-[rgb(var(--bn-jade)/0.1)] text-[rgb(var(--bn-jade))]"><Video size={27}/></span><h2 className="text-base font-extrabold text-[rgb(var(--bn-text))]">No video calls yet</h2><p className="max-w-sm text-xs text-[rgb(var(--bn-muted))]">Your incoming and outgoing video calls will appear here.</p><button type="button" onClick={() => { setInboxSection('contacts'); setInboxSearchQuery(''); }} className="rounded-full border border-[rgb(var(--bn-jade)/0.4)] px-4 py-2 text-[11px] font-bold text-[rgb(var(--bn-jade))]">Choose a contact</button></div>}
                     </section>
                   ) : (
                     <section className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-3 overflow-y-auto px-4 pb-36 pt-4 sm:px-6">
                       <div className="relative">
-                        <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#C9A09B]" />
-                        <input value={chatsSearchQuery} onChange={(event) => setChatsSearchQuery(event.target.value)} placeholder="Search conversations or messages..." aria-label="Search conversations or messages" className="w-full rounded-full border border-[#FFA82A]/25 bg-[#67100C]/90 py-2.5 pl-11 pr-11 text-[13px] text-white outline-none transition duration-200 focus:border-[#FFA82A] focus:shadow-[0_0_18px_rgba(255,168,42,0.16)] sm:py-3 sm:text-sm" />
-                        {chatsSearchQuery && <button type="button" aria-label="Clear conversation search" onClick={() => setChatsSearchQuery('')} className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#FFA82A] hover:bg-[#FFA82A]/10"><X size={15}/></button>}
+                        <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[rgb(var(--bn-muted))]" />
+                        <input value={chatsSearchQuery} onChange={(event) => setChatsSearchQuery(event.target.value)} placeholder="Search conversations or messages..." aria-label="Search conversations or messages" className="w-full rounded-full border border-[rgb(var(--bn-jade)/0.25)] bg-[rgb(var(--bn-card)/0.9)] py-2.5 pl-11 pr-11 text-[13px] text-[rgb(var(--bn-text))] outline-none transition duration-200 focus:border-[rgb(var(--bn-jade))] focus:shadow-[0_0_18px_rgb(var(--bn-jade)/0.16)] sm:py-3 sm:text-sm" />
+                        {chatsSearchQuery && <button type="button" aria-label="Clear conversation search" onClick={() => setChatsSearchQuery('')} className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[rgb(var(--bn-jade))] hover:bg-[rgb(var(--bn-jade)/0.1)]"><X size={15}/></button>}
                       </div>
                       <div className="grid grid-cols-5 gap-2 pb-1" role="tablist" aria-label="Conversation filters">
                         {([['all', 'All'], ['unread', 'Unread'], ['starred', 'Starred'], ['archived', 'Archived'], ['favourites', 'Favourites']] as const).map(([filter, label]) => (
-                          <button key={filter} type="button" role="tab" aria-selected={conversationFilter === filter} onClick={() => setConversationFilter(filter)} className={`min-w-0 whitespace-nowrap rounded-full px-1 py-2.5 text-[9px] font-extrabold transition sm:px-2.5 sm:text-[10px] ${conversationFilter === filter ? 'bg-[#FE7253] text-[#260607]' : 'bg-[#3A0A09] text-[#E8CFCB] hover:bg-[#3A0A09]'}`}>{label}</button>
+                          <button key={filter} type="button" role="tab" aria-selected={conversationFilter === filter} onClick={() => setConversationFilter(filter)} className={`min-w-0 whitespace-nowrap rounded-full px-1 py-2.5 text-[9px] font-extrabold transition sm:px-2.5 sm:text-[10px] ${conversationFilter === filter ? 'bg-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))]' : 'bg-[rgb(var(--bn-soft))] text-[rgb(var(--bn-text))] hover:bg-[rgb(var(--bn-soft))]'}`}>{label}</button>
                         ))}
                       </div>
-                      <div className="divide-y divide-[#67100C]">
+                      <div className="divide-y divide-[rgb(var(--bn-card))]">
                         {filteredConversations.length === 0 ? (
-                          <div className="empty-state-message px-5 py-12 text-center text-sm text-[#C9A09B]">
+                          <div className="empty-state-message px-5 py-12 text-center text-sm text-[rgb(var(--bn-muted))]">
                             No conversations yet.
                           </div>
                         ) : (
@@ -9013,24 +9108,24 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                             const isMuted = mutedMessageChats.includes(conv.handle);
                             const lastMessageIsMine = conv.lastMsg.sender_id === userId;
                             return (
-                              <div key={conv.handle} className="flex items-center gap-2 py-3 transition-colors hover:bg-white/[0.025]">
+                              <div key={conv.handle} className="flex items-center gap-2 py-3 transition-colors hover:bg-[rgb(var(--bn-text)/0.025)]">
                                 <button type="button" onClick={() => { setActiveConversationHandle(conv.handle); setMsgRecipientHandle(conv.handle); }} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                                  <span className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#94635E] bg-[#3A0A09] text-xs font-extrabold text-white">
+                                  <span className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-soft))] text-xs font-extrabold text-[rgb(var(--bn-text))]">
                                     {partner?.avatar_url ? <img src={partner.avatar_url} alt="" className="h-full w-full object-cover" /> : getInitials(partner?.full_name, conv.handle)}
-                                    {canSeeOnlineStatus(partner?.id || '') && <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-[#260607] bg-[#00D68F]" />}
+                                    {canSeeOnlineStatus(partner?.id || '') && <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-[rgb(var(--bn-card))] bg-[rgb(var(--bn-jade))]" />}
                                   </span>
                                   <span className="min-w-0 flex-1">
-                                    <span className="flex min-w-0 items-center gap-1.5"><span className="truncate text-[13px] font-bold text-white">{partner?.full_name || `@${conv.handle}`}</span>{isPinned && <span title="Pinned conversation" className="shrink-0 text-[10px] text-[#FFA82A]">📌</span>}{isMuted && <span title="Muted conversation" className="shrink-0 text-[9px] text-[#C9A09B]">Muted</span>}</span>
-                                    <span className="mt-1 block truncate text-[11px] text-[#C9A09B]">{conv.lastMsg.body || (conv.lastMsg.media_url ? 'Shared an attachment' : 'Message')}</span>
+                                    <span className="flex min-w-0 items-center gap-1.5"><span className="truncate text-[13px] font-bold text-[rgb(var(--bn-text))]">{partner?.full_name || `@${conv.handle}`}</span>{isPinned && <span title="Pinned conversation" className="shrink-0 text-[10px] text-[rgb(var(--bn-jade))]">📌</span>}{isMuted && <span title="Muted conversation" className="shrink-0 text-[9px] text-[rgb(var(--bn-muted))]">Muted</span>}</span>
+                                    <span className="mt-1 block truncate text-[11px] text-[rgb(var(--bn-muted))]">{conv.lastMsg.body || (conv.lastMsg.media_url ? 'Shared an attachment' : 'Message')}</span>
                                   </span>
                                   <span className="flex shrink-0 flex-col items-end gap-1.5">
-                                    <span className="text-[9px] text-[#C9A09B]">{formatTimeAgo(conv.lastMsg.created_at)}</span>
-                                    {unreadCount > 0 ? <span className="flex min-h-4 min-w-4 items-center justify-center rounded-full bg-[#FE7253] px-1 text-[9px] font-black text-[#260607]">{unreadCount > 99 ? '99+' : unreadCount}</span> : lastMessageIsMine && <span className="text-[9px] text-[#FE7253]">{conv.lastMsg.read_at ? 'Read ✓✓' : conv.lastMsg.delivered_at ? 'Delivered ✓' : 'Sent ✓'}</span>}
+                                    <span className="text-[9px] text-[rgb(var(--bn-muted))]">{formatTimeAgo(conv.lastMsg.created_at)}</span>
+                                    {unreadCount > 0 ? <span className="flex min-h-4 min-w-4 items-center justify-center rounded-full bg-[rgb(var(--bn-jade))] px-1 text-[9px] font-black text-[rgb(var(--bn-on-jade))]">{unreadCount > 99 ? '99+' : unreadCount}</span> : lastMessageIsMine && <span className="text-[9px] text-[rgb(var(--bn-jade))]">{conv.lastMsg.read_at ? 'Read ✓✓' : conv.lastMsg.delivered_at ? 'Delivered ✓' : 'Sent ✓'}</span>}
                                   </span>
                                 </button>
-                                <button type="button" aria-label={starredChats.includes(conv.handle) ? 'Unstar conversation' : 'Star conversation'} onClick={() => setStarredChats((current) => { const next = current.includes(conv.handle) ? current.filter((handle) => handle !== conv.handle) : [...current, conv.handle]; persistChatPrefs({ starredChats: next }); return next; })} className={`shrink-0 rounded-full px-1.5 py-2 text-base ${starredChats.includes(conv.handle) ? 'text-[#FFA82A]' : 'text-[#C9A09B]'}`}>{starredChats.includes(conv.handle) ? '★' : '☆'}</button>
-                                <button type="button" aria-label={favouriteChats.includes(conv.handle) ? 'Remove from favourites' : 'Add to favourites'} onClick={() => setFavouriteChats((current) => { const next = current.includes(conv.handle) ? current.filter((handle) => handle !== conv.handle) : [...current, conv.handle]; persistChatPrefs({ favouriteChats: next }); return next; })} className={`shrink-0 rounded-full px-1.5 py-2 text-xs ${favouriteChats.includes(conv.handle) ? 'text-[#FFA82A]' : 'text-[#C9A09B]'}`}>♥</button>
-                                <button type="button" aria-label={archivedChats.includes(conv.handle) ? 'Unarchive conversation' : 'Archive conversation'} onClick={() => setArchivedChats((current) => { const next = current.includes(conv.handle) ? current.filter((handle) => handle !== conv.handle) : [...current, conv.handle]; persistChatPrefs({ archivedChats: next }); return next; })} className="shrink-0 rounded-full px-1.5 py-2 text-[10px] text-[#C9A09B] hover:text-[#FFA82A]">{archivedChats.includes(conv.handle) ? '↩' : 'Archive'}</button>
+                                <button type="button" aria-label={starredChats.includes(conv.handle) ? 'Unstar conversation' : 'Star conversation'} onClick={() => setStarredChats((current) => { const next = current.includes(conv.handle) ? current.filter((handle) => handle !== conv.handle) : [...current, conv.handle]; persistChatPrefs({ starredChats: next }); return next; })} className={`shrink-0 rounded-full px-1.5 py-2 text-base ${starredChats.includes(conv.handle) ? 'text-[rgb(var(--bn-jade))]' : 'text-[rgb(var(--bn-muted))]'}`}>{starredChats.includes(conv.handle) ? '★' : '☆'}</button>
+                                <button type="button" aria-label={favouriteChats.includes(conv.handle) ? 'Remove from favourites' : 'Add to favourites'} onClick={() => setFavouriteChats((current) => { const next = current.includes(conv.handle) ? current.filter((handle) => handle !== conv.handle) : [...current, conv.handle]; persistChatPrefs({ favouriteChats: next }); return next; })} className={`shrink-0 rounded-full px-1.5 py-2 text-xs ${favouriteChats.includes(conv.handle) ? 'text-[rgb(var(--bn-jade))]' : 'text-[rgb(var(--bn-muted))]'}`}>♥</button>
+                                <button type="button" aria-label={archivedChats.includes(conv.handle) ? 'Unarchive conversation' : 'Archive conversation'} onClick={() => setArchivedChats((current) => { const next = current.includes(conv.handle) ? current.filter((handle) => handle !== conv.handle) : [...current, conv.handle]; persistChatPrefs({ archivedChats: next }); return next; })} className="shrink-0 rounded-full px-1.5 py-2 text-[10px] text-[rgb(var(--bn-muted))] hover:text-[rgb(var(--bn-jade))]">{archivedChats.includes(conv.handle) ? '↩' : 'Archive'}</button>
                               </div>
                             );
                           })
@@ -9042,21 +9137,21 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               ) : (
                 /* Active Chat Thread */
                 <div className="flex min-h-0 flex-1 flex-col gap-3">
-                  <div className="sticky top-0 z-20 -mx-3 flex shrink-0 items-center gap-3 border-b border-[#FFA82A]/20 bg-[rgba(38,6,7,0.96)] px-3 py-3 backdrop-blur-2xl">
-                    <button type="button" onClick={() => { setActiveConversationHandle(''); setShowChatThreeDotMenu(false); setShowWallpaperPicker(false); }} aria-label="Back to inbox" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#94635E] text-lg text-[#FFA82A]">←</button>
+                  <div className="sticky top-0 z-20 -mx-3 flex shrink-0 items-center gap-3 border-b border-[rgb(var(--bn-jade)/0.2)] bg-[rgb(var(--bn-bg)/0.96)] px-3 py-3 backdrop-blur-2xl">
+                    <button type="button" onClick={() => { setActiveConversationHandle(''); setShowChatThreeDotMenu(false); setShowWallpaperPicker(false); }} aria-label="Back to inbox" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[rgb(var(--bn-line))] text-lg text-[rgb(var(--bn-jade))]">←</button>
                     <button type="button" onClick={() => { const partner = handleToProfileMap[activeConversationHandle.toLowerCase()]; if (partner) openUserProfile(partner.id); }} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#FFA82A]/50 bg-[#3A0A09] text-xs font-extrabold text-white">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[rgb(var(--bn-jade)/0.5)] bg-[rgb(var(--bn-soft))] text-xs font-extrabold text-[rgb(var(--bn-text))]">
                         {handleToProfileMap[activeConversationHandle.toLowerCase()]?.avatar_url ? <img src={handleToProfileMap[activeConversationHandle.toLowerCase()]!.avatar_url!} alt="" className="h-full w-full object-cover" /> : getInitials(handleToProfileMap[activeConversationHandle.toLowerCase()]?.full_name, activeConversationHandle)}
                       </span>
-                      <span className="min-w-0"><span className="block truncate text-sm font-extrabold text-white">{handleToProfileMap[activeConversationHandle.toLowerCase()]?.full_name || `@${activeConversationHandle}`}</span><span className="block truncate text-[10px] text-[#C9A09B]">@{activeConversationHandle} · Direct message</span></span>
+                      <span className="min-w-0"><span className="block truncate text-sm font-extrabold text-[rgb(var(--bn-text))]">{handleToProfileMap[activeConversationHandle.toLowerCase()]?.full_name || `@${activeConversationHandle}`}</span><span className="block truncate text-[10px] text-[rgb(var(--bn-muted))]">@{activeConversationHandle} · Direct message</span></span>
                     </button>
-                    <button type="button" aria-label="Voice call" onClick={() => { const partner = handleToProfileMap[activeConversationHandle.toLowerCase()]; if (partner?.id) void startCall(partner.id, 'audio'); else showToast('This contact is not available for calling.'); }} className="rounded-full p-2 text-[#FFA82A]"><Phone size={18} /></button>
-                    <button type="button" aria-label="Video call" onClick={() => { const partner = handleToProfileMap[activeConversationHandle.toLowerCase()]; if (partner?.id) void startCall(partner.id, 'video'); else showToast('This contact is not available for calling.'); }} className="rounded-full p-2 text-[#FFA82A]"><Video size={18} /></button>
-                    <button type="button" aria-label="Conversation options" onClick={() => setShowChatThreeDotMenu((value) => !value)} className="rounded-full p-2 text-white"><MoreVertical size={18} /></button>
+                    <button type="button" aria-label="Voice call" onClick={() => { const partner = handleToProfileMap[activeConversationHandle.toLowerCase()]; if (partner?.id) void startCall(partner.id, 'audio'); else showToast('This contact is not available for calling.'); }} className="rounded-full p-2 text-[rgb(var(--bn-jade))]"><Phone size={18} /></button>
+                    <button type="button" aria-label="Video call" onClick={() => { const partner = handleToProfileMap[activeConversationHandle.toLowerCase()]; if (partner?.id) void startCall(partner.id, 'video'); else showToast('This contact is not available for calling.'); }} className="rounded-full p-2 text-[rgb(var(--bn-jade))]"><Video size={18} /></button>
+                    <button type="button" aria-label="Conversation options" onClick={() => setShowChatThreeDotMenu((value) => !value)} className="rounded-full p-2 text-[rgb(var(--bn-text))]"><MoreVertical size={18} /></button>
                   </div>
-                  <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain p-3 rounded-2xl bg-[#260607]/80 border border-[#94635E]/70">
+                  <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain p-3 rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))]">
                     {activeThreadMessages.length === 0 ? (
-                      <p className="text-xs text-[#C9A09B] text-center py-6">
+                      <p className="text-xs text-[rgb(var(--bn-muted))] text-center py-6">
                         Say hello to @{activeConversationHandle}!
                       </p>
                     ) : (
@@ -9070,8 +9165,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                             <div
                               className={`max-w-[78%] rounded-2xl px-3.5 py-2 text-xs ${
                                 mine
-                                  ? 'bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607]'
-                                  : 'bg-[#67100C] border border-[#94635E]/70 text-[#FFFFFF]'
+                                  ? 'bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))]'
+                                  : 'bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] text-[rgb(var(--bn-text))]'
                               }`}
                             >
                               {m.media_url && (
@@ -9099,7 +9194,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       })
                     )}
                   </div>
-                  {undoMessage && <div className="flex items-center justify-between rounded-xl border border-[#FFA82A]/40 bg-[#FFA82A]/10 px-3 py-2 text-xs text-white"><span>Message sent</span><button type="button" onClick={handleUndoMessage} className="font-extrabold text-[#FFA82A]">Undo</button></div>}
+                  {undoMessage && <div className="flex items-center justify-between rounded-xl border border-[rgb(var(--bn-jade)/0.4)] bg-[rgb(var(--bn-jade)/0.1)] px-3 py-2 text-xs text-[rgb(var(--bn-text))]"><span>Message sent</span><button type="button" onClick={handleUndoMessage} className="font-extrabold text-[rgb(var(--bn-jade))]">Undo</button></div>}
                   <input
                     ref={msgPhotoInputRef}
                     type="file"
@@ -9150,62 +9245,62 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     }}
                   />
                   {showChatPlusMenu && (
-                    <div className="shrink-0 rounded-2xl border border-[#FFA82A]/25 bg-[#3A0A09] p-3 shadow-[0_0_24px_rgba(255,168,42,0.10)]">
+                    <div className="shrink-0 rounded-2xl border border-[rgb(var(--bn-jade)/0.25)] bg-[rgb(var(--bn-soft))] p-3 shadow-[0_0_24px_rgb(var(--bn-jade)/0.1)]">
                       <div className="mb-2 flex items-center justify-between">
-                        <p className="text-xs font-extrabold text-white">Attachments</p>
-                        <button type="button" onClick={() => setShowChatPlusMenu(false)} aria-label="Close attachments" className="rounded-full p-1 text-[#C9A09B]"><X size={16} /></button>
+                        <p className="text-xs font-extrabold text-[rgb(var(--bn-text))]">Attachments</p>
+                        <button type="button" onClick={() => setShowChatPlusMenu(false)} aria-label="Close attachments" className="rounded-full p-1 text-[rgb(var(--bn-muted))]"><X size={16} /></button>
                       </div>
                       <div className="grid grid-cols-4 gap-2">
-                        <button type="button" onClick={() => msgPhotoInputRef.current?.click()} className="flex flex-col items-center gap-1 rounded-xl border border-[#94635E] bg-[#67100C] p-3 text-[#FFA82A]"><ImageIcon size={19} /><span className="text-[10px] text-white">Photos</span></button>
-                        <button type="button" onClick={() => msgVideoInputRef.current?.click()} className="flex flex-col items-center gap-1 rounded-xl border border-[#94635E] bg-[#67100C] p-3 text-[#FFA82A]"><Video size={19} /><span className="text-[10px] text-white">Videos</span></button>
-                        <button type="button" onClick={() => msgCameraInputRef.current?.click()} className="flex flex-col items-center gap-1 rounded-xl border border-[#94635E] bg-[#67100C] p-3 text-[#FFA82A]"><Camera size={19} /><span className="text-[10px] text-white">Camera</span></button>
-                        <button type="button" onClick={() => msgDocInputRef.current?.click()} className="flex flex-col items-center gap-1 rounded-xl border border-[#94635E] bg-[#67100C] p-3 text-[#FFA82A]"><FileText size={19} /><span className="text-[10px] text-white">Files / Audio</span></button>
+                        <button type="button" onClick={() => msgPhotoInputRef.current?.click()} className="flex flex-col items-center gap-1 rounded-xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-card))] p-3 text-[rgb(var(--bn-jade))]"><ImageIcon size={19} /><span className="text-[10px] text-[rgb(var(--bn-text))]">Photos</span></button>
+                        <button type="button" onClick={() => msgVideoInputRef.current?.click()} className="flex flex-col items-center gap-1 rounded-xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-card))] p-3 text-[rgb(var(--bn-jade))]"><Video size={19} /><span className="text-[10px] text-[rgb(var(--bn-text))]">Videos</span></button>
+                        <button type="button" onClick={() => msgCameraInputRef.current?.click()} className="flex flex-col items-center gap-1 rounded-xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-card))] p-3 text-[rgb(var(--bn-jade))]"><Camera size={19} /><span className="text-[10px] text-[rgb(var(--bn-text))]">Camera</span></button>
+                        <button type="button" onClick={() => msgDocInputRef.current?.click()} className="flex flex-col items-center gap-1 rounded-xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-card))] p-3 text-[rgb(var(--bn-jade))]"><FileText size={19} /><span className="text-[10px] text-[rgb(var(--bn-text))]">Files / Audio</span></button>
                       </div>
-                      <p className="mt-2 text-[10px] text-[#C9A09B]">Choose a file to attach. Maximum size: 30 MB.</p>
+                      <p className="mt-2 text-[10px] text-[rgb(var(--bn-muted))]">Choose a file to attach. Maximum size: 30 MB.</p>
                     </div>
                   )}
                   {chatVoiceUrl && !isRecordingChatVoice && (
-                    <div className="flex shrink-0 items-center gap-2 rounded-xl border border-[#FFA82A]/25 bg-[#FFA82A]/[0.06] px-3 py-2">
-                      <Mic size={15} className="shrink-0 text-[#FFA82A]" />
+                    <div className="flex shrink-0 items-center gap-2 rounded-xl border border-[rgb(var(--bn-jade)/0.25)] bg-[rgb(var(--bn-jade)/0.06)] px-3 py-2">
+                      <Mic size={15} className="shrink-0 text-[rgb(var(--bn-jade))]" />
                       <audio src={chatVoiceUrl} controls className="h-8 min-w-0 flex-1" />
-                      <span className="shrink-0 text-[10px] text-[#C9A09B]">{chatVoiceSeconds}s</span>
-                      <button type="button" onClick={clearChatVoiceDraft} aria-label="Remove voice note" className="shrink-0 text-[#C9A09B]"><X size={16} /></button>
+                      <span className="shrink-0 text-[10px] text-[rgb(var(--bn-muted))]">{chatVoiceSeconds}s</span>
+                      <button type="button" onClick={clearChatVoiceDraft} aria-label="Remove voice note" className="shrink-0 text-[rgb(var(--bn-muted))]"><X size={16} /></button>
                     </div>
                   )}
                   {isRecordingChatVoice && (
-                    <div className="flex shrink-0 items-center justify-between rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-white">
+                    <div className="flex shrink-0 items-center justify-between rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-[rgb(var(--bn-text))]">
                       <span className="flex items-center gap-2"><span className="h-2 w-2 animate-pulse rounded-full bg-red-500" /> Recording voice note · {chatVoiceSeconds}s</span>
-                      <button type="button" onClick={stopChatVoiceRecording} className="font-bold text-[#FFA82A]">Stop</button>
+                      <button type="button" onClick={stopChatVoiceRecording} className="font-bold text-[rgb(var(--bn-jade))]">Stop</button>
                     </div>
                   )}
                   {msgAttachmentFile && (
-                    <div className="flex shrink-0 items-center justify-between gap-3 rounded-xl border border-[#FFA82A]/25 bg-[#FFA82A]/[0.06] px-3 py-2">
-                      <div className="flex min-w-0 items-center gap-2 text-xs text-white"><FileText size={15} className="shrink-0 text-[#FFA82A]" /><span className="truncate">{msgAttachmentFile.name}</span><span className="shrink-0 text-[10px] text-[#C9A09B]">{(msgAttachmentFile.size / (1024 * 1024)).toFixed(1)} MB</span></div>
-                      <button type="button" onClick={() => setMsgAttachmentFile(null)} aria-label="Remove attachment" className="shrink-0 text-[#C9A09B]"><X size={16} /></button>
+                    <div className="flex shrink-0 items-center justify-between gap-3 rounded-xl border border-[rgb(var(--bn-jade)/0.25)] bg-[rgb(var(--bn-jade)/0.06)] px-3 py-2">
+                      <div className="flex min-w-0 items-center gap-2 text-xs text-[rgb(var(--bn-text))]"><FileText size={15} className="shrink-0 text-[rgb(var(--bn-jade))]" /><span className="truncate">{msgAttachmentFile.name}</span><span className="shrink-0 text-[10px] text-[rgb(var(--bn-muted))]">{(msgAttachmentFile.size / (1024 * 1024)).toFixed(1)} MB</span></div>
+                      <button type="button" onClick={() => setMsgAttachmentFile(null)} aria-label="Remove attachment" className="shrink-0 text-[rgb(var(--bn-muted))]"><X size={16} /></button>
                     </div>
                   )}
                   {selectedGifUrl && (
-                    <div className="flex shrink-0 items-center justify-between gap-3 rounded-xl border border-[#FFA82A]/25 bg-[#FFA82A]/[0.06] p-2">
+                    <div className="flex shrink-0 items-center justify-between gap-3 rounded-xl border border-[rgb(var(--bn-jade)/0.25)] bg-[rgb(var(--bn-jade)/0.06)] p-2">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={selectedGifUrl} alt={selectedGifType === 'stickers' ? 'Selected sticker' : 'Selected GIF'} className="h-16 max-w-[120px] rounded-lg object-cover" />
-                      <button type="button" onClick={() => { setSelectedGifUrl(null); setSelectedGifType(null); }} className="text-xs font-semibold text-[#FFA82A]">Remove {selectedGifType === 'stickers' ? 'sticker' : 'GIF'}</button>
+                      <button type="button" onClick={() => { setSelectedGifUrl(null); setSelectedGifType(null); }} className="text-xs font-semibold text-[rgb(var(--bn-jade))]">Remove {selectedGifType === 'stickers' ? 'sticker' : 'GIF'}</button>
                     </div>
                   )}
-                  <form onSubmit={(e) => handleSendMessage(e)} className="shrink-0 flex items-center gap-2 rounded-2xl border border-[#FFA82A]/35 bg-[#67100C] p-2 pb-[max(env(safe-area-inset-bottom),0.5rem)]">
-                    <button type="button" aria-label="Open attachment centre" aria-expanded={showChatPlusMenu} onClick={() => setShowChatPlusMenu((value) => !value)} className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition ${showChatPlusMenu ? 'border-[#FFA82A] bg-[#FE7253] text-[#260607]' : 'border-[#94635E] bg-[#260607]/80 text-[#FFA82A]'}`}><Plus size={20} /></button>
-                    <button type="button" onClick={() => setShowGifPicker(true)} className="flex h-9 shrink-0 items-center justify-center rounded-full border border-[#94635E] bg-[#260607]/80 px-2.5 text-[10px] font-extrabold text-[#FFA82A]">GIF</button>
-                    <button type="button" aria-label={isRecordingChatVoice ? 'Stop voice recording' : 'Record voice note'} disabled={Boolean(msgAttachmentFile)} onClick={() => isRecordingChatVoice ? stopChatVoiceRecording() : startChatVoiceRecording()} className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border ${isRecordingChatVoice ? 'border-red-500 bg-red-500/15 text-red-400' : 'border-[#94635E] bg-[#260607]/80 text-[#FFA82A]'}`}><Mic size={18} /></button>
+                  <form onSubmit={(e) => handleSendMessage(e)} className="shrink-0 flex items-center gap-2 rounded-2xl border border-[rgb(var(--bn-jade)/0.35)] bg-[rgb(var(--bn-card))] p-2 pb-[max(env(safe-area-inset-bottom),0.5rem)]">
+                    <button type="button" aria-label="Open attachment centre" aria-expanded={showChatPlusMenu} onClick={() => setShowChatPlusMenu((value) => !value)} className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition ${showChatPlusMenu ? 'border-[rgb(var(--bn-jade))] bg-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))]' : 'border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] text-[rgb(var(--bn-jade))]'}`}><Plus size={20} /></button>
+                    <button type="button" onClick={() => setShowGifPicker(true)} className="flex h-9 shrink-0 items-center justify-center rounded-full border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-2.5 text-[10px] font-extrabold text-[rgb(var(--bn-jade))]">GIF</button>
+                    <button type="button" aria-label={isRecordingChatVoice ? 'Stop voice recording' : 'Record voice note'} disabled={Boolean(msgAttachmentFile)} onClick={() => isRecordingChatVoice ? stopChatVoiceRecording() : startChatVoiceRecording()} className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border ${isRecordingChatVoice ? 'border-red-500 bg-red-500/15 text-[rgb(var(--bn-danger))]' : 'border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] text-[rgb(var(--bn-jade))]'}`}><Mic size={18} /></button>
                     <input
                       type="text"
                       value={msgBody}
                       onChange={(e) => setMsgBody(e.target.value)}
                       placeholder="Write a message..."
-                      className="min-w-0 flex-1 rounded-full bg-[#260607]/80 border border-[#94635E] px-4 py-2 text-xs text-[#FFFFFF]"
+                      className="min-w-0 flex-1 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] px-4 py-2 text-xs text-[rgb(var(--bn-text))]"
                     />
                     <button
                       type="submit"
                       disabled={sendingMsg || (!msgBody.trim() && !msgAttachmentFile && !chatVoiceBlob && !selectedGifUrl)}
-                      className="px-4 py-2 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] text-xs font-bold disabled:opacity-50"
+                      className="px-4 py-2 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-xs font-bold disabled:opacity-50"
                     >
                       {sendingMsg ? 'Sending…' : 'Send'}
                     </button>
@@ -9216,41 +9311,41 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           )}
 
           {screen === 'info' && (
-            <section className="rounded-3xl border border-[#94635E]/70 bg-[#67100C] p-5 space-y-4">
+            <section className="rounded-3xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-card))] p-5 space-y-4">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="text-lg font-extrabold text-white">
+                <h2 className="text-lg font-extrabold text-[rgb(var(--bn-text))]">
                   {({ about: 'ABOUT BLIPNUVIA', features: 'EXPLORE OUR FEATURES', guidelines: 'COMMUNITY GUIDELINES', safety: 'SAFETY CENTRE', support: 'HELP & SUPPORT', privacy: 'PRIVACY POLICY', terms: 'TERMS OF SERVICE', deletion: 'ACCOUNT DELETION POLICY' } as const)[activeInfoView]}
                 </h2>
-                <button type="button" onClick={() => setScreen('settings')} className="text-xs font-bold text-[#FFA82A]">Back</button>
+                <button type="button" onClick={() => setScreen('settings')} className="text-xs font-bold text-[rgb(var(--bn-jade))]">Back</button>
               </div>
-              {activeInfoView === 'about' && <div className="space-y-2 text-sm text-[#E8CFCB]"><p className="font-bold text-white">Where every scroll sparks something new. Discover. Connect. Explore.</p><p>BlipNuvia is a social, creative and community platform built to help people discover ideas, connect with others, share stories and create.</p><p>Social: Instagram, TikTok, X, YouTube and Facebook — @blipnuvia.</p></div>}
-              {activeInfoView === 'features' && <ul className="list-disc pl-5 text-sm text-[#E8CFCB] space-y-1"><li>BlipNuvia Feed</li><li>Communities</li><li>Stories</li><li>Studio and Creator Tools</li><li>Direct Messaging</li><li>BlipNuvia AI Assistant</li></ul>}
-              {activeInfoView === 'guidelines' && <div className="text-sm text-[#E8CFCB] space-y-2"><p>Be respectful. Harassment, threats, hate, impersonation, spam, scams and fraud are prohibited.</p><p>Child sexual abuse material, grooming and exploitation of minors are strictly prohibited and may be reported to relevant authorities.</p><p>Clearly label adult-eligible content. Do not post explicit or 18+ material where minors can access it.</p></div>}
-              {activeInfoView === 'safety' && <div className="text-sm text-[#E8CFCB] space-y-2"><p>BlipNuvia has a minimum registration age of 13. Teen accounts (13–17) are intended to receive age-appropriate content filtering. Where required, parent or guardian consent notices apply.</p><p>Use privacy settings, block or mute accounts and keywords, report abusive content, use a strong unique password and never share login codes.</p></div>}
-              {activeInfoView === 'support' && <div className="text-sm text-[#E8CFCB] space-y-2"><p>For sign-in, profile, posting or safety issues, contact support.</p><p>Support: support@blipnuvia.com (fallback: blipnuvia@gmail.com)</p><p>Privacy: privacy@blipnuvia.com · Legal: legal@blipnuvia.com</p></div>}
-              {activeInfoView === 'privacy' && <div className="text-sm text-[#E8CFCB] space-y-2"><p>BlipNuvia uses Supabase for authentication, database and media storage; Vercel for hosting and deployment; GitHub for source hosting and version control; and StackBlitz as a development environment. Other API providers may process requests made through internal API routes.</p><p>Personal data is used to operate accounts, provide platform features, maintain safety and respond to support requests. Applicable data-protection rights, including GDPR rights where applicable, are respected. Contact privacy@blipnuvia.com.</p><p>Do not treat this in-app summary as a substitute for a jurisdiction-specific legal review or a complete data inventory.</p></div>}
-              {activeInfoView === 'terms' && <div className="text-sm text-[#E8CFCB] space-y-2"><p>BlipNuvia initially operates under its founder&apos;s personal/legal name in Nigeria. Corporate Affairs Commission registration is planned as a subsequent step; the platform is not represented as an already incorporated company.</p><p>These terms are governed by the laws of the Federal Republic of Nigeria, subject to the jurisdiction of competent Nigerian courts and mandatory international data-protection rights, including GDPR where applicable.</p><p>Contact: legal@blipnuvia.com.</p></div>}
-              {activeInfoView === 'deletion' && <div className="text-sm text-[#E8CFCB] space-y-2"><p>After user confirmation and successful processing, access is revoked and account/profile content is removed from active systems. Limited encrypted backups or security/legal records may be retained only as required by law or security policy.</p><button type="button" onClick={() => { setActiveSettingsSection('overview'); setScreen('settings'); setDeleteAccountOpen(true); }} className="rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] px-4 py-2 text-xs font-bold text-[#260607]">Go to Account Deletion</button></div>}
+              {activeInfoView === 'about' && <div className="space-y-2 text-sm text-[rgb(var(--bn-text))]"><p className="font-bold text-[rgb(var(--bn-text))]">Where every scroll sparks something new. Discover. Connect. Explore.</p><p>BlipNuvia is a social, creative and community platform built to help people discover ideas, connect with others, share stories and create.</p><p>Social: Instagram, TikTok, X, YouTube and Facebook — @blipnuvia.</p></div>}
+              {activeInfoView === 'features' && <ul className="list-disc pl-5 text-sm text-[rgb(var(--bn-text))] space-y-1"><li>BlipNuvia Feed</li><li>Communities</li><li>Stories</li><li>Studio and Creator Tools</li><li>Direct Messaging</li><li>BlipNuvia AI Assistant</li></ul>}
+              {activeInfoView === 'guidelines' && <div className="text-sm text-[rgb(var(--bn-text))] space-y-2"><p>Be respectful. Harassment, threats, hate, impersonation, spam, scams and fraud are prohibited.</p><p>Child sexual abuse material, grooming and exploitation of minors are strictly prohibited and may be reported to relevant authorities.</p><p>Clearly label adult-eligible content. Do not post explicit or 18+ material where minors can access it.</p></div>}
+              {activeInfoView === 'safety' && <div className="text-sm text-[rgb(var(--bn-text))] space-y-2"><p>BlipNuvia has a minimum registration age of 13. Teen accounts (13–17) are intended to receive age-appropriate content filtering. Where required, parent or guardian consent notices apply.</p><p>Use privacy settings, block or mute accounts and keywords, report abusive content, use a strong unique password and never share login codes.</p></div>}
+              {activeInfoView === 'support' && <div className="text-sm text-[rgb(var(--bn-text))] space-y-2"><p>For sign-in, profile, posting or safety issues, contact support.</p><p>Support: support@blipnuvia.com (fallback: blipnuvia@gmail.com)</p><p>Privacy: privacy@blipnuvia.com · Legal: legal@blipnuvia.com</p></div>}
+              {activeInfoView === 'privacy' && <div className="text-sm text-[rgb(var(--bn-text))] space-y-2"><p>BlipNuvia uses Supabase for authentication, database and media storage; Vercel for hosting and deployment; GitHub for source hosting and version control; and StackBlitz as a development environment. Other API providers may process requests made through internal API routes.</p><p>Personal data is used to operate accounts, provide platform features, maintain safety and respond to support requests. Applicable data-protection rights, including GDPR rights where applicable, are respected. Contact privacy@blipnuvia.com.</p><p>Do not treat this in-app summary as a substitute for a jurisdiction-specific legal review or a complete data inventory.</p></div>}
+              {activeInfoView === 'terms' && <div className="text-sm text-[rgb(var(--bn-text))] space-y-2"><p>BlipNuvia initially operates under its founder&apos;s personal/legal name in Nigeria. Corporate Affairs Commission registration is planned as a subsequent step; the platform is not represented as an already incorporated company.</p><p>These terms are governed by the laws of the Federal Republic of Nigeria, subject to the jurisdiction of competent Nigerian courts and mandatory international data-protection rights, including GDPR where applicable.</p><p>Contact: legal@blipnuvia.com.</p></div>}
+              {activeInfoView === 'deletion' && <div className="text-sm text-[rgb(var(--bn-text))] space-y-2"><p>After user confirmation and successful processing, access is revoked and account/profile content is removed from active systems. Limited encrypted backups or security/legal records may be retained only as required by law or security policy.</p><button type="button" onClick={() => { setActiveSettingsSection('overview'); setScreen('settings'); setDeleteAccountOpen(true); }} className="rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] px-4 py-2 text-xs font-bold text-[rgb(var(--bn-on-jade))]">Go to Account Deletion</button></div>}
             </section>
           )}
 
           {/* NOTIFICATIONS SCREEN */}
           {screen === 'notifications' && (
-            <div className="bg-[#67100C] border border-[#94635E]/70 rounded-3xl p-5 space-y-4">
-              <h2 className="text-lg font-extrabold text-[#FFFFFF]">Notifications</h2>
+            <div className="bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] rounded-3xl p-5 space-y-4">
+              <h2 className="text-lg font-extrabold text-[rgb(var(--bn-text))]">Notifications</h2>
               {!userId ? (
-                <p className="text-xs text-[#C9A09B]">Sign in to see your activity notifications.</p>
+                <p className="text-xs text-[rgb(var(--bn-muted))]">Sign in to see your activity notifications.</p>
               ) : derivedNotifications.length === 0 ? (
-                <p className="text-xs text-[#C9A09B]">No notifications yet.</p>
+                <p className="text-xs text-[rgb(var(--bn-muted))]">No notifications yet.</p>
               ) : (
                 <div className="space-y-2">
                   {derivedNotifications.map((n) => (
                     <div
                       key={n.id}
-                      className="rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 p-3.5 flex items-center justify-between gap-2 text-xs"
+                      className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-3.5 flex items-center justify-between gap-2 text-xs"
                     >
-                      <p className="text-[#FFFFFF]">{n.text}</p>
-                      <span className="text-[10px] text-[#C9A09B] shrink-0">
+                      <p className="text-[rgb(var(--bn-text))]">{n.text}</p>
+                      <span className="text-[10px] text-[rgb(var(--bn-muted))] shrink-0">
                         {formatTimeAgo(n.created_at)}
                       </span>
                     </div>
@@ -9282,18 +9377,18 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             else if (profileTab === 'reposts' && isOwnProfile) displayList = visiblePosts.filter((post) => repostedIds.includes(post.id));
             else if (profileTab === 'communities') displayList = [];
             return (
-              <div className="flex min-h-full w-full flex-1 flex-col overflow-y-auto bg-transparent pb-24 text-white">
-                <div className="sticky top-0 z-20 flex shrink-0 items-center justify-between border-b border-[#FE7253]/20 bg-[#260607]/95 px-4 py-3 pt-[max(env(safe-area-inset-top),0.75rem)] backdrop-blur-xl">
-                  <div className="flex items-center gap-2"><span className="text-sm font-black tracking-[0.14em] text-white">BLIPNUVIA</span><span className="hidden text-[10px] font-semibold text-[#FFA82A] sm:inline">Connect • Belong</span></div>
+              <div className="flex min-h-full w-full flex-1 flex-col overflow-y-auto bg-transparent pb-24 text-[rgb(var(--bn-text))]">
+                <div className="sticky top-0 z-20 flex shrink-0 items-center justify-between border-b border-[rgb(var(--bn-jade)/0.2)] bg-[rgb(var(--bn-bg)/0.95)] px-4 py-3 pt-[max(env(safe-area-inset-top),0.75rem)] backdrop-blur-xl">
+                  <div className="flex items-center gap-2"><span className="text-sm font-black tracking-[0.14em] text-[rgb(var(--bn-text))]">BLIPNUVIA</span><span className="hidden text-[10px] font-semibold text-[rgb(var(--bn-jade))] sm:inline">Connect • Belong</span></div>
                   <div className="flex items-center gap-2">
-                    <button type="button" aria-label="Find people" title="Add friends" onClick={() => { setScreen('inbox'); setInboxSection('contacts'); setInboxSearchQuery(''); }} className="rounded-full border border-[#FFA82A]/25 bg-[#67100C] p-2.5 text-[#FFA82A] shadow-[0_0_16px_rgba(255,168,42,0.08)]"><Contact size={18} /></button>
-                    <button type="button" aria-label="Profile QR code" title="Profile QR" onClick={() => setShowQrModal(true)} className="rounded-full border border-[#FFA82A]/25 bg-[#67100C] p-2.5 text-[#FFA82A]"><QrCode size={18} /></button>
-                    <button type="button" aria-label="BLIPNUVIA PULSE" title="BLIPNUVIA PULSE" onClick={() => setScreen('notifications')} className="rounded-full border border-[#FFA82A]/25 bg-[#67100C] p-2.5 text-[#FFA82A]"><Bell size={18} /></button>
-                    <button type="button" aria-label="Profile quick menu" title="Profile menu" onClick={() => { setActiveSettingsSection('overview'); setScreen('settings'); }} className="rounded-full border border-[#FFA82A]/25 bg-[#67100C] p-2.5 text-[#FFA82A]"><Menu size={18} /></button>
+                    <button type="button" aria-label="Find people" title="Add friends" onClick={() => { setScreen('inbox'); setInboxSection('contacts'); setInboxSearchQuery(''); }} className="rounded-full border border-[rgb(var(--bn-jade)/0.25)] bg-[rgb(var(--bn-card))] p-2.5 text-[rgb(var(--bn-jade))] shadow-[0_0_16px_rgb(var(--bn-jade)/0.08)]"><Contact size={18} /></button>
+                    <button type="button" aria-label="Profile QR code" title="Profile QR" onClick={() => setShowQrModal(true)} className="rounded-full border border-[rgb(var(--bn-jade)/0.25)] bg-[rgb(var(--bn-card))] p-2.5 text-[rgb(var(--bn-jade))]"><QrCode size={18} /></button>
+                    <button type="button" aria-label="BLIPNUVIA PULSE" title="BLIPNUVIA PULSE" onClick={() => setScreen('notifications')} className="rounded-full border border-[rgb(var(--bn-jade)/0.25)] bg-[rgb(var(--bn-card))] p-2.5 text-[rgb(var(--bn-jade))]"><Bell size={18} /></button>
+                    <button type="button" aria-label="Profile quick menu" title="Profile menu" onClick={() => { setActiveSettingsSection('overview'); setScreen('settings'); }} className="rounded-full border border-[rgb(var(--bn-jade)/0.25)] bg-[rgb(var(--bn-card))] p-2.5 text-[rgb(var(--bn-jade))]"><Menu size={18} /></button>
                   </div>
                 </div>
 
-                <div className="relative mx-3 mt-3 h-48 shrink-0 overflow-visible rounded-[1.55rem] border border-[#FFA82A]/45 bg-[#67100C] shadow-[0_0_24px_rgba(255,168,42,0.12)] sm:mx-5 sm:h-64">
+                <div className="relative mx-3 mt-3 h-48 shrink-0 overflow-visible rounded-[1.55rem] border border-[rgb(var(--bn-jade)/0.45)] bg-[rgb(var(--bn-card))] shadow-[0_0_24px_rgb(var(--bn-jade)/0.12)] sm:mx-5 sm:h-64">
                   <div className="absolute inset-0 overflow-hidden rounded-[1.5rem]">
                     {targetProfile?.banner_type === 'live' && (isOwnProfile && profileBannerVideoPreview ? profileBannerVideoPreview : targetProfile.live_banner_url) ? (
                       <video
@@ -9311,8 +9406,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     ) : targetProfile?.cover_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={targetProfile.cover_url} alt="Profile cover photo" className="h-full w-full object-cover" />
-                    ) : <div className="h-full w-full bg-[radial-gradient(ellipse_at_18%_20%,rgba(255,168,42,0.24),transparent_45%),radial-gradient(ellipse_at_85%_80%,rgba(254,114,83,0.3),transparent_48%),linear-gradient(135deg,#260607,#67100C)]" />}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#260607]/35 to-transparent" />
+                    ) : <div className="h-full w-full bg-[radial-gradient(ellipse_at_18%_20%,rgb(var(--bn-jade)/0.24),transparent_45%),radial-gradient(ellipse_at_85%_80%,rgb(var(--bn-jade)/0.3),transparent_48%),linear-gradient(135deg,rgb(var(--bn-bg)),rgb(var(--bn-card)))]" />}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[rgb(var(--bn-bg)/0.35)] to-transparent" />
                     {targetId && liveHostIds.has(targetId) && (
                       <div className="live-profile-banner absolute bottom-3 left-3 z-10 rounded-full bg-red-600 px-3 py-1 text-[10px] font-extrabold tracking-wider text-white">LIVE NOW</div>
                     )}
@@ -9322,51 +9417,51 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
                 <div className="relative z-10 -mt-14 px-4 sm:-mt-20 sm:px-6">
                   <div className="flex flex-wrap items-end justify-between gap-3">
-                    <div className="relative h-28 w-28 shrink-0 rounded-full bg-gradient-to-br from-[#FFA82A] via-[#FE7253] to-[#FE7253] p-[3px] shadow-[0_0_25px_rgba(255,168,42,0.32)] sm:h-32 sm:w-32">
-                      <button type="button" onClick={() => isOwnProfile ? profileAvatarInputRef.current?.click() : targetId && openAvatarQuickActions(targetId)} aria-label={isOwnProfile ? 'Upload your profile photo' : 'Open avatar quick actions'} className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full border-[3px] border-[#260607] bg-[#3A0A09] text-2xl font-black text-white">
+                    <div className="relative h-28 w-28 shrink-0 rounded-full bg-gradient-to-br from-[rgb(var(--bn-jade))] via-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] p-[3px] shadow-[0_0_25px_rgb(var(--bn-jade)/0.32)] sm:h-32 sm:w-32">
+                      <button type="button" onClick={() => isOwnProfile ? profileAvatarInputRef.current?.click() : targetId && openAvatarQuickActions(targetId)} aria-label={isOwnProfile ? 'Upload your profile photo' : 'Open avatar quick actions'} className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full border-[3px] border-[rgb(var(--bn-card))] bg-[rgb(var(--bn-soft))] text-2xl font-black text-[rgb(var(--bn-text))]">
                         {targetProfile?.avatar_url ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={targetProfile.avatar_url} alt="Profile avatar" className="h-full w-full object-cover" />
                         ) : getInitials(targetProfile?.full_name, targetProfile?.handle)}
-                        {isOwnProfile && <span className="absolute bottom-1 right-1 flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#260607] bg-[#FE7253] text-[#260607] shadow-[0_0_14px_rgba(255,168,42,0.45)]"><Camera size={15} /></span>}
+                        {isOwnProfile && <span className="absolute bottom-1 right-1 flex h-8 w-8 items-center justify-center rounded-full border-2 border-[rgb(var(--bn-card))] bg-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] shadow-[0_0_14px_rgb(var(--bn-jade)/0.45)]"><Camera size={15} /></span>}
                       </button>
                       {isOwnProfile && <input ref={profileAvatarInputRef} type="file" accept="image/*" disabled={avatarUploading} className="hidden" onChange={(event) => void handleQuickAvatarUpload(event.target.files?.[0])} />}
                     </div>
                     <div className="flex flex-wrap justify-end gap-2 pb-1">
                       {isOwnProfile ? <>
-                        <button type="button" onClick={() => { setActiveSettingsSection('overview'); setScreen('settings'); }} className="rounded-full border border-[#FFA82A]/50 bg-[#67100C] px-4 py-2.5 text-[11px] font-extrabold text-white">Edit profile</button>
-                        <button type="button" onClick={() => { setActiveSettingsSection('overview'); setScreen('settings'); }} className="rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] px-4 py-2.5 text-[11px] font-extrabold text-[#260607] shadow-[0_0_18px_rgba(255,168,42,0.2)]">Customize</button>
+                        <button type="button" onClick={() => { setActiveSettingsSection('overview'); setScreen('settings'); }} className="rounded-full border border-[rgb(var(--bn-jade)/0.5)] bg-[rgb(var(--bn-card))] px-4 py-2.5 text-[11px] font-extrabold text-[rgb(var(--bn-text))]">Edit profile</button>
+                        <button type="button" onClick={() => { setActiveSettingsSection('overview'); setScreen('settings'); }} className="rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] px-4 py-2.5 text-[11px] font-extrabold text-[rgb(var(--bn-on-jade))] shadow-[0_0_18px_rgb(var(--bn-jade)/0.2)]">Customize</button>
                       </> : targetId && <>
-                        <button type="button" onClick={() => handleToggleFollow(targetId)} className={`rounded-full px-5 py-2.5 text-[11px] font-extrabold ${isFollowingTarget ? 'border border-white/20 bg-white/10 text-white' : 'bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607]'}`}>{isFollowingTarget ? 'Following' : 'Follow'}</button>
-                        <button type="button" onClick={() => { if (targetProfile?.handle) { setMsgRecipientHandle(targetProfile.handle); setActiveConversationHandle(targetProfile.handle); setScreen('inbox'); } }} className="rounded-full border border-[#FFA82A]/40 bg-[#67100C] px-4 py-2.5 text-[11px] font-bold text-[#FFA82A]">Message</button>
+                        <button type="button" onClick={() => handleToggleFollow(targetId)} className={`rounded-full px-5 py-2.5 text-[11px] font-extrabold ${isFollowingTarget ? 'border border-[rgb(var(--bn-text)/0.2)] bg-[rgb(var(--bn-text)/0.1)] text-[rgb(var(--bn-text))]' : 'bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))]'}`}>{isFollowingTarget ? 'Following' : 'Follow'}</button>
+                        <button type="button" onClick={() => { if (targetProfile?.handle) { setMsgRecipientHandle(targetProfile.handle); setActiveConversationHandle(targetProfile.handle); setScreen('inbox'); } }} className="rounded-full border border-[rgb(var(--bn-jade)/0.4)] bg-[rgb(var(--bn-card))] px-4 py-2.5 text-[11px] font-bold text-[rgb(var(--bn-jade))]">Message</button>
                       </>}
                     </div>
                   </div>
 
                   <div className="mt-4 space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2"><h2 className="text-2xl font-black tracking-tight text-white">{targetProfile?.full_name || 'BlipNuvia Member'}</h2>{targetProfile?.is_verified && <BlipNuviaVerifiedBadge size={18} />}<span className="rounded-full border border-[#FFA82A]/25 bg-[#67100C] px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-[#C29E2D]">{targetProfile?.profile_type || 'Personal'}</span></div>
-                    <p className="text-xs font-semibold text-[#C9A09B]">@{targetProfile?.handle || 'member'}</p>
-                    {targetProfile?.bio && <p className="max-w-2xl whitespace-pre-wrap pt-1 text-sm leading-relaxed text-[#E8CFCB]">{targetProfile.bio}</p>}
+                    <div className="flex flex-wrap items-center gap-2"><h2 className="text-2xl font-black tracking-tight text-[rgb(var(--bn-text))]">{targetProfile?.full_name || 'BlipNuvia Member'}</h2>{targetProfile?.is_verified && <BlipNuviaVerifiedBadge size={18} />}<span className="rounded-full border border-[rgb(var(--bn-jade)/0.25)] bg-[rgb(var(--bn-card))] px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-[rgb(var(--bn-jade))]">{targetProfile?.profile_type || 'Personal'}</span></div>
+                    <p className="text-xs font-semibold text-[rgb(var(--bn-muted))]">@{targetProfile?.handle || 'member'}</p>
+                    {targetProfile?.bio && <p className="max-w-2xl whitespace-pre-wrap pt-1 text-sm leading-relaxed text-[rgb(var(--bn-text))]">{targetProfile.bio}</p>}
                   </div>
 
-                  {isOwnProfile && <div className="mt-4 rounded-2xl border border-[#FFA82A]/20 bg-[#67100C]/80 p-3 shadow-[0_0_20px_rgba(255,168,42,0.05)]">
+                  {isOwnProfile && <div className="mt-4 rounded-2xl border border-[rgb(var(--bn-jade)/0.2)] bg-[rgb(var(--bn-card)/0.8)] p-3 shadow-[0_0_20px_rgb(var(--bn-jade)/0.05)]">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#FFA82A]/50 bg-[#3A0A09] text-xs font-black text-white">{currentUserProfile?.avatar_url ? <img src={currentUserProfile.avatar_url} alt="Your avatar" className="h-full w-full object-cover" /> : getInitials(currentUserProfile?.full_name, currentUserProfile?.handle)}</div>
-                      <button type="button" onClick={() => { if (!userId) { setShowAuthModal(true); return; } setComposerMode('post'); setShowComposer(true); }} className="min-w-0 flex-1 rounded-full border border-[#94635E] bg-[#260607] px-4 py-3 text-left text-xs text-[#C9A09B]">What&apos;s on your mind?</button>
-                      <button type="button" onClick={() => setPublishingMenuOpen(true)} aria-label="Attach media" className="rounded-full p-2 text-[#FFA82A]"><Camera size={19} /></button>
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[rgb(var(--bn-jade)/0.5)] bg-[rgb(var(--bn-soft))] text-xs font-black text-[rgb(var(--bn-text))]">{currentUserProfile?.avatar_url ? <img src={currentUserProfile.avatar_url} alt="Your avatar" className="h-full w-full object-cover" /> : getInitials(currentUserProfile?.full_name, currentUserProfile?.handle)}</div>
+                      <button type="button" onClick={() => { if (!userId) { setShowAuthModal(true); return; } setComposerMode('post'); setShowComposer(true); }} className="min-w-0 flex-1 rounded-full border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg))] px-4 py-3 text-left text-xs text-[rgb(var(--bn-muted))]">What&apos;s on your mind?</button>
+                      <button type="button" onClick={() => setPublishingMenuOpen(true)} aria-label="Attach media" className="rounded-full p-2 text-[rgb(var(--bn-jade))]"><Camera size={19} /></button>
                     </div>
                   </div>}
 
                   <div className="mt-4 grid grid-cols-3 gap-2">
-                    {[{ value: targetFollowing, label: 'Following' }, { value: targetFollowers, label: 'Followers' }, { value: userPostsList.length, label: 'Posts' }].map((stat) => <div key={stat.label} className="rounded-2xl border border-[#FFA82A]/25 bg-gradient-to-b from-[#67100C] to-[#3A0A09] px-2 py-3 text-center shadow-[0_0_18px_rgba(255,168,42,0.06)]"><p className="text-lg font-black tabular-nums text-white">{stat.value}</p><p className="mt-0.5 text-[10px] font-semibold text-[#C9A09B]">{stat.label}</p></div>)}
+                    {[{ value: targetFollowing, label: 'Following' }, { value: targetFollowers, label: 'Followers' }, { value: userPostsList.length, label: 'Posts' }].map((stat) => <div key={stat.label} className="rounded-2xl border border-[rgb(var(--bn-jade)/0.25)] bg-gradient-to-b from-[rgb(var(--bn-card))] to-[rgb(var(--bn-soft))] px-2 py-3 text-center shadow-[0_0_18px_rgb(var(--bn-jade)/0.06)]"><p className="text-lg font-black tabular-nums text-[rgb(var(--bn-text))]">{stat.value}</p><p className="mt-0.5 text-[10px] font-semibold text-[rgb(var(--bn-muted))]">{stat.label}</p></div>)}
                   </div>
 
-                  <div className="mt-5 flex touch-pan-x items-center gap-2 overflow-x-auto border-b border-[#94635E]/70 pb-2" data-top-tabs="profile">
-                    {(['posts', 'videos', 'photos', 'private', 'saved', 'liked', 'reposts', 'communities'] as const).map((tab) => <button key={tab} type="button" onClick={() => setProfileTab(tab)} className={`shrink-0 rounded-full px-3.5 py-2 text-[11px] font-bold capitalize transition ${profileTab === tab ? 'bg-[#FE7253] text-[#260607] shadow-[0_0_14px_rgba(255,168,42,0.2)]' : 'text-[#C9A09B] hover:text-white'}`}>{tab}</button>)}
+                  <div className="mt-5 flex touch-pan-x items-center gap-2 overflow-x-auto border-b border-[rgb(var(--bn-line))] pb-2" data-top-tabs="profile">
+                    {(['posts', 'videos', 'photos', 'private', 'saved', 'liked', 'reposts', 'communities'] as const).map((tab) => <button key={tab} type="button" onClick={() => setProfileTab(tab)} className={`shrink-0 rounded-full px-3.5 py-2 text-[11px] font-bold capitalize transition ${profileTab === tab ? 'bg-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] shadow-[0_0_14px_rgb(var(--bn-jade)/0.2)]' : 'text-[rgb(var(--bn-muted))] hover:text-[rgb(var(--bn-text))]'}`}>{tab}</button>)}
                   </div>
 
                   <div className="pb-5 pt-3">
-                    {profileTab === 'communities' ? <div className="py-10 text-center text-xs text-[#C9A09B]">{communities.filter((community) => communityMembers.some((member) => member.community_id === community.id && member.user_id === targetId)).length ? <div className="space-y-2">{communities.filter((community) => communityMembers.some((member) => member.community_id === community.id && member.user_id === targetId)).map((community) => <button key={community.id} type="button" onClick={() => { setActiveCommunityDetailId(community.id); setScreen('community_detail'); }} className="block w-full rounded-xl border border-[#94635E] bg-[#67100C] p-3 text-left text-white">{community.name}</button>)}</div> : 'No communities to display yet.'}</div> : displayList.length === 0 ? <div className="flex min-h-44 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#94635E] bg-[#260607]/60 px-5 text-center"><Grid3X3 size={25} className="text-[#FE7253]" /><p className="text-sm font-bold text-white">No {profileTab} yet</p><p className="max-w-xs text-[11px] leading-relaxed text-[#C9A09B]">Content shared to this profile will appear here.</p></div> : <div className="grid grid-cols-3 gap-1.5 sm:gap-2">{displayList.map((post) => <button key={`profile-grid-${post.id}`} type="button" onClick={() => setOpenCommentsPostId(post.id)} className="group relative aspect-square min-w-0 overflow-hidden rounded-lg border border-[#94635E]/60 bg-[#3A0A09] text-left">{post.media_url || post.media_urls?.[0] ? (post.type === 'video' ? <video src={post.media_url || post.media_urls?.[0] || undefined} muted playsInline preload="metadata" className="h-full w-full object-cover" /> : <img src={post.media_url || post.media_urls?.[0] || ''} alt={post.title || 'Post'} className="h-full w-full object-cover" />) : <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#67100C] to-[#260607] p-2 text-center text-[10px] text-[#E8CFCB]">{post.title || post.body || post.content || 'Post'}</div>}{post.type === 'video' && <span className="absolute right-1.5 top-1.5 rounded-full bg-black/70 p-1 text-white"><Play size={12} fill="currentColor" /></span>}<span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-2 pb-1.5 pt-5 text-[9px] font-semibold text-white">{post.title || post.tag || 'Post'}</span></button>)}</div>}
+                    {profileTab === 'communities' ? <div className="py-10 text-center text-xs text-[rgb(var(--bn-muted))]">{communities.filter((community) => communityMembers.some((member) => member.community_id === community.id && member.user_id === targetId)).length ? <div className="space-y-2">{communities.filter((community) => communityMembers.some((member) => member.community_id === community.id && member.user_id === targetId)).map((community) => <button key={community.id} type="button" onClick={() => { setActiveCommunityDetailId(community.id); setScreen('community_detail'); }} className="block w-full rounded-xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-card))] p-3 text-left text-[rgb(var(--bn-text))]">{community.name}</button>)}</div> : 'No communities to display yet.'}</div> : displayList.length === 0 ? <div className="flex min-h-44 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.6)] px-5 text-center"><Grid3X3 size={25} className="text-[rgb(var(--bn-jade))]" /><p className="text-sm font-bold text-[rgb(var(--bn-text))]">No {profileTab} yet</p><p className="max-w-xs text-[11px] leading-relaxed text-[rgb(var(--bn-muted))]">Content shared to this profile will appear here.</p></div> : <div className="grid grid-cols-3 gap-1.5 sm:gap-2">{displayList.map((post) => <button key={`profile-grid-${post.id}`} type="button" onClick={() => setOpenCommentsPostId(post.id)} className="group relative aspect-square min-w-0 overflow-hidden rounded-lg border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-soft))] text-left">{post.media_url || post.media_urls?.[0] ? (post.type === 'video' ? <video src={post.media_url || post.media_urls?.[0] || undefined} muted playsInline preload="metadata" className="h-full w-full object-cover" /> : <img src={post.media_url || post.media_urls?.[0] || ''} alt={post.title || 'Post'} className="h-full w-full object-cover" />) : <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[rgb(var(--bn-card))] to-[rgb(var(--bn-bg))] p-2 text-center text-[10px] text-[rgb(var(--bn-text))]">{post.title || post.body || post.content || 'Post'}</div>}{post.type === 'video' && <span className="absolute right-1.5 top-1.5 rounded-full bg-black/70 p-1 text-white"><Play size={12} fill="currentColor" /></span>}<span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-2 pb-1.5 pt-5 text-[9px] font-semibold text-white">{post.title || post.tag || 'Post'}</span></button>)}</div>}
                   </div>
                 </div>
               </div>
@@ -9375,16 +9470,16 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
           {/* BLIPNUVIA TRAILS SCREEN */}
           {screen === 'trails' && (
-            <div className="bg-[#67100C] border border-[#94635E] rounded-3xl p-5 space-y-4">
+            <div className="bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] rounded-3xl p-5 space-y-4">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div>
-                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#FFA82A]/15 text-[#FFA82A] text-[10px] font-extrabold uppercase border border-[#FFA82A]/30">
+                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-[rgb(var(--bn-jade)/0.15)] text-[rgb(var(--bn-jade))] text-[10px] font-extrabold uppercase border border-[rgb(var(--bn-jade)/0.3)]">
                     BlipNuvia Trails
                   </span>
-                  <h2 className="mt-1 text-lg font-extrabold text-[#FFFFFF]">
+                  <h2 className="mt-1 text-lg font-extrabold text-[rgb(var(--bn-text))]">
                     Connected Learning & Exploration Pathways
                   </h2>
-                  <p className="text-xs text-[#E8CFCB]">
+                  <p className="text-xs text-[rgb(var(--bn-text))]">
                     Follow structured topic journeys connecting posts, creators, communities, and opportunities.
                   </p>
                 </div>
@@ -9412,10 +9507,10 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 ].map((trail) => (
                   <div
                     key={trail.id}
-                    className="rounded-2xl bg-[#260607]/80 border border-[#94635E]/80 p-4 space-y-2.5"
+                    className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-4 space-y-2.5"
                   >
                     <div className="flex items-center justify-between gap-2.5">
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#FFA82A]/15 text-[#FFA82A] text-[10px] font-bold">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[rgb(var(--bn-jade)/0.15)] text-[rgb(var(--bn-jade))] text-[10px] font-bold">
                         #{trail.tag}
                       </span>
                       <button
@@ -9424,17 +9519,17 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                           setSearchQuery(trail.tag);
                           setScreen('discover');
                         }}
-                        className="px-3.5 py-1 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] text-xs font-extrabold"
+                        className="px-3.5 py-1 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-xs font-extrabold"
                       >
                         Follow Trail
                       </button>
                     </div>
-                    <p className="text-sm font-extrabold text-[#FFFFFF]">{trail.title}</p>
+                    <p className="text-sm font-extrabold text-[rgb(var(--bn-text))]">{trail.title}</p>
                     <div className="flex flex-wrap gap-1.5">
                       {trail.steps.map((st, idx) => (
                         <span
                           key={st}
-                          className="px-2.5 py-1 rounded-full bg-[#67100C] border border-[#94635E] text-[11px] text-[#E8CFCB]"
+                          className="px-2.5 py-1 rounded-full bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] text-[11px] text-[rgb(var(--bn-text))]"
                         >
                           {idx + 1}. {st}
                         </span>
@@ -9448,27 +9543,27 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
           {/* BLIPNUVIA LIBRARY SCREEN */}
           {screen === 'library' && (
-            <div className="bg-[#67100C] border border-[#94635E] rounded-3xl p-5 space-y-4">
+            <div className="bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] rounded-3xl p-5 space-y-4">
               <div className="flex items-center justify-between gap-2.5">
                 <div>
-                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#FFA82A]/15 text-[#FFA82A] text-[10px] font-extrabold uppercase border border-[#FFA82A]/30">
+                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-[rgb(var(--bn-jade)/0.15)] text-[rgb(var(--bn-jade))] text-[10px] font-extrabold uppercase border border-[rgb(var(--bn-jade)/0.3)]">
                     BlipNuvia Library
                   </span>
-                  <h2 className="mt-1 text-lg font-extrabold text-[#FFFFFF]">
+                  <h2 className="mt-1 text-lg font-extrabold text-[rgb(var(--bn-text))]">
                     Your Saved Posts, Videos & Sounds
                   </h2>
-                  <p className="text-xs text-[#E8CFCB]">
+                  <p className="text-xs text-[rgb(var(--bn-text))]">
                     Organize everything you save across BlipNuvia in one personal vault.
                   </p>
                 </div>
               </div>
               {!userId ? (
-                <div className="rounded-2xl bg-[#260607]/80 border border-[#94635E] p-4 text-xs text-[#FFFFFF] flex items-center justify-between">
+                <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-4 text-xs text-[rgb(var(--bn-text))] flex items-center justify-between">
                   <span>Sign in to access your saved BlipNuvia Library.</span>
                   <button
                     type="button"
                     onClick={() => setShowAuthModal(true)}
-                    className="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] font-extrabold"
+                    className="px-4 py-1.5 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] font-extrabold"
                   >
                     Sign In
                   </button>
@@ -9476,15 +9571,15 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               ) : (
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 gap-3 text-xs">
-                    <div className="rounded-2xl bg-[#260607]/80 border border-[#94635E] p-3.5">
-                      <p className="text-[#E8CFCB]">Saved Posts & Videos</p>
-                      <p className="text-xl font-extrabold text-[#FFA82A] mt-1">
+                    <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-3.5">
+                      <p className="text-[rgb(var(--bn-text))]">Saved Posts & Videos</p>
+                      <p className="text-xl font-extrabold text-[rgb(var(--bn-jade))] mt-1">
                         {savedPosts.filter((s) => s.user_id === userId).length}
                       </p>
                     </div>
-                    <div className="rounded-2xl bg-[#260607]/80 border border-[#94635E] p-3.5">
-                      <p className="text-[#E8CFCB]">Favorite Sounds</p>
-                      <p className="text-xl font-extrabold text-[#FE7253] mt-1">
+                    <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-3.5">
+                      <p className="text-[rgb(var(--bn-text))]">Favorite Sounds</p>
+                      <p className="text-xl font-extrabold text-[rgb(var(--bn-jade))] mt-1">
                         {favoriteSoundIds.size}
                       </p>
                     </div>
@@ -9496,7 +9591,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     const userSavedList = visiblePosts.filter((p) => savedIds.has(p.id));
                     if (userSavedList.length === 0) {
                       return (
-                        <p className="text-xs text-[#E8CFCB] py-4 text-center">
+                        <p className="text-xs text-[rgb(var(--bn-text))] py-4 text-center">
                           No saved posts yet. Tap the bookmark icon on any post or video to add it to your Library.
                         </p>
                       );
@@ -9514,15 +9609,15 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
           {/* BLIPNUVIA OPPORTUNITIES SCREEN */}
           {screen === 'opportunities' && (
-            <div className="bg-[#67100C] border border-[#94635E] rounded-3xl p-5 space-y-4">
+            <div className="bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] rounded-3xl p-5 space-y-4">
               <div>
-                <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#FFA82A]/15 text-[#FFA82A] text-[10px] font-extrabold uppercase border border-[#FFA82A]/30">
+                <span className="inline-block px-2.5 py-0.5 rounded-full bg-[rgb(var(--bn-jade)/0.15)] text-[rgb(var(--bn-jade))] text-[10px] font-extrabold uppercase border border-[rgb(var(--bn-jade)/0.3)]">
                   BlipNuvia Opportunities
                 </span>
-                <h2 className="mt-1 text-lg font-extrabold text-[#FFFFFF]">
+                <h2 className="mt-1 text-lg font-extrabold text-[rgb(var(--bn-text))]">
                   Jobs, Grants, Scholarships & Creator Collaborations
                 </h2>
-                <p className="text-xs text-[#E8CFCB]">
+                <p className="text-xs text-[rgb(var(--bn-text))]">
                   Verified community & organization posts tagged with #Opportunities, #Jobs, #Grants, or #Scholarships appear below.
                 </p>
               </div>
@@ -9534,11 +9629,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 );
                 if (oppPosts.length === 0) {
                   return (
-                    <div className="rounded-2xl bg-[#260607]/80 border border-[#94635E] p-6 text-center space-y-2">
-                      <p className="text-sm font-extrabold text-[#FFFFFF]">
+                    <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-6 text-center space-y-2">
+                      <p className="text-sm font-extrabold text-[rgb(var(--bn-text))]">
                         No verified opportunity listings posted yet.
                       </p>
-                      <p className="text-xs text-[#E8CFCB]">
+                      <p className="text-xs text-[rgb(var(--bn-text))]">
                         Organizations and creators can publish genuine opportunities using #Opportunities in the composer.
                       </p>
                     </div>
@@ -9561,26 +9656,26 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             const commPosts = visiblePosts.filter((p) => p.community_id === comm.id);
             return (
               <div className="space-y-4">
-                <div className="bg-[#67100C] border border-[#94635E]/70 rounded-3xl p-5 space-y-3">
+                <div className="bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] rounded-3xl p-5 space-y-3">
                   <div className="flex items-center justify-between gap-2.5">
                     <div>
-                      <span className="text-[11px] font-bold text-[#FFA82A]">{comm.category}</span>
-                      <h2 className="text-lg font-extrabold text-[#FFFFFF]">{comm.name}</h2>
+                      <span className="text-[11px] font-bold text-[rgb(var(--bn-jade))]">{comm.category}</span>
+                      <h2 className="text-lg font-extrabold text-[rgb(var(--bn-text))]">{comm.name}</h2>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleToggleJoinCommunity(comm.id)}
                       className={`px-4 py-1.5 rounded-full text-xs font-bold ${
                         isJoined
-                          ? 'bg-[#FFA82A]/15 text-[#FFA82A]'
-                          : 'bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607]'
+                          ? 'bg-[rgb(var(--bn-jade)/0.15)] text-[rgb(var(--bn-jade))]'
+                          : 'bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))]'
                       }`}
                     >
                       {isJoined ? 'Joined' : 'Join Community'}
                     </button>
                   </div>
                   {comm.description && (
-                    <p className="text-xs text-[#E8CFCB]">{comm.description}</p>
+                    <p className="text-xs text-[rgb(var(--bn-text))]">{comm.description}</p>
                   )}
                 </div>
                 <div className="space-y-4">
@@ -9593,67 +9688,67 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       </div>
 
       {showChatComposer && (
-        <div className="fixed inset-0 z-[95] flex h-[100dvh] flex-col bg-[#260607] px-4 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1rem)]" role="dialog" aria-modal="true" aria-label="New message">
+        <div className="fixed inset-0 z-[95] flex h-[100dvh] flex-col bg-[rgb(var(--bn-bg))] px-4 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1rem)]" role="dialog" aria-modal="true" aria-label="New message">
           <header className="mb-4 flex items-center justify-between">
-            <div><h2 className="text-lg font-extrabold text-white">New Message</h2><p className="text-xs text-[#C9A09B]">Start a conversation without leaving Chats.</p></div>
-            <button type="button" aria-label="Close new message" onClick={() => setShowChatComposer(false)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#94635E] text-white"><X size={18}/></button>
+            <div><h2 className="text-lg font-extrabold text-[rgb(var(--bn-text))]">New Message</h2><p className="text-xs text-[rgb(var(--bn-muted))]">Start a conversation without leaving Chats.</p></div>
+            <button type="button" aria-label="Close new message" onClick={() => setShowChatComposer(false)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[rgb(var(--bn-line))] text-[rgb(var(--bn-text))]"><X size={18}/></button>
           </header>
           <div className="relative mb-3">
-            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#C9A09B]"/>
-            <input autoFocus value={chatComposerQuery} onChange={(e) => setChatComposerQuery(e.target.value)} placeholder="Search by name or username..." className="w-full rounded-full border border-[#FFA82A]/25 bg-[#67100C] py-3 pl-11 pr-11 text-sm text-white outline-none focus:border-[#FFA82A]"/>
-            {chatComposerQuery && <button type="button" aria-label="Clear search" onClick={() => setChatComposerQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-[#FFA82A]"><X size={15}/></button>}
+            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[rgb(var(--bn-muted))]"/>
+            <input autoFocus value={chatComposerQuery} onChange={(e) => setChatComposerQuery(e.target.value)} placeholder="Search by name or username..." className="w-full rounded-full border border-[rgb(var(--bn-jade)/0.25)] bg-[rgb(var(--bn-card))] py-3 pl-11 pr-11 text-sm text-[rgb(var(--bn-text))] outline-none focus:border-[rgb(var(--bn-jade))]"/>
+            {chatComposerQuery && <button type="button" aria-label="Clear search" onClick={() => setChatComposerQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-[rgb(var(--bn-jade))]"><X size={15}/></button>}
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-[#FE7253]">People you can message</p>
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-[rgb(var(--bn-jade))]">People you can message</p>
             {profiles.filter((person) => person.id !== userId && person.handle && `${person.full_name || ''} ${person.handle}`.toLowerCase().includes(chatComposerQuery.trim().replace(/^@/,'').toLowerCase())).map((person) => (
-              <button key={person.id} type="button" onClick={() => { if (!person.handle) return; setInboxSection('chats'); setActiveConversationHandle(person.handle); setMsgRecipientHandle(person.handle); setShowChatComposer(false); setScreen('inbox'); }} className="flex w-full items-center gap-3 border-b border-[#67100C] py-3 text-left">
-                <span onClick={(event) => { event.stopPropagation(); openAvatarQuickActions(person.id); }} className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#94635E] bg-[#3A0A09] text-white">{person.avatar_url ? <img src={person.avatar_url} alt="" className="h-full w-full object-cover"/> : getInitials(person.full_name,person.handle)}</span>
-                <span className="min-w-0 flex-1"><span className="block truncate text-sm font-bold text-white">{person.full_name || person.handle}</span><span className="block truncate text-xs text-[#C9A09B]">@{person.handle}</span></span>
-                <MessageCircle size={18} className="text-[#FFA82A]"/>
+              <button key={person.id} type="button" onClick={() => { if (!person.handle) return; setInboxSection('chats'); setActiveConversationHandle(person.handle); setMsgRecipientHandle(person.handle); setShowChatComposer(false); setScreen('inbox'); }} className="flex w-full items-center gap-3 border-b border-[rgb(var(--bn-card))] py-3 text-left">
+                <span onClick={(event) => { event.stopPropagation(); openAvatarQuickActions(person.id); }} className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-soft))] text-[rgb(var(--bn-text))]">{person.avatar_url ? <img src={person.avatar_url} alt="" className="h-full w-full object-cover"/> : getInitials(person.full_name,person.handle)}</span>
+                <span className="min-w-0 flex-1"><span className="block truncate text-sm font-bold text-[rgb(var(--bn-text))]">{person.full_name || person.handle}</span><span className="block truncate text-xs text-[rgb(var(--bn-muted))]">@{person.handle}</span></span>
+                <MessageCircle size={18} className="text-[rgb(var(--bn-jade))]"/>
               </button>
             ))}
-            {profiles.filter((person) => person.id !== userId && person.handle && `${person.full_name || ''} ${person.handle}`.toLowerCase().includes(chatComposerQuery.trim().replace(/^@/,'').toLowerCase())).length === 0 && <p className="py-10 text-center text-sm text-[#C9A09B]">No matching people found.</p>}
+            {profiles.filter((person) => person.id !== userId && person.handle && `${person.full_name || ''} ${person.handle}`.toLowerCase().includes(chatComposerQuery.trim().replace(/^@/,'').toLowerCase())).length === 0 && <p className="py-10 text-center text-sm text-[rgb(var(--bn-muted))]">No matching people found.</p>}
           </div>
         </div>
       )}
       {showChatThreeDotMenu && !activeConversationHandle && (
         <div className="fixed inset-0 z-[94] bg-black/55" onClick={() => setShowChatThreeDotMenu(false)}>
-          <div className="absolute bottom-[calc(5.4rem+env(safe-area-inset-bottom))] left-3 right-3 mx-auto max-w-md rounded-3xl border border-[#94635E] bg-[#67100C] p-3 shadow-2xl md:bottom-auto md:left-auto md:right-6 md:top-20" onClick={(e) => e.stopPropagation()}>
-            <p className="px-3 pb-2 pt-1 text-[10px] font-bold uppercase tracking-widest text-[#FE7253]">Chat Management</p>
-            <button type="button" onClick={async () => { setShowChatThreeDotMenu(false); if (!supabase || !currentUserProfile?.handle) { showToast('Sign in to update message read status.'); return; } const now = new Date().toISOString(); const { error } = await supabase.from('messages').update({ read_at: now }).eq('recipient_handle', currentUserProfile.handle).is('read_at', null); if (error) { showToast(`Could not mark messages as read: ${error.message}`); return; } setMessages((items) => items.map((m) => m.recipient_handle.toLowerCase() === currentUserProfile.handle!.toLowerCase() && !m.read_at ? {...m, read_at: now} : m)); showToast('All messages marked as read.'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">✓ Mark All as Read</button>
-            <button type="button" onClick={() => { setConversationFilter('starred'); setShowChatThreeDotMenu(false); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">★ Starred Messages</button>
-            <button type="button" onClick={() => { setConversationFilter('archived'); setShowChatThreeDotMenu(false); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">▣ Archived Chats</button>
-            <button type="button" onClick={() => { setShowChatThreeDotMenu(false); setShowCreateMenu(true); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">◎ Manage Group Chats</button>
-            <button type="button" onClick={() => { setShowChatThreeDotMenu(false); setScreen('settings'); setActiveSettingsSection('notifications'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">♧ Notification Settings</button>
-            <button type="button" onClick={() => { setShowChatThreeDotMenu(false); setScreen('settings'); setActiveSettingsSection('overview'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">⚙ Chat Settings</button>
+          <div className="absolute bottom-[calc(5.4rem+env(safe-area-inset-bottom))] left-3 right-3 mx-auto max-w-md rounded-3xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-card))] p-3 shadow-2xl md:bottom-auto md:left-auto md:right-6 md:top-20" onClick={(e) => e.stopPropagation()}>
+            <p className="px-3 pb-2 pt-1 text-[10px] font-bold uppercase tracking-widest text-[rgb(var(--bn-jade))]">Chat Management</p>
+            <button type="button" onClick={async () => { setShowChatThreeDotMenu(false); if (!supabase || !currentUserProfile?.handle) { showToast('Sign in to update message read status.'); return; } const now = new Date().toISOString(); const { error } = await supabase.from('messages').update({ read_at: now }).eq('recipient_handle', currentUserProfile.handle).is('read_at', null); if (error) { showToast(`Could not mark messages as read: ${error.message}`); return; } setMessages((items) => items.map((m) => m.recipient_handle.toLowerCase() === currentUserProfile.handle!.toLowerCase() && !m.read_at ? {...m, read_at: now} : m)); showToast('All messages marked as read.'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-[rgb(var(--bn-text))] hover:bg-[rgb(var(--bn-text)/0.05)]">✓ Mark All as Read</button>
+            <button type="button" onClick={() => { setConversationFilter('starred'); setShowChatThreeDotMenu(false); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-[rgb(var(--bn-text))] hover:bg-[rgb(var(--bn-text)/0.05)]">★ Starred Messages</button>
+            <button type="button" onClick={() => { setConversationFilter('archived'); setShowChatThreeDotMenu(false); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-[rgb(var(--bn-text))] hover:bg-[rgb(var(--bn-text)/0.05)]">▣ Archived Chats</button>
+            <button type="button" onClick={() => { setShowChatThreeDotMenu(false); setShowCreateMenu(true); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-[rgb(var(--bn-text))] hover:bg-[rgb(var(--bn-text)/0.05)]">◎ Manage Group Chats</button>
+            <button type="button" onClick={() => { setShowChatThreeDotMenu(false); setScreen('settings'); setActiveSettingsSection('notifications'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-[rgb(var(--bn-text))] hover:bg-[rgb(var(--bn-text)/0.05)]">♧ Notification Settings</button>
+            <button type="button" onClick={() => { setShowChatThreeDotMenu(false); setScreen('settings'); setActiveSettingsSection('overview'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-[rgb(var(--bn-text))] hover:bg-[rgb(var(--bn-text)/0.05)]">⚙ Chat Settings</button>
           </div>
         </div>
       )}
       {showBlipSpaceManagementMenu && (
-        <div className="fixed inset-0 z-[94] flex h-[100dvh] min-h-[100svh] w-full flex-col overflow-y-auto overscroll-contain bg-[#3A0A09] px-5 pt-[max(env(safe-area-inset-top),1.25rem)] pb-[max(env(safe-area-inset-bottom),1.25rem)]" onClick={() => setShowBlipSpaceManagementMenu(false)}>
+        <div className="fixed inset-0 z-[94] flex h-[100dvh] min-h-[100svh] w-full flex-col overflow-y-auto overscroll-contain bg-[rgb(var(--bn-soft))] px-5 pt-[max(env(safe-area-inset-top),1.25rem)] pb-[max(env(safe-area-inset-bottom),1.25rem)]" onClick={() => setShowBlipSpaceManagementMenu(false)}>
           <div className="mx-auto flex min-h-full w-full max-w-2xl flex-col justify-center py-6" onClick={(e) => e.stopPropagation()}>
-            <header className="mb-5 flex items-center justify-between"><div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#FE7253]">BLIPNUVIA</p><h2 className="mt-1 text-xl font-extrabold text-white">Blip Space</h2><p className="text-xs text-[#C9A09B]">Connect • Belong</p></div><button type="button" aria-label="Close Blip Space menu" onClick={() => setShowBlipSpaceManagementMenu(false)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#94635E] text-white"><X size={18}/></button></header>
-            <div className="rounded-[2rem] border border-[#94635E] bg-[#67100C] p-3 sm:p-5">
-            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setBlipSpaceSearchQuery(''); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">⌕ Find People</button>
-            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setBlipSpaceFilter('blipnuvia'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">♙ My Connections</button>
-            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); showToast(connectionRequests.length ? `${connectionRequests.length} pending connection request${connectionRequests.length === 1 ? '' : 's'}.` : 'You have no pending connection requests.'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">↗ Connection Requests{connectionRequests.length > 0 ? ` (${connectionRequests.length})` : ''}</button>
-            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setBlipSpaceFilter('favourites'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">♥ Favourites</button>
-            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setBlipSpaceFilter('phone'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">▤ Phone Contacts</button>
-            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setShowCreateMenu(true); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">◎ My Groups</button>
-            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setShowQrModal(true); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">▦ My QR Identity</button>
-            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setShowQrModal(true); setShowQrScanner(true); setQrScanResult(''); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">▣ Scan QR Code</button>
-            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setScreen('settings'); setActiveSettingsSection('overview'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-white hover:bg-white/5">⚙ Blip Space Settings</button>
+            <header className="mb-5 flex items-center justify-between"><div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[rgb(var(--bn-jade))]">BLIPNUVIA</p><h2 className="mt-1 text-xl font-extrabold text-[rgb(var(--bn-text))]">Blip Space</h2><p className="text-xs text-[rgb(var(--bn-muted))]">Connect • Belong</p></div><button type="button" aria-label="Close Blip Space menu" onClick={() => setShowBlipSpaceManagementMenu(false)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[rgb(var(--bn-line))] text-[rgb(var(--bn-text))]"><X size={18}/></button></header>
+            <div className="rounded-[2rem] border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-card))] p-3 sm:p-5">
+            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setBlipSpaceSearchQuery(''); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-[rgb(var(--bn-text))] hover:bg-[rgb(var(--bn-text)/0.05)]">⌕ Find People</button>
+            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setBlipSpaceFilter('blipnuvia'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-[rgb(var(--bn-text))] hover:bg-[rgb(var(--bn-text)/0.05)]">♙ My Connections</button>
+            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); showToast(connectionRequests.length ? `${connectionRequests.length} pending connection request${connectionRequests.length === 1 ? '' : 's'}.` : 'You have no pending connection requests.'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-[rgb(var(--bn-text))] hover:bg-[rgb(var(--bn-text)/0.05)]">↗ Connection Requests{connectionRequests.length > 0 ? ` (${connectionRequests.length})` : ''}</button>
+            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setBlipSpaceFilter('favourites'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-[rgb(var(--bn-text))] hover:bg-[rgb(var(--bn-text)/0.05)]">♥ Favourites</button>
+            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setBlipSpaceFilter('phone'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-[rgb(var(--bn-text))] hover:bg-[rgb(var(--bn-text)/0.05)]">▤ Phone Contacts</button>
+            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setShowCreateMenu(true); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-[rgb(var(--bn-text))] hover:bg-[rgb(var(--bn-text)/0.05)]">◎ My Groups</button>
+            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setShowQrModal(true); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-[rgb(var(--bn-text))] hover:bg-[rgb(var(--bn-text)/0.05)]">▦ My QR Identity</button>
+            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setShowQrModal(true); setShowQrScanner(true); setQrScanResult(''); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-[rgb(var(--bn-text))] hover:bg-[rgb(var(--bn-text)/0.05)]">▣ Scan QR Code</button>
+            <button type="button" onClick={() => { setShowBlipSpaceManagementMenu(false); setScreen('settings'); setActiveSettingsSection('overview'); }} className="w-full rounded-xl px-3 py-3 text-left text-sm text-[rgb(var(--bn-text))] hover:bg-[rgb(var(--bn-text)/0.05)]">⚙ Blip Space Settings</button>
             </div>
           </div>
         </div>
       )}
 
       {publishingMenuOpen && (
-        <div className="fixed inset-0 z-[95] flex min-h-[100dvh] w-full flex-col overflow-y-auto bg-[#260607] px-5 pt-[max(env(safe-area-inset-top),1.25rem)] pb-[max(env(safe-area-inset-bottom),1.25rem)] animate-in fade-in duration-200">
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-[#67100C]/45 via-[#3A0A09]/20 to-transparent" />
+        <div className="fixed inset-0 z-[95] flex min-h-[100dvh] w-full flex-col overflow-y-auto bg-[rgb(var(--bn-bg))] px-5 pt-[max(env(safe-area-inset-top),1.25rem)] pb-[max(env(safe-area-inset-bottom),1.25rem)] animate-in fade-in duration-200">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-[rgb(var(--bn-card)/0.45)] via-[rgb(var(--bn-soft)/0.2)] to-transparent" />
           <header className="relative mx-auto mb-8 flex w-full max-w-2xl items-center justify-between">
-            <div><p className="text-[10px] font-bold uppercase tracking-[0.32em] text-[#FFA82A]">BLIPNUVIA</p><h2 className="mt-1 text-2xl font-black tracking-tight text-white">Create something</h2><p className="mt-1 text-xs text-[#C9A09B]">Your next moment starts here.</p></div>
-            <button type="button" aria-label="Close create menu" onClick={() => setPublishingMenuOpen(false)} className="flex h-11 w-11 items-center justify-center rounded-full border border-[#94635E] bg-[#3A0A09] text-white transition hover:border-[#FFA82A]"><X size={20}/></button>
+            <div><p className="text-[10px] font-bold uppercase tracking-[0.32em] text-[rgb(var(--bn-jade))]">BLIPNUVIA</p><h2 className="mt-1 text-2xl font-black tracking-tight text-[rgb(var(--bn-text))]">Create something</h2><p className="mt-1 text-xs text-[rgb(var(--bn-muted))]">Your next moment starts here.</p></div>
+            <button type="button" aria-label="Close create menu" onClick={() => setPublishingMenuOpen(false)} className="flex h-11 w-11 items-center justify-center rounded-full border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-soft))] text-[rgb(var(--bn-text))] transition hover:border-[rgb(var(--bn-jade))]"><X size={20}/></button>
           </header>
           <div className="relative mx-auto grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
             {[
@@ -9665,40 +9760,40 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               { id: 'channel', title: 'Channel', desc: 'Build a space for your audience.', icon: Users, action: () => { setPublishingMenuOpen(false); showToast('Channels are coming soon.'); } },
             ].map((item) => {
               const Icon = item.icon;
-              return <button key={item.id} type="button" onClick={item.action} className="group flex min-h-[104px] items-center gap-4 rounded-[1.6rem] border border-[#94635E]/80 bg-gradient-to-br from-[#3A0A09] to-[#260607] p-4 text-left shadow-[0_12px_36px_rgba(0,0,0,0.22)] transition duration-200 hover:-translate-y-0.5 hover:border-[#FFA82A]/70 hover:shadow-[0_12px_34px_rgba(255,168,42,0.10)] active:scale-[0.985]">
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#FFA82A]/20 bg-gradient-to-br from-[#FFA82A]/15 to-[#FE7253]/10 text-[#FFA82A] transition group-hover:border-[#FFA82A]/50"><Icon size={25} strokeWidth={1.8}/></span>
-                <span className="min-w-0 flex-1"><strong className="block text-[15px] font-extrabold text-white">{item.title}</strong><span className="mt-1 block text-xs leading-relaxed text-[#C9A09B]">{item.desc}</span></span>
-                <ChevronRight size={18} className="shrink-0 text-[#C9A09B] group-hover:text-[#FFA82A]"/>
+              return <button key={item.id} type="button" onClick={item.action} className="group flex min-h-[104px] items-center gap-4 rounded-[1.6rem] border border-[rgb(var(--bn-line))] bg-gradient-to-br from-[rgb(var(--bn-soft))] to-[rgb(var(--bn-bg))] p-4 text-left shadow-[0_12px_36px_rgba(0,0,0,0.22)] transition duration-200 hover:-translate-y-0.5 hover:border-[rgb(var(--bn-jade)/0.7)] hover:shadow-[0_12px_34px_rgb(var(--bn-jade)/0.1)] active:scale-[0.985]">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[rgb(var(--bn-jade)/0.2)] bg-gradient-to-br from-[rgb(var(--bn-jade)/0.15)] to-[rgb(var(--bn-jade)/0.1)] text-[rgb(var(--bn-jade))] transition group-hover:border-[rgb(var(--bn-jade)/0.5)]"><Icon size={25} strokeWidth={1.8}/></span>
+                <span className="min-w-0 flex-1"><strong className="block text-[15px] font-extrabold text-[rgb(var(--bn-text))]">{item.title}</strong><span className="mt-1 block text-xs leading-relaxed text-[rgb(var(--bn-muted))]">{item.desc}</span></span>
+                <ChevronRight size={18} className="shrink-0 text-[rgb(var(--bn-muted))] group-hover:text-[rgb(var(--bn-jade))]"/>
               </button>;
             })}
           </div>
-          <p className="relative mx-auto mt-7 w-full max-w-2xl text-center text-[10px] tracking-wide text-[#C9A09B]">MAKE IT YOURS · SHARE IT WITH THE WORLD</p>
+          <p className="relative mx-auto mt-7 w-full max-w-2xl text-center text-[10px] tracking-wide text-[rgb(var(--bn-muted))]">MAKE IT YOURS · SHARE IT WITH THE WORLD</p>
         </div>
       )}
-      {showCreateMenu && <div className="fixed inset-0 z-[70] flex h-[100dvh] w-full flex-col overflow-y-auto bg-[#000000] px-5 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1.25rem)]">
-        <header className="mb-6 flex items-center justify-between"><button type="button" onClick={() => setShowCreateMenu(false)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#67100C] bg-[#3A0A09] text-white"><ArrowLeft size={19}/></button><div className="text-center"><h2 className="text-lg font-extrabold text-white">Create &amp; Connect</h2><p className="text-[10px] text-[#C9A09B]">What would you like to do?</p></div><span className="w-10"/></header>
+      {showCreateMenu && <div className="fixed inset-0 z-[70] flex h-[100dvh] w-full flex-col overflow-y-auto bg-[rgb(var(--bn-bg))] px-5 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1.25rem)]">
+        <header className="mb-6 flex items-center justify-between"><button type="button" onClick={() => setShowCreateMenu(false)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[rgb(var(--bn-card))] bg-[rgb(var(--bn-soft))] text-[rgb(var(--bn-text))]"><ArrowLeft size={19}/></button><div className="text-center"><h2 className="text-lg font-extrabold text-[rgb(var(--bn-text))]">Create &amp; Connect</h2><p className="text-[10px] text-[rgb(var(--bn-muted))]">What would you like to do?</p></div><span className="w-10"/></header>
         <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-3">
-          <button type="button" onClick={() => { setShowCreateMenu(false); setShowNewContactForm(true); }} className="flex items-center gap-4 rounded-3xl border border-[#67100C] bg-[#3A0A09] p-4 text-left transition hover:border-[#FFA82A]/40"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#FFA82A]/10 text-[#FFA82A]"><UserPlus size={25}/></span><span className="min-w-0 flex-1"><strong className="block text-sm text-white">New Contact</strong><small className="mt-1 block text-xs text-[#C9A09B]">Add someone using their phone number or BLIPNUVIA username.</small></span><ChevronRight className="text-[#C9A09B]"/></button>
-          <button type="button" onClick={() => { setShowCreateMenu(false); setInboxSection('contacts'); setInboxSearchQuery(''); }} className="flex items-center gap-4 rounded-3xl border border-[#67100C] bg-[#3A0A09] p-4 text-left transition hover:border-[#FFA82A]/40"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#FFA82A]/10 text-[#FFA82A]"><Users size={25}/></span><span className="min-w-0 flex-1"><strong className="block text-sm text-white">New Group</strong><small className="mt-1 block text-xs text-[#C9A09B]">Find people to start a group conversation. Group creation depends on the existing chat backend.</small></span><ChevronRight className="text-[#C9A09B]"/></button>
-          <button type="button" onClick={() => { setShowCreateMenu(false); setShowCommunityModal(true); }} className="flex items-center gap-4 rounded-3xl border border-[#67100C] bg-[#3A0A09] p-4 text-left transition hover:border-[#FFA82A]/40"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#FFA82A]/10 text-[#FFA82A]"><Users size={25}/></span><span className="min-w-0 flex-1"><strong className="block text-sm text-white">New Community</strong><small className="mt-1 block text-xs text-[#C9A09B]">Create a community using the existing community workflow.</small></span><ChevronRight className="text-[#C9A09B]"/></button>
-          <div className="flex items-center gap-4 rounded-3xl border border-[#67100C] bg-[#3A0A09] p-4 text-left"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#FFA82A]/10 text-[#FFA82A]"><Clock size={25}/></span><span className="min-w-0 flex-1"><strong className="block text-sm text-white">New Event</strong><small className="mt-1 block text-xs text-[#C9A09B]">Event creation is not available in the current source/backend yet; no event is created by this placeholder.</small></span><ChevronRight className="text-[#C9A09B]"/></div>
+          <button type="button" onClick={() => { setShowCreateMenu(false); setShowNewContactForm(true); }} className="flex items-center gap-4 rounded-3xl border border-[rgb(var(--bn-card))] bg-[rgb(var(--bn-soft))] p-4 text-left transition hover:border-[rgb(var(--bn-jade)/0.4)]"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[rgb(var(--bn-jade)/0.1)] text-[rgb(var(--bn-jade))]"><UserPlus size={25}/></span><span className="min-w-0 flex-1"><strong className="block text-sm text-[rgb(var(--bn-text))]">New Contact</strong><small className="mt-1 block text-xs text-[rgb(var(--bn-muted))]">Add someone using their phone number or BLIPNUVIA username.</small></span><ChevronRight className="text-[rgb(var(--bn-muted))]"/></button>
+          <button type="button" onClick={() => { setShowCreateMenu(false); setInboxSection('contacts'); setInboxSearchQuery(''); }} className="flex items-center gap-4 rounded-3xl border border-[rgb(var(--bn-card))] bg-[rgb(var(--bn-soft))] p-4 text-left transition hover:border-[rgb(var(--bn-jade)/0.4)]"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[rgb(var(--bn-jade)/0.1)] text-[rgb(var(--bn-jade))]"><Users size={25}/></span><span className="min-w-0 flex-1"><strong className="block text-sm text-[rgb(var(--bn-text))]">New Group</strong><small className="mt-1 block text-xs text-[rgb(var(--bn-muted))]">Find people to start a group conversation. Group creation depends on the existing chat backend.</small></span><ChevronRight className="text-[rgb(var(--bn-muted))]"/></button>
+          <button type="button" onClick={() => { setShowCreateMenu(false); setShowCommunityModal(true); }} className="flex items-center gap-4 rounded-3xl border border-[rgb(var(--bn-card))] bg-[rgb(var(--bn-soft))] p-4 text-left transition hover:border-[rgb(var(--bn-jade)/0.4)]"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[rgb(var(--bn-jade)/0.1)] text-[rgb(var(--bn-jade))]"><Users size={25}/></span><span className="min-w-0 flex-1"><strong className="block text-sm text-[rgb(var(--bn-text))]">New Community</strong><small className="mt-1 block text-xs text-[rgb(var(--bn-muted))]">Create a community using the existing community workflow.</small></span><ChevronRight className="text-[rgb(var(--bn-muted))]"/></button>
+          <div className="flex items-center gap-4 rounded-3xl border border-[rgb(var(--bn-card))] bg-[rgb(var(--bn-soft))] p-4 text-left"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[rgb(var(--bn-jade)/0.1)] text-[rgb(var(--bn-jade))]"><Clock size={25}/></span><span className="min-w-0 flex-1"><strong className="block text-sm text-[rgb(var(--bn-text))]">New Event</strong><small className="mt-1 block text-xs text-[rgb(var(--bn-muted))]">Event creation is not available in the current source/backend yet; no event is created by this placeholder.</small></span><ChevronRight className="text-[rgb(var(--bn-muted))]"/></div>
         </div>
       </div>}
-      {showNewContactForm && <div className="fixed inset-0 z-[80] flex h-[100dvh] flex-col overflow-y-auto bg-[#000000] px-5 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1.25rem)]">
-        <header className="mb-5 flex items-center gap-3"><button type="button" onClick={() => setShowNewContactForm(false)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#67100C] bg-[#3A0A09] text-white"><ArrowLeft size={19}/></button><h2 className="text-lg font-extrabold text-white">New Contact</h2></header>
+      {showNewContactForm && <div className="fixed inset-0 z-[80] flex h-[100dvh] flex-col overflow-y-auto bg-[rgb(var(--bn-bg))] px-5 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1.25rem)]">
+        <header className="mb-5 flex items-center gap-3"><button type="button" onClick={() => setShowNewContactForm(false)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[rgb(var(--bn-card))] bg-[rgb(var(--bn-soft))] text-[rgb(var(--bn-text))]"><ArrowLeft size={19}/></button><h2 className="text-lg font-extrabold text-[rgb(var(--bn-text))]">New Contact</h2></header>
         <form className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4" onSubmit={async (event) => { event.preventDefault(); const firstName = newContactFirstName.trim(); const lastName = newContactLastName.trim(); const phone = `${newContactCountryCode}${newContactPhone.trim().replace(/^0+/, '')}`; const username = newContactUsername.trim().replace(/^@/, '').toLowerCase(); const email = newContactEmail.trim(); if (!firstName || !newContactPhone.trim()) return; if (!supabase || !userId) { setShowAuthModal(true); return; } if (savedLocalContacts.some((contact) => contact.phone === phone || (username && contact.username.toLowerCase() === username))) { showToast('This contact is already saved.'); return; } const contactName = [firstName, lastName].filter(Boolean).join(' ').trim(); const matchedProfile = username ? Object.values(profileMap).find((profile) => profile?.handle?.toLowerCase() === username) : undefined; const { data, error } = await supabase.from('user_contacts').insert({ owner_id: userId, contact_name: contactName, contact_phone: phone || null, contact_email: email || null, matched_user_id: matchedProfile?.id || null }).select('id, contact_name, contact_phone, contact_email, matched_user_id').single(); if (error || !data) { showToast(`Could not save contact: ${error?.message || 'Unknown error'}`); return; } setSavedLocalContacts((current) => [{ id: String(data.id), firstName, lastName, phone: data.contact_phone || '', username: matchedProfile?.handle || '', email: data.contact_email || '' }, ...current]); setNewContactFirstName(''); setNewContactLastName(''); setNewContactPhone(''); setNewContactUsername(''); setNewContactEmail(''); setShowNewContactForm(false); showToast('Contact saved to your BLIPNUVIA account.'); }}>
-          <div className="mx-auto mb-2 flex h-28 w-28 items-center justify-center rounded-full border border-[#FFA82A]/25 bg-[#3A0A09] text-[#FFA82A]"><UserRound size={40}/></div><p className="text-center text-xs font-bold text-[#FFA82A]">Add profile photo (not connected yet)</p>
-          <label className="text-[10px] font-bold text-[#C9A09B]">FIRST NAME<input required value={newContactFirstName} onChange={(e) => setNewContactFirstName(e.target.value)} placeholder="Enter first name" className="mt-2 w-full rounded-2xl border border-[#67100C] bg-[#3A0A09] px-4 py-4 text-sm text-white outline-none focus:border-[#FFA82A]"/></label>
-          <label className="text-[10px] font-bold text-[#C9A09B]">LAST NAME<input value={newContactLastName} onChange={(e) => setNewContactLastName(e.target.value)} placeholder="Enter last name" className="mt-2 w-full rounded-2xl border border-[#67100C] bg-[#3A0A09] px-4 py-4 text-sm text-white outline-none focus:border-[#FFA82A]"/></label>
-          <label className="text-[10px] font-bold text-[#C9A09B]">PHONE NUMBER<div className="mt-2 flex gap-2"><select value={newContactCountryCode} onChange={(e) => setNewContactCountryCode(e.target.value)} className="rounded-2xl border border-[#67100C] bg-[#3A0A09] px-3 text-sm text-white"><option value="+234">+234</option><option value="+1">+1</option><option value="+44">+44</option><option value="+91">+91</option><option value="+27">+27</option></select><input required inputMode="tel" value={newContactPhone} onChange={(e) => setNewContactPhone(e.target.value.replace(/[^0-9]/g, ''))} placeholder="Enter phone number" className="min-w-0 flex-1 rounded-2xl border border-[#67100C] bg-[#3A0A09] px-4 py-4 text-sm text-white outline-none focus:border-[#FFA82A]"/></div></label>
-          <label className="text-[10px] font-bold text-[#C9A09B]">BLIPNUVIA USERNAME (OPTIONAL)<input value={newContactUsername} onChange={(e) => setNewContactUsername(e.target.value)} placeholder="@username" className="mt-2 w-full rounded-2xl border border-[#67100C] bg-[#3A0A09] px-4 py-4 text-sm text-white outline-none focus:border-[#FFA82A]"/></label>
-          <label className="text-[10px] font-bold text-[#C9A09B]">EMAIL ADDRESS (OPTIONAL)<input type="email" value={newContactEmail} onChange={(e) => setNewContactEmail(e.target.value)} placeholder="Enter email address" className="mt-2 w-full rounded-2xl border border-[#67100C] bg-[#3A0A09] px-4 py-4 text-sm text-white outline-none focus:border-[#FFA82A]"/></label>
-          <button type="submit" className="mt-auto rounded-full bg-[#FE7253] px-5 py-4 text-sm font-extrabold text-[#260607]">Save Contact</button>
+          <div className="mx-auto mb-2 flex h-28 w-28 items-center justify-center rounded-full border border-[rgb(var(--bn-jade)/0.25)] bg-[rgb(var(--bn-soft))] text-[rgb(var(--bn-jade))]"><UserRound size={40}/></div><p className="text-center text-xs font-bold text-[rgb(var(--bn-jade))]">Add profile photo (not connected yet)</p>
+          <label className="text-[10px] font-bold text-[rgb(var(--bn-muted))]">FIRST NAME<input required value={newContactFirstName} onChange={(e) => setNewContactFirstName(e.target.value)} placeholder="Enter first name" className="mt-2 w-full rounded-2xl border border-[rgb(var(--bn-card))] bg-[rgb(var(--bn-soft))] px-4 py-4 text-sm text-[rgb(var(--bn-text))] outline-none focus:border-[rgb(var(--bn-jade))]"/></label>
+          <label className="text-[10px] font-bold text-[rgb(var(--bn-muted))]">LAST NAME<input value={newContactLastName} onChange={(e) => setNewContactLastName(e.target.value)} placeholder="Enter last name" className="mt-2 w-full rounded-2xl border border-[rgb(var(--bn-card))] bg-[rgb(var(--bn-soft))] px-4 py-4 text-sm text-[rgb(var(--bn-text))] outline-none focus:border-[rgb(var(--bn-jade))]"/></label>
+          <label className="text-[10px] font-bold text-[rgb(var(--bn-muted))]">PHONE NUMBER<div className="mt-2 flex gap-2"><select value={newContactCountryCode} onChange={(e) => setNewContactCountryCode(e.target.value)} className="rounded-2xl border border-[rgb(var(--bn-card))] bg-[rgb(var(--bn-soft))] px-3 text-sm text-[rgb(var(--bn-text))]"><option value="+234">+234</option><option value="+1">+1</option><option value="+44">+44</option><option value="+91">+91</option><option value="+27">+27</option></select><input required inputMode="tel" value={newContactPhone} onChange={(e) => setNewContactPhone(e.target.value.replace(/[^0-9]/g, ''))} placeholder="Enter phone number" className="min-w-0 flex-1 rounded-2xl border border-[rgb(var(--bn-card))] bg-[rgb(var(--bn-soft))] px-4 py-4 text-sm text-[rgb(var(--bn-text))] outline-none focus:border-[rgb(var(--bn-jade))]"/></div></label>
+          <label className="text-[10px] font-bold text-[rgb(var(--bn-muted))]">BLIPNUVIA USERNAME (OPTIONAL)<input value={newContactUsername} onChange={(e) => setNewContactUsername(e.target.value)} placeholder="@username" className="mt-2 w-full rounded-2xl border border-[rgb(var(--bn-card))] bg-[rgb(var(--bn-soft))] px-4 py-4 text-sm text-[rgb(var(--bn-text))] outline-none focus:border-[rgb(var(--bn-jade))]"/></label>
+          <label className="text-[10px] font-bold text-[rgb(var(--bn-muted))]">EMAIL ADDRESS (OPTIONAL)<input type="email" value={newContactEmail} onChange={(e) => setNewContactEmail(e.target.value)} placeholder="Enter email address" className="mt-2 w-full rounded-2xl border border-[rgb(var(--bn-card))] bg-[rgb(var(--bn-soft))] px-4 py-4 text-sm text-[rgb(var(--bn-text))] outline-none focus:border-[rgb(var(--bn-jade))]"/></label>
+          <button type="submit" className="mt-auto rounded-full bg-[rgb(var(--bn-jade))] px-5 py-4 text-sm font-extrabold text-[rgb(var(--bn-on-jade))]">Save Contact</button>
         </form>
       </div>}
 
       {/* COMPACT FLOATING BLIPNUVIA NAVIGATION */}
-      {!showComposer && screen !== 'ai' && !activeStory && !goLiveOpen && !activeLiveSession && <nav aria-label="Main navigation" className="md:hidden blip-main-floating-nav fixed bottom-[calc(env(safe-area-inset-bottom)+0.65rem)] left-1/2 z-[60] flex h-[66px] w-[min(74vw,420px)] -translate-x-1/2 items-center justify-between gap-0.5 rounded-full border border-[#FFA82A]/40 px-2 py-2 transition-all">
+      {!showComposer && screen !== 'ai' && !activeStory && !goLiveOpen && !activeLiveSession && <nav aria-label="Main navigation" className="md:hidden blip-main-floating-nav fixed bottom-[calc(env(safe-area-inset-bottom)+0.65rem)] left-1/2 z-[60] flex h-[66px] w-[min(74vw,420px)] -translate-x-1/2 items-center justify-between gap-0.5 rounded-full border border-[rgb(var(--bn-jade)/0.4)] px-2 py-2 transition-all">
         {([
           { id: 'home', label: 'Home', Icon: Home, active: screen === 'home' },
           { id: 'discover', label: 'Explore', Icon: Compass, active: screen === 'discover' },
@@ -9723,16 +9818,16 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 setScreen(id);
               }
             }}
-            className={`relative flex h-10 min-w-0 items-center justify-center rounded-full transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFA82A] ${
+            className={`relative flex h-10 min-w-0 items-center justify-center rounded-full transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--bn-jade))] ${
               active
-                ? 'gap-1.5 bg-[#FFA82A]/15 px-2 text-[#FFA82A] shadow-[inset_0_0_0_1px_rgba(255,168,42,0.28),0_0_14px_rgba(255,168,42,0.12)]'
-                : 'w-9 px-0 text-[#E8CFCB] hover:bg-white/[0.06] hover:text-white'
+                ? 'gap-1.5 bg-[rgb(var(--bn-jade)/0.15)] px-2 text-[rgb(var(--bn-jade))] shadow-[inset_0_0_0_1px_rgb(var(--bn-jade)/0.28),0_0_14px_rgb(var(--bn-jade)/0.12)]'
+                : 'w-9 px-0 text-[rgb(var(--bn-text))] hover:bg-[rgb(var(--bn-text)/0.06)] hover:text-[rgb(var(--bn-text))]'
             }`}
           >
             <Icon size={19} strokeWidth={active ? 2.3 : 1.9} />
             {active && <span className="whitespace-nowrap text-[10px] font-bold">{label}</span>}
             {id === 'inbox' && unreadInboxCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full border border-[#3A0A09] bg-[#FE7253] px-1 text-[9px] font-black leading-none text-[#260607]">
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full border border-[rgb(var(--bn-soft))] bg-[rgb(var(--bn-jade))] px-1 text-[9px] font-black leading-none text-[rgb(var(--bn-on-jade))]">
                 {unreadInboxCount > 99 ? '99+' : unreadInboxCount}
               </span>
             )}
@@ -9750,14 +9845,14 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         );
         return (
           <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <div className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-[#67100C] border border-[#94635E] p-5 space-y-4 max-h-[88dvh] overflow-y-auto">
+            <div className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] p-5 space-y-4 max-h-[88dvh] overflow-y-auto">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-[#FFA82A] to-[#FE7253] text-[#260607] flex items-center justify-center shrink-0">
+                  <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] flex items-center justify-center shrink-0">
                     <Music size={24} />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="text-base font-extrabold text-[#FFFFFF] truncate">
+                    <h3 className="text-base font-extrabold text-[rgb(var(--bn-text))] truncate">
                       {activeSoundDetail.title}
                     </h3>
                     <button
@@ -9767,14 +9862,14 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                         setActiveSoundDetail(null);
                         openUserProfile(cid);
                       }}
-                      className="text-xs text-[#FFA82A] font-bold hover:underline"
+                      className="text-xs text-[rgb(var(--bn-jade))] font-bold hover:underline"
                     >
                       {activeSoundDetail.artist_name ||
                         creator?.full_name ||
                         creator?.handle ||
                         'BlipNuvia Creator'}
                     </button>
-                    <p className="text-[11px] text-[#C9A09B]">
+                    <p className="text-[11px] text-[rgb(var(--bn-muted))]">
                       {activeSoundDetail.category || 'Original Audio'} ·{' '}
                       {formatDurationSeconds(activeSoundDetail.duration_seconds)} · {usageCount}{' '}
                       {usageCount === 1 ? 'video' : 'videos'}
@@ -9784,14 +9879,14 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 <button
                   type="button"
                   onClick={() => setActiveSoundDetail(null)}
-                  className="h-8 w-8 rounded-full bg-white/10 text-[#FFFFFF] flex items-center justify-center"
+                  className="h-8 w-8 rounded-full bg-[rgb(var(--bn-text)/0.1)] text-[rgb(var(--bn-text))] flex items-center justify-center"
                 >
                   <X size={16} />
                 </button>
               </div>
 
               {!perm.allowed && (
-                <div className="rounded-2xl bg-[#FFA82A]/15 border border-[#FFA82A]/40 p-3 text-xs text-[#FFA82A] font-semibold">
+                <div className="rounded-2xl bg-[rgb(var(--bn-jade)/0.15)] border border-[rgb(var(--bn-jade)/0.4)] p-3 text-xs text-[rgb(var(--bn-jade))] font-semibold">
                   {perm.reason}
                 </div>
               )}
@@ -9800,7 +9895,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 <button
                   type="button"
                   onClick={() => handleTogglePlaySound(activeSoundDetail)}
-                  className="px-4 py-2 rounded-full bg-[#260607]/80 border border-[#94635E] text-xs font-bold text-[#FFFFFF] inline-flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] text-xs font-bold text-[rgb(var(--bn-text))] inline-flex items-center gap-1.5"
                 >
                   {playingSoundId === activeSoundDetail.id ? (
                     <>
@@ -9816,13 +9911,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 <button
                   type="button"
                   onClick={() => handleToggleFavoriteSound(activeSoundDetail.id)}
-                  className="px-4 py-2 rounded-full bg-[#260607]/80 border border-[#94635E] text-xs font-bold text-[#FFFFFF] inline-flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] text-xs font-bold text-[rgb(var(--bn-text))] inline-flex items-center gap-1.5"
                 >
                   <Bookmark
                     size={14}
                     className={
                       favoriteSoundIds.has(activeSoundDetail.id)
-                        ? 'fill-[#FFA82A] text-[#FFA82A]'
+                        ? 'fill-[rgb(var(--bn-jade))] text-[rgb(var(--bn-jade))]'
                         : ''
                     }
                   />
@@ -9839,7 +9934,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       setActiveSoundDetail(null);
                       handleSelectSoundForVideo(snd);
                     }}
-                    className="px-4 py-2 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] text-xs font-extrabold"
+                    className="px-4 py-2 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-xs font-extrabold"
                   >
                     Use This Sound
                   </button>
@@ -9852,7 +9947,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       setReportingSound(activeSoundDetail);
                       setActiveSoundDetail(null);
                     }}
-                    className="px-3 py-2 rounded-full bg-white/5 text-[11px] font-bold text-[#C9A09B] hover:text-[#FFA82A]"
+                    className="px-3 py-2 rounded-full bg-[rgb(var(--bn-text)/0.05)] text-[11px] font-bold text-[rgb(var(--bn-muted))] hover:text-[rgb(var(--bn-jade))]"
                   >
                     Report
                   </button>
@@ -9860,8 +9955,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               </div>
 
               {videosUsingSound.length > 0 && (
-                <div className="space-y-2 pt-2 border-t border-[#94635E]/70">
-                  <p className="text-xs font-extrabold text-[#FFFFFF]">
+                <div className="space-y-2 pt-2 border-t border-[rgb(var(--bn-line))]">
+                  <p className="text-xs font-extrabold text-[rgb(var(--bn-text))]">
                     Videos Using This Sound ({videosUsingSound.length})
                   </p>
                   <div className="space-y-3">
@@ -9879,21 +9974,21 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
           <form
             onSubmit={handleUploadOriginalSound}
-            className="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-[#67100C] border border-[#94635E] p-5 space-y-3.5 max-h-[90dvh] overflow-y-auto"
+            className="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] p-5 space-y-3.5 max-h-[90dvh] overflow-y-auto"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-[#FFFFFF]">Upload Original Sound</h3>
+              <h3 className="text-base font-extrabold text-[rgb(var(--bn-text))]">Upload Original Sound</h3>
               <button
                 type="button"
                 onClick={() => setShowSoundUploadModal(false)}
-                className="h-8 w-8 rounded-full bg-white/10 text-[#FFFFFF] flex items-center justify-center"
+                className="h-8 w-8 rounded-full bg-[rgb(var(--bn-text)/0.1)] text-[rgb(var(--bn-text))] flex items-center justify-center"
               >
                 <X size={16} />
               </button>
             </div>
 
             {soundUploadError && (
-              <div className="rounded-2xl bg-[#FFA82A]/15 border border-[#FFA82A]/40 p-3 text-xs text-[#FFA82A] font-semibold">
+              <div className="rounded-2xl bg-[rgb(var(--bn-jade)/0.15)] border border-[rgb(var(--bn-jade)/0.4)] p-3 text-xs text-[rgb(var(--bn-jade))] font-semibold">
                 {soundUploadError}
               </div>
             )}
@@ -9909,20 +10004,20 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             <button
               type="button"
               onClick={() => soundFileInputRef.current?.click()}
-              className="w-full rounded-2xl border border-dashed border-[#FFA82A]/60 bg-[#260607]/80 p-4 text-center space-y-1 hover:border-[#FFA82A]"
+              className="w-full rounded-2xl border border-dashed border-[rgb(var(--bn-jade)/0.6)] bg-[rgb(var(--bn-bg)/0.8)] p-4 text-center space-y-1 hover:border-[rgb(var(--bn-jade))]"
             >
-              <Upload size={20} className="mx-auto text-[#FFA82A]" />
-              <p className="text-xs font-bold text-[#FFFFFF]">
+              <Upload size={20} className="mx-auto text-[rgb(var(--bn-jade))]" />
+              <p className="text-xs font-bold text-[rgb(var(--bn-text))]">
                 {soundUploadFile ? soundUploadFile.name : 'Choose Approved Audio File'}
               </p>
-              <p className="text-[10px] text-[#C9A09B]">
+              <p className="text-[10px] text-[rgb(var(--bn-muted))]">
                 MP3, WAV, M4A, AAC, OGG or WebM · Max 25 MB (No video files)
               </p>
             </button>
 
             {soundUploadPreviewUrl && (
-              <div className="rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 p-3 space-y-1">
-                <p className="text-[11px] font-bold text-[#E8CFCB]">
+              <div className="rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-3 space-y-1">
+                <p className="text-[11px] font-bold text-[rgb(var(--bn-text))]">
                   Audio Preview ({formatDurationSeconds(soundUploadDuration)})
                 </p>
                 <audio src={soundUploadPreviewUrl} controls className="w-full h-8" />
@@ -9934,7 +10029,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               value={soundUploadTitle}
               onChange={(e) => setSoundUploadTitle(e.target.value)}
               placeholder="Sound Title (required)"
-              className="w-full rounded-2xl border border-[#94635E] bg-[#260607]/80 px-3.5 py-2 text-xs text-[#FFFFFF]"
+              className="w-full rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-3.5 py-2 text-xs text-[rgb(var(--bn-text))]"
             />
 
             <input
@@ -9942,13 +10037,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               value={soundUploadArtist}
               onChange={(e) => setSoundUploadArtist(e.target.value)}
               placeholder="Creator / Artist Attribution Name"
-              className="w-full rounded-2xl border border-[#94635E] bg-[#260607]/80 px-3.5 py-2 text-xs text-[#FFFFFF]"
+              className="w-full rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-3.5 py-2 text-xs text-[rgb(var(--bn-text))]"
             />
 
             <select
               value={soundUploadCategory}
               onChange={(e) => setSoundUploadCategory(e.target.value)}
-              className="w-full rounded-2xl border border-[#94635E] bg-[#260607]/80 px-3.5 py-2 text-xs text-[#FFFFFF]"
+              className="w-full rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-3.5 py-2 text-xs text-[rgb(var(--bn-text))]"
             >
               {SOUND_CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
@@ -9958,32 +10053,32 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             </select>
 
             <div className="space-y-2 text-xs">
-              <label className="flex items-center justify-between rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 p-3">
-                <span className="font-bold text-[#FFFFFF]">Allow other creators to reuse</span>
+              <label className="flex items-center justify-between rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-3">
+                <span className="font-bold text-[rgb(var(--bn-text))]">Allow other creators to reuse</span>
                 <input
                   type="checkbox"
                   checked={soundAllowReuse}
                   onChange={(e) => setSoundAllowReuse(e.target.checked)}
-                  className="accent-[#FFA82A]"
+                  className="accent-[rgb(var(--bn-jade))]"
                 />
               </label>
 
-              <label className="flex items-center justify-between rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 p-3">
-                <span className="font-bold text-[#FFFFFF]">Publicly discoverable</span>
+              <label className="flex items-center justify-between rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-3">
+                <span className="font-bold text-[rgb(var(--bn-text))]">Publicly discoverable</span>
                 <input
                   type="checkbox"
                   checked={soundIsPublic}
                   onChange={(e) => setSoundIsPublic(e.target.checked)}
-                  className="accent-[#FFA82A]"
+                  className="accent-[rgb(var(--bn-jade))]"
                 />
               </label>
 
-              <label className="flex items-start gap-2 rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 p-3 text-[11px] text-[#E8CFCB]">
+              <label className="flex items-start gap-2 rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-3 text-[11px] text-[rgb(var(--bn-text))]">
                 <input
                   type="checkbox"
                   checked={soundRightsConfirmed}
                   onChange={(e) => setSoundRightsConfirmed(e.target.checked)}
-                  className="accent-[#FFA82A] mt-0.5"
+                  className="accent-[rgb(var(--bn-jade))] mt-0.5"
                 />
                 <span>
                   I confirm this is my original audio or I hold full rights to distribute it on BlipNuvia without infringing third-party copyrights.
@@ -9994,7 +10089,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
             <button
               type="submit"
               disabled={uploadingSound}
-              className="w-full py-2.5 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] text-xs font-extrabold disabled:opacity-50"
+              className="w-full py-2.5 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-xs font-extrabold disabled:opacity-50"
             >
               {uploadingSound ? 'Uploading to BlipNuvia Sounds...' : 'Upload Original Sound'}
             </button>
@@ -10007,33 +10102,33 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
           <form
             onSubmit={handleSaveVoiceClipToSounds}
-            className="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-[#67100C] border border-[#94635E] p-5 space-y-4"
+            className="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] p-5 space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-[#FFFFFF]">Record Voice Clip</h3>
+              <h3 className="text-base font-extrabold text-[rgb(var(--bn-text))]">Record Voice Clip</h3>
               <button
                 type="button"
                 onClick={() => {
                   handleResetVoiceClipRecorder();
                   setShowVoiceSoundModal(false);
                 }}
-                className="h-8 w-8 rounded-full bg-white/10 text-[#FFFFFF] flex items-center justify-center"
+                className="h-8 w-8 rounded-full bg-[rgb(var(--bn-text)/0.1)] text-[rgb(var(--bn-text))] flex items-center justify-center"
               >
                 <X size={16} />
               </button>
             </div>
 
             {voiceClipError && (
-              <div className="rounded-2xl bg-[#FFA82A]/15 border border-[#FFA82A]/40 p-3 text-xs text-[#FFA82A] font-semibold">
+              <div className="rounded-2xl bg-[rgb(var(--bn-jade)/0.15)] border border-[rgb(var(--bn-jade)/0.4)] p-3 text-xs text-[rgb(var(--bn-jade))] font-semibold">
                 {voiceClipError}
               </div>
             )}
 
-            <div className="rounded-3xl bg-[#260607]/80 border border-[#94635E]/70 p-5 text-center space-y-3">
-              <p className="text-2xl font-extrabold text-[#FFA82A]">
+            <div className="rounded-3xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-5 text-center space-y-3">
+              <p className="text-2xl font-extrabold text-[rgb(var(--bn-jade))]">
                 {formatDurationSeconds(voiceClipSeconds)}
               </p>
-              <p className="text-[11px] text-[#C9A09B]">
+              <p className="text-[11px] text-[rgb(var(--bn-muted))]">
                 {voiceClipState === 'idle'
                   ? 'Tap Record to capture your voice as an original BlipNuvia Sound.'
                   : voiceClipState === 'recording'
@@ -10048,7 +10143,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   <button
                     type="button"
                     onClick={handleStartVoiceClipRecording}
-                    className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] text-xs font-extrabold inline-flex items-center gap-1.5"
+                    className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-xs font-extrabold inline-flex items-center gap-1.5"
                   >
                     <Mic size={14} />
                     <span>Start Recording</span>
@@ -10060,14 +10155,14 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     <button
                       type="button"
                       onClick={handlePauseResumeVoiceClip}
-                      className="px-4 py-2 rounded-full bg-[#67100C] border border-[#94635E] text-xs font-bold text-[#FFFFFF]"
+                      className="px-4 py-2 rounded-full bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] text-xs font-bold text-[rgb(var(--bn-text))]"
                     >
                       {voiceClipState === 'recording' ? 'Pause' : 'Resume'}
                     </button>
                     <button
                       type="button"
                       onClick={handleStopVoiceClipRecording}
-                      className="px-4 py-2 rounded-full bg-[#FE7253] text-[#260607] text-xs font-bold inline-flex items-center gap-1"
+                      className="px-4 py-2 rounded-full bg-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-xs font-bold inline-flex items-center gap-1"
                     >
                       <Square size={12} />
                       <span>Stop</span>
@@ -10079,7 +10174,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   <button
                     type="button"
                     onClick={handleResetVoiceClipRecorder}
-                    className="px-4 py-2 rounded-full bg-[#67100C] border border-[#94635E] text-xs font-bold text-[#FFFFFF]"
+                    className="px-4 py-2 rounded-full bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] text-xs font-bold text-[rgb(var(--bn-text))]"
                   >
                     Record Again
                   </button>
@@ -10098,30 +10193,30 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   value={voiceClipTitle}
                   onChange={(e) => setVoiceClipTitle(e.target.value)}
                   placeholder="Name your voice clip..."
-                  className="w-full rounded-2xl border border-[#94635E] bg-[#260607]/80 px-3.5 py-2 text-xs text-[#FFFFFF]"
+                  className="w-full rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-3.5 py-2 text-xs text-[rgb(var(--bn-text))]"
                 />
-                <label className="flex items-center justify-between rounded-2xl bg-[#260607]/80 border border-[#94635E]/70 p-3 text-xs">
-                  <span className="font-bold text-[#FFFFFF]">Allow other creators to use</span>
+                <label className="flex items-center justify-between rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-3 text-xs">
+                  <span className="font-bold text-[rgb(var(--bn-text))]">Allow other creators to use</span>
                   <input
                     type="checkbox"
                     checked={voiceClipAllowReuse}
                     onChange={(e) => setVoiceClipAllowReuse(e.target.checked)}
-                    className="accent-[#FFA82A]"
+                    className="accent-[rgb(var(--bn-jade))]"
                   />
                 </label>
-                <label className="flex items-center gap-2 text-[11px] text-[#E8CFCB]">
+                <label className="flex items-center gap-2 text-[11px] text-[rgb(var(--bn-text))]">
                   <input
                     type="checkbox"
                     checked={voiceClipRightsConfirmed}
                     onChange={(e) => setVoiceClipRightsConfirmed(e.target.checked)}
-                    className="accent-[#FFA82A]"
+                    className="accent-[rgb(var(--bn-jade))]"
                   />
                   <span>I confirm this is my own voice recording.</span>
                 </label>
                 <button
                   type="submit"
                   disabled={savingVoiceClip}
-                  className="w-full py-2.5 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] text-xs font-extrabold disabled:opacity-50"
+                  className="w-full py-2.5 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-xs font-extrabold disabled:opacity-50"
                 >
                   {savingVoiceClip ? 'Saving to Your Audio...' : 'Save to Your Audio'}
                 </button>
@@ -10133,20 +10228,20 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
       {/* MODAL 4: IN-EDITOR ADD SOUND DRAWER */}
       {showEditorSoundSheet && (
-        <div className="fixed inset-0 z-[90] h-[100dvh] w-full overflow-hidden bg-[#260607] flex items-stretch justify-stretch" role="dialog" aria-modal="true" aria-label="Add sound to video">
-          <div className="flex h-full min-h-0 w-full flex-col bg-[radial-gradient(circle_at_top_right,rgba(255,168,42,0.10),transparent_42%),#260607] px-4 pb-[max(env(safe-area-inset-bottom),1rem)] pt-[max(env(safe-area-inset-top),1rem)] sm:px-8">
+        <div className="fixed inset-0 z-[90] h-[100dvh] w-full overflow-hidden bg-[rgb(var(--bn-bg))] flex items-stretch justify-stretch" role="dialog" aria-modal="true" aria-label="Add sound to video">
+          <div className="flex h-full min-h-0 w-full flex-col bg-[radial-gradient(circle_at_top_right,rgb(var(--bn-jade)/0.1),transparent_42%),rgb(var(--bn-bg))] px-4 pb-[max(env(safe-area-inset-bottom),1rem)] pt-[max(env(safe-area-inset-top),1rem)] sm:px-8">
             <div className="mx-auto flex h-full min-h-0 w-full max-w-4xl flex-col gap-3.5">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base font-extrabold text-[#FFFFFF]">Add Sound to Video</h3>
-                <p className="text-[11px] text-[#E8CFCB]">
+                <h3 className="text-base font-extrabold text-[rgb(var(--bn-text))]">Add Sound to Video</h3>
+                <p className="text-[11px] text-[rgb(var(--bn-text))]">
                   Preview and select an original sound or voice clip without losing your edits.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowEditorSoundSheet(false)}
-                className="h-8 w-8 rounded-full bg-white/10 text-[#FFFFFF] flex items-center justify-center"
+                className="h-8 w-8 rounded-full bg-[rgb(var(--bn-text)/0.1)] text-[rgb(var(--bn-text))] flex items-center justify-center"
               >
                 <X size={16} />
               </button>
@@ -10158,11 +10253,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 value={editorSoundSearch}
                 onChange={(e) => setEditorSoundSearch(e.target.value)}
                 placeholder="Search sounds..."
-                className="w-full rounded-full bg-[#260607]/80 border border-[#94635E] pl-9 pr-4 py-2 text-xs text-[#FFFFFF]"
+                className="w-full rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] pl-9 pr-4 py-2 text-xs text-[rgb(var(--bn-text))]"
               />
               <Search
                 size={14}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#C9A09B]"
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[rgb(var(--bn-muted))]"
               />
             </div>
 
@@ -10184,8 +10279,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   onClick={() => setEditorSoundTab(t)}
                   className={`shrink-0 px-3 py-1 rounded-full text-[11px] font-bold ${
                     editorSoundTab === t
-                      ? 'bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607]'
-                      : 'bg-[#260607]/80 text-[#E8CFCB] border border-[#94635E]/70'
+                      ? 'bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))]'
+                      : 'bg-[rgb(var(--bn-bg)/0.8)] text-[rgb(var(--bn-text))] border border-[rgb(var(--bn-line))]'
                   }`}
                 >
                   {t}
@@ -10195,7 +10290,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
             <div className="space-y-2.5 overflow-y-auto flex-1 pr-1">
               {filteredEditorSoundsList.length === 0 ? (
-                <p className="text-xs text-[#C9A09B] text-center py-8">
+                <p className="text-xs text-[rgb(var(--bn-muted))] text-center py-8">
                   No sounds found in {editorSoundTab}.
                 </p>
               ) : (
@@ -10212,19 +10307,19 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
           <form
             onSubmit={handleSubmitSoundReport}
-            className="w-full max-w-sm rounded-3xl bg-[#67100C] border border-[#94635E] p-5 space-y-3"
+            className="w-full max-w-sm rounded-3xl bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] p-5 space-y-3"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-extrabold text-[#FFFFFF]">Report Sound</h3>
+              <h3 className="text-sm font-extrabold text-[rgb(var(--bn-text))]">Report Sound</h3>
               <button
                 type="button"
                 onClick={() => setReportingSound(null)}
-                className="text-[#C9A09B] hover:text-[#FFFFFF]"
+                className="text-[rgb(var(--bn-muted))] hover:text-[rgb(var(--bn-text))]"
               >
                 <X size={16} />
               </button>
             </div>
-            <p className="text-xs text-[#E8CFCB]">
+            <p className="text-xs text-[rgb(var(--bn-text))]">
               Reporting: <strong>{reportingSound.title}</strong>
             </p>
             <textarea
@@ -10232,12 +10327,12 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               value={soundReportReason}
               onChange={(e) => setSoundReportReason(e.target.value)}
               placeholder="Explain the copyright, moderation, or safety issue..."
-              className="w-full rounded-2xl bg-[#260607]/80 border border-[#94635E] p-3 text-xs text-[#FFFFFF]"
+              className="w-full rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-3 text-xs text-[rgb(var(--bn-text))]"
             />
             <button
               type="submit"
               disabled={submittingSoundReport}
-              className="w-full py-2 rounded-full bg-[#FE7253] text-[#260607] text-xs font-bold disabled:opacity-50"
+              className="w-full py-2 rounded-full bg-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-xs font-bold disabled:opacity-50"
             >
               {submittingSoundReport ? 'Submitting...' : 'Submit Report'}
             </button>
@@ -10247,8 +10342,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
       {/* MODAL 6: UNIFIED COMPOSER (POSTS, STORIES & DIRECT LINK TO VIDEO STUDIO) */}
       {showComposer && (
-        <div className="fixed inset-0 z-[100] h-[100dvh] w-screen overflow-hidden bg-[#000000] flex items-stretch justify-stretch">
-          <div className="w-full h-full min-h-0 max-w-none rounded-none border-0 bg-[#67100C] px-4 sm:px-7 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1rem)] space-y-4 overflow-y-auto overscroll-contain">
+        <div className="fixed inset-0 z-[100] h-[100dvh] w-screen overflow-hidden bg-[rgb(var(--bn-bg))] flex items-stretch justify-stretch">
+          <div className="w-full h-full min-h-0 max-w-none rounded-none border-0 bg-[rgb(var(--bn-card))] px-4 sm:px-7 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1rem)] space-y-4 overflow-y-auto overscroll-contain">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <button
@@ -10256,8 +10351,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   onClick={() => setComposerMode('post')}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-bold ${
                     composerMode === 'post'
-                      ? 'bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607]'
-                      : 'bg-[#000000] text-[#E8CFCB]'
+                      ? 'bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))]'
+                      : 'bg-[rgb(var(--bn-bg))] text-[rgb(var(--bn-text))]'
                   }`}
                 >
                   Post
@@ -10267,8 +10362,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   onClick={() => setComposerMode('story')}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-bold ${
                     composerMode === 'story'
-                      ? 'bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607]'
-                      : 'bg-[#000000] text-[#E8CFCB]'
+                      ? 'bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))]'
+                      : 'bg-[rgb(var(--bn-bg))] text-[rgb(var(--bn-text))]'
                   }`}
                 >
                   Story
@@ -10280,7 +10375,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     setEditorStage('create');
                     setScreen('editor');
                   }}
-                  className="px-3.5 py-1.5 rounded-full bg-[#260607]/80 border border-[#FFA82A]/50 text-[#FFA82A] text-xs font-bold"
+                  className="px-3.5 py-1.5 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-jade)/0.5)] text-[rgb(var(--bn-jade))] text-xs font-bold"
                 >
                   🎬 Video Studio
                 </button>
@@ -10288,7 +10383,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               <button
                 type="button"
                 onClick={() => setShowComposer(false)}
-                className="h-8 w-8 rounded-full bg-white/10 text-[#FFFFFF] flex items-center justify-center"
+                className="h-8 w-8 rounded-full bg-[rgb(var(--bn-text)/0.1)] text-[rgb(var(--bn-text))] flex items-center justify-center"
               >
                 <X size={16} />
               </button>
@@ -10301,7 +10396,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   value={postTitle}
                   onChange={(e) => setPostTitle(e.target.value)}
                   placeholder="Optional title..."
-                  className="w-full rounded-2xl border border-[#94635E] bg-[#260607]/80 px-3.5 py-2 text-xs text-[#FFFFFF]"
+                  className="w-full rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-3.5 py-2 text-xs text-[rgb(var(--bn-text))]"
                 />
               )}
               <textarea
@@ -10313,7 +10408,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     ? 'Add a caption for your 24h story...'
                     : 'Share something with BlipNuvia... (#hashtags, @mentions)'
                 }
-                className="w-full min-h-36 sm:min-h-48 rounded-2xl border border-[#94635E] bg-[#260607]/80 px-4 py-4 text-base text-[#FFFFFF] resize-y"
+                className="w-full min-h-36 sm:min-h-48 rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-4 py-4 text-base text-[rgb(var(--bn-text))] resize-y"
               />
 
               <input
@@ -10345,24 +10440,24 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 <button
                   type="button"
                   onClick={() => galleryInputRef.current?.click()}
-                  className="px-3.5 py-1.5 rounded-full bg-[#260607]/80 border border-[#94635E] text-xs font-bold text-[#FFFFFF] inline-flex items-center gap-1.5"
+                  className="px-3.5 py-1.5 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] text-xs font-bold text-[rgb(var(--bn-text))] inline-flex items-center gap-1.5"
                 >
-                  <ImageIcon size={14} className="text-[#FFA82A]" />
+                  <ImageIcon size={14} className="text-[rgb(var(--bn-jade))]" />
                   <span>Photo / Media</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowGifPicker(true)}
-                  className="px-3.5 py-1.5 rounded-full bg-[#260607]/80 border border-[#FFA82A]/50 text-xs font-bold text-[#FFA82A]"
+                  className="px-3.5 py-1.5 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-jade)/0.5)] text-xs font-bold text-[rgb(var(--bn-jade))]"
                 >
                   GIF
                 </button>
                 <button
                   type="button"
                   onClick={() => cameraPhotoInputRef.current?.click()}
-                  className="px-3.5 py-1.5 rounded-full bg-[#260607]/80 border border-[#94635E] text-xs font-bold text-[#FFFFFF] inline-flex items-center gap-1.5"
+                  className="px-3.5 py-1.5 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] text-xs font-bold text-[rgb(var(--bn-text))] inline-flex items-center gap-1.5"
                 >
-                  <Camera size={14} className="text-[#FE7253]" />
+                  <Camera size={14} className="text-[rgb(var(--bn-jade))]" />
                   <span>Camera</span>
                 </button>
                 <button
@@ -10372,7 +10467,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     setEditorStage('create');
                     setScreen('editor');
                   }}
-                  className="px-3.5 py-1.5 rounded-full bg-[#260607]/80 border border-[#FFA82A]/40 text-xs font-bold text-[#FFA82A] inline-flex items-center gap-1.5"
+                  className="px-3.5 py-1.5 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-jade)/0.4)] text-xs font-bold text-[rgb(var(--bn-jade))] inline-flex items-center gap-1.5"
                 >
                   <Video size={14} />
                   <span>Create & Edit Video</span>
@@ -10381,10 +10476,10 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
               <div className="relative">
                 {selectedGifUrl && (
-                  <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#FFA82A]/25 bg-[#FFA82A]/[0.06] p-3">
+                  <div className="flex items-center justify-between gap-3 rounded-2xl border border-[rgb(var(--bn-jade)/0.25)] bg-[rgb(var(--bn-jade)/0.06)] p-3">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={selectedGifUrl} alt={selectedGifType === 'stickers' ? 'Selected sticker' : 'Selected GIF'} className="h-24 max-w-[160px] rounded-xl object-cover" />
-                    <button type="button" onClick={() => { setSelectedGifUrl(null); setSelectedGifType(null); }} className="text-xs font-semibold text-[#FFA82A]">Remove {selectedGifType === 'stickers' ? 'sticker' : 'GIF'}</button>
+                    <button type="button" onClick={() => { setSelectedGifUrl(null); setSelectedGifType(null); }} className="text-xs font-semibold text-[rgb(var(--bn-jade))]">Remove {selectedGifType === 'stickers' ? 'sticker' : 'GIF'}</button>
                   </div>
                 )}
 
@@ -10415,7 +10510,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     onChange={(e) =>
                       setPostVisibility(e.target.value as 'public' | 'followers' | 'private')
                     }
-                    className="rounded-2xl border border-[#94635E] bg-[#260607]/80 px-3 py-2 text-[#FFFFFF]"
+                    className="rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-3 py-2 text-[rgb(var(--bn-text))]"
                   >
                     <option value="public">Everyone</option>
                     <option value="followers">Followers</option>
@@ -10424,7 +10519,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   <select
                     value={postCommunityId}
                     onChange={(e) => setPostCommunityId(e.target.value)}
-                    className="rounded-2xl border border-[#94635E] bg-[#260607]/80 px-3 py-2 text-[#FFFFFF]"
+                    className="rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-3 py-2 text-[rgb(var(--bn-text))]"
                   >
                     <option value="">Main Feed</option>
                     {visibleCommunities.map((c) => (
@@ -10437,7 +10532,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               )}
 
               {uploadStatus && (
-                <p className="text-xs font-bold text-[#FFA82A]">{uploadStatus}</p>
+                <p className="text-xs font-bold text-[rgb(var(--bn-jade))]">{uploadStatus}</p>
               )}
 
               <div className="flex items-center justify-between gap-2 pt-2">
@@ -10445,7 +10540,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   <button
                     type="button"
                     onClick={handleSaveDraft}
-                    className="px-4 py-2 rounded-full bg-[#260607]/80 border border-[#94635E] text-xs font-bold text-[#E8CFCB]"
+                    className="px-4 py-2 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] text-xs font-bold text-[rgb(var(--bn-text))]"
                   >
                     Save Draft
                   </button>
@@ -10455,7 +10550,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 <button
                   type="submit"
                   disabled={submittingPost}
-                  className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] text-xs font-extrabold disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-xs font-extrabold disabled:opacity-50"
                 >
                   {submittingPost
                     ? 'Publishing...'
@@ -10466,15 +10561,15 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               </div>
 
               {drafts.length > 0 && composerMode === 'post' && (
-                <div className="pt-2 border-t border-[#94635E]/70 space-y-1.5">
-                  <p className="text-[11px] font-bold text-[#C9A09B]">Saved Drafts ({drafts.length})</p>
+                <div className="pt-2 border-t border-[rgb(var(--bn-line))] space-y-1.5">
+                  <p className="text-[11px] font-bold text-[rgb(var(--bn-muted))]">Saved Drafts ({drafts.length})</p>
                   <div className="flex gap-2 overflow-x-auto">
                     {drafts.map((d) => (
                       <button
                         key={d.id}
                         type="button"
                         onClick={() => handleLoadDraft(d)}
-                        className="shrink-0 px-3 py-1 rounded-full bg-[#260607]/80 border border-[#94635E] text-[11px] text-[#FFFFFF]"
+                        className="shrink-0 px-3 py-1 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] text-[11px] text-[rgb(var(--bn-text))]"
                       >
                         {d.title || d.body.slice(0, 20) || 'Draft'}
                       </button>
@@ -10493,18 +10588,18 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           <div className="relative flex h-full w-full flex-col overflow-hidden bg-black px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)]">
             <div className="flex items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-2.5">
-                <span onClick={() => openAvatarQuickActions(activeStory.author_id)} className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#FFA82A]/70 bg-[#67100C] text-[10px] font-bold text-white">
+                <span onClick={() => openAvatarQuickActions(activeStory.author_id)} className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[rgb(var(--bn-jade)/0.7)] bg-[rgb(var(--bn-card))] text-[10px] font-bold text-[rgb(var(--bn-text))]">
                   {profileMap[activeStory.author_id]?.avatar_url ? <img src={profileMap[activeStory.author_id]!.avatar_url!} alt="" className="h-full w-full object-cover" /> : getInitials(profileMap[activeStory.author_id]?.full_name, profileMap[activeStory.author_id]?.handle)}
                 </span>
-                <span className="min-w-0 text-xs font-extrabold text-[#FFFFFF]">
+                <span className="min-w-0 text-xs font-extrabold text-[rgb(var(--bn-text))]">
                   <span className="block truncate">{profileMap[activeStory.author_id]?.full_name || 'Member Story'}</span>
-                  <span className="block text-[10px] font-medium text-[#E8CFCB]">{formatTimeAgo(activeStory.created_at)}</span>
+                  <span className="block text-[10px] font-medium text-[rgb(var(--bn-text))]">{formatTimeAgo(activeStory.created_at)}</span>
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveStory(null)}
-                className="h-8 w-8 rounded-full bg-white/10 text-white flex items-center justify-center"
+                className="h-8 w-8 rounded-full bg-[rgb(var(--bn-text)/0.1)] text-[rgb(var(--bn-text))] flex items-center justify-center"
               >
                 <X size={16} />
               </button>
@@ -10529,24 +10624,24 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 )}
               </div>
             )}
-            <p className="text-sm text-[#FFFFFF]">{activeStory.caption}</p>
+            <p className="text-sm text-[rgb(var(--bn-text))]">{activeStory.caption}</p>
           </div>
         </div>
       )}
 
       {/* MODAL 8: CREATE COMMUNITY MODAL */}
       {showCommunityModal && (
-        <div className="fixed inset-0 z-[96] flex h-[100dvh] min-h-[100svh] w-full overflow-y-auto overscroll-contain bg-[#67100C] px-5 pt-[max(env(safe-area-inset-top),1.25rem)] pb-[max(env(safe-area-inset-bottom),1.25rem)]">
+        <div className="fixed inset-0 z-[96] flex h-[100dvh] min-h-[100svh] w-full overflow-y-auto overscroll-contain bg-[rgb(var(--bn-card))] px-5 pt-[max(env(safe-area-inset-top),1.25rem)] pb-[max(env(safe-area-inset-bottom),1.25rem)]">
           <form
             onSubmit={handleCreateCommunity}
             className="mx-auto flex min-h-full w-full max-w-2xl flex-col justify-center gap-4 py-8"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-[#FFFFFF]">Create Community</h3>
+              <h3 className="text-base font-extrabold text-[rgb(var(--bn-text))]">Create Community</h3>
               <button
                 type="button"
                 onClick={() => setShowCommunityModal(false)}
-                className="text-[#C9A09B] hover:text-[#FFFFFF]"
+                className="text-[rgb(var(--bn-muted))] hover:text-[rgb(var(--bn-text))]"
               >
                 <X size={16} />
               </button>
@@ -10556,25 +10651,25 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               value={commName}
               onChange={(e) => setCommName(e.target.value)}
               placeholder="Community Name"
-              className="w-full rounded-2xl border border-[#94635E] bg-[#260607]/80 px-3.5 py-2 text-xs text-[#FFFFFF]"
+              className="w-full rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-3.5 py-2 text-xs text-[rgb(var(--bn-text))]"
             />
             <input
               type="text"
               value={commCategory}
               onChange={(e) => setCommCategory(e.target.value)}
               placeholder="Category"
-              className="w-full rounded-2xl border border-[#94635E] bg-[#260607]/80 px-3.5 py-2 text-xs text-[#FFFFFF]"
+              className="w-full rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-3.5 py-2 text-xs text-[rgb(var(--bn-text))]"
             />
             <textarea
               rows={2}
               value={commDesc}
               onChange={(e) => setCommDesc(e.target.value)}
               placeholder="Description"
-              className="w-full rounded-2xl border border-[#94635E] bg-[#260607]/80 px-3.5 py-2 text-xs text-[#FFFFFF]"
+              className="w-full rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-3.5 py-2 text-xs text-[rgb(var(--bn-text))]"
             />
             <button
               type="submit"
-              className="w-full py-2.5 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] text-xs font-extrabold"
+              className="w-full py-2.5 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-xs font-extrabold"
             >
               Create Community
             </button>
@@ -10585,9 +10680,9 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       {/* MODAL 9: AUTHENTICATION MODAL */}
       {showAuthModal && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-sm rounded-3xl bg-[#67100C] border border-[#94635E] p-5 space-y-4">
+          <div className="w-full max-w-sm rounded-3xl bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-[#FFFFFF]">
+              <h3 className="text-base font-extrabold text-[rgb(var(--bn-text))]">
                 {authMode === 'signin'
                   ? 'Sign In to BlipNuvia'
                   : authMode === 'signup'
@@ -10597,13 +10692,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               <button
                 type="button"
                 onClick={() => setShowAuthModal(false)}
-                className="text-[#C9A09B] hover:text-[#FFFFFF]"
+                className="text-[rgb(var(--bn-muted))] hover:text-[rgb(var(--bn-text))]"
               >
                 <X size={16} />
               </button>
             </div>
-            {authError && <p className="text-xs text-[#FFA82A] font-semibold">{authError}</p>}
-            {authNotice && <p className="text-xs text-[#FE7253] font-semibold">{authNotice}</p>}
+            {authError && <p className="text-xs text-[rgb(var(--bn-jade))] font-semibold">{authError}</p>}
+            {authNotice && <p className="text-xs text-[rgb(var(--bn-jade))] font-semibold">{authNotice}</p>}
             <form onSubmit={handleAuthSubmit} className="space-y-3">
               {authMode === 'signup' && (
                 <>
@@ -10613,9 +10708,9 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     value={authFullName}
                     onChange={(e) => setAuthFullName(e.target.value)}
                     placeholder="Full Name"
-                    className="w-full rounded-2xl border border-[#94635E] bg-[#260607]/80 px-3.5 py-2 text-xs text-[#FFFFFF]"
+                    className="w-full rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-3.5 py-2 text-xs text-[rgb(var(--bn-text))]"
                   />
-                  <label className="block text-[11px] font-semibold text-[#E8CFCB]">
+                  <label className="block text-[11px] font-semibold text-[rgb(var(--bn-text))]">
                     Date of birth (required)
                     <input
                       type="date"
@@ -10623,7 +10718,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                       max={new Date().toISOString().slice(0, 10)}
                       value={authBirthDate}
                       onChange={(e) => setAuthBirthDate(e.target.value)}
-                      className="mt-1 w-full rounded-2xl border border-[#94635E] bg-[#260607]/80 px-3.5 py-2 text-xs text-[#FFFFFF]"
+                      className="mt-1 w-full rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-3.5 py-2 text-xs text-[rgb(var(--bn-text))]"
                     />
                   </label>
                   <input
@@ -10632,7 +10727,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     value={authHandle}
                     onChange={(e) => setAuthHandle(e.target.value)}
                     placeholder="Handle (e.g. creator_one)"
-                    className="w-full rounded-2xl border border-[#94635E] bg-[#260607]/80 px-3.5 py-2 text-xs text-[#FFFFFF]"
+                    className="w-full rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-3.5 py-2 text-xs text-[rgb(var(--bn-text))]"
                   />
                 </>
               )}
@@ -10642,7 +10737,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 value={authEmail}
                 onChange={(e) => setAuthEmail(e.target.value)}
                 placeholder="Email address"
-                className="w-full rounded-2xl border border-[#94635E] bg-[#260607]/80 px-3.5 py-2 text-xs text-[#FFFFFF]"
+                className="w-full rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-3.5 py-2 text-xs text-[rgb(var(--bn-text))]"
               />
               {authMode !== 'forgot' && (
                 <input
@@ -10651,13 +10746,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   value={authPassword}
                   onChange={(e) => setAuthPassword(e.target.value)}
                   placeholder="Password"
-                  className="w-full rounded-2xl border border-[#94635E] bg-[#260607]/80 px-3.5 py-2 text-xs text-[#FFFFFF]"
+                  className="w-full rounded-2xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg)/0.8)] px-3.5 py-2 text-xs text-[rgb(var(--bn-text))]"
                 />
               )}
               <button
                 type="submit"
                 disabled={authLoading}
-                className="w-full py-2.5 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] text-xs font-extrabold disabled:opacity-50"
+                className="w-full py-2.5 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] text-xs font-extrabold disabled:opacity-50"
               >
                 {authLoading
                   ? 'Please wait...'
@@ -10668,11 +10763,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   : 'Send Reset Link'}
               </button>
             </form>
-            <div className="flex items-center justify-between text-[11px] text-[#E8CFCB]">
+            <div className="flex items-center justify-between text-[11px] text-[rgb(var(--bn-text))]">
               <button
                 type="button"
                 onClick={() => setAuthMode(authMode === 'signin' ? 'signup' : 'signin')}
-                className="text-[#FFA82A] font-bold"
+                className="text-[rgb(var(--bn-jade))] font-bold"
               >
                 {authMode === 'signin' ? 'Create an account' : 'Already have an account? Sign in'}
               </button>
@@ -10680,7 +10775,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 <button
                   type="button"
                   onClick={() => setAuthMode('forgot')}
-                  className="text-[#C9A09B] hover:text-[#FFFFFF]"
+                  className="text-[rgb(var(--bn-muted))] hover:text-[rgb(var(--bn-text))]"
                 >
                   Forgot password?
                 </button>
@@ -10709,12 +10804,12 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         );
 
         return (
-          <div className="fixed inset-0 z-50 bg-[#000000] flex flex-col justify-between p-4">
+          <div className="fixed inset-0 z-50 bg-black flex flex-col justify-between p-4">
             <div className="flex items-center justify-between gap-2 z-10">
               <button
                 type="button"
                 onClick={() => setFullScreenVideoPostId(null)}
-                className="px-3.5 py-1.5 rounded-full bg-[#67100C] border border-[#94635E] text-xs font-bold text-[#FFFFFF] inline-flex items-center gap-1.5"
+                className="px-3.5 py-1.5 rounded-full bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] text-xs font-bold text-[rgb(var(--bn-text))] inline-flex items-center gap-1.5"
               >
                 <ArrowLeft size={14} />
                 <span>Back to Feed</span>
@@ -10731,7 +10826,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     ) as HTMLVideoElement | null;
                     if (el) el.playbackRate = spd;
                   }}
-                  className="rounded-full bg-[#67100C] border border-[#94635E] px-3 py-1 text-xs font-bold text-[#FFA82A]"
+                  className="rounded-full bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] px-3 py-1 text-xs font-bold text-[rgb(var(--bn-jade))]"
                 >
                   <option value={0.5}>0.5x</option>
                   <option value={1}>1.0x</option>
@@ -10743,7 +10838,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   <button
                     type="button"
                     onClick={() => setFullScreenVideoPostId(videoPosts[currentIndex - 1].id)}
-                    className="px-3 py-1.5 rounded-full bg-[#67100C] border border-[#94635E] text-xs font-bold text-[#FFFFFF]"
+                    className="px-3 py-1.5 rounded-full bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] text-xs font-bold text-[rgb(var(--bn-text))]"
                   >
                     Prev
                   </button>
@@ -10752,7 +10847,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   <button
                     type="button"
                     onClick={() => setFullScreenVideoPostId(videoPosts[currentIndex + 1].id)}
-                    className="px-3 py-1.5 rounded-full bg-[#67100C] border border-[#94635E] text-xs font-bold text-[#FFFFFF]"
+                    className="px-3 py-1.5 rounded-full bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] text-xs font-bold text-[rgb(var(--bn-text))]"
                   >
                     Next
                   </button>
@@ -10775,7 +10870,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               />
             </div>
 
-            <div className="max-w-2xl mx-auto w-full rounded-2xl bg-[#67100C]/90 border border-[#94635E] p-3.5 flex items-center justify-between gap-3 flex-wrap">
+            <div className="max-w-2xl mx-auto w-full rounded-2xl bg-[rgb(var(--bn-card)/0.9)] border border-[rgb(var(--bn-line))] p-3.5 flex items-center justify-between gap-3 flex-wrap">
               <div className="min-w-0">
                 <button
                   type="button"
@@ -10784,12 +10879,12 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     setFullScreenVideoPostId(null);
                     openUserProfile(uid);
                   }}
-                  className="text-sm font-extrabold text-[#FFFFFF] hover:text-[#FFA82A] inline-flex items-center gap-1"
+                  className="text-sm font-extrabold text-[rgb(var(--bn-text))] hover:text-[rgb(var(--bn-jade))] inline-flex items-center gap-1"
                 >
                   <span>{vAuthor?.full_name || vAuthor?.handle || 'Creator'}</span>
                   {vAuthor?.is_verified && <BlipNuviaVerifiedBadge size={14} />}
                 </button>
-                <p className="text-xs text-[#E8CFCB] truncate max-w-md">
+                <p className="text-xs text-[rgb(var(--bn-text))] truncate max-w-md">
                   {activeVideo.body || activeVideo.title || 'BlipNuvia Video'}
                 </p>
               </div>
@@ -10799,8 +10894,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   onClick={() => handleToggleLike(activeVideo.id)}
                   className={`px-3 py-1.5 rounded-full border ${
                     vLiked
-                      ? 'bg-[#FFA82A]/20 border-[#FFA82A] text-[#FFA82A]'
-                      : 'bg-[#260607]/80 border-[#94635E] text-[#FFFFFF]'
+                      ? 'bg-[rgb(var(--bn-jade)/0.2)] border-[rgb(var(--bn-jade))] text-[rgb(var(--bn-jade))]'
+                      : 'bg-[rgb(var(--bn-bg)/0.8)] border-[rgb(var(--bn-line))] text-[rgb(var(--bn-text))]'
                   }`}
                 >
                   ♥ {likes.filter((l) => l.post_id === activeVideo.id).length}
@@ -10811,7 +10906,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     setFullScreenVideoPostId(null);
                     setOpenCommentsPostId(activeVideo.id);
                   }}
-                  className="px-3 py-1.5 rounded-full bg-[#260607]/80 border border-[#94635E] text-[#FFFFFF]"
+                  className="px-3 py-1.5 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] text-[rgb(var(--bn-text))]"
                 >
                   💬 {comments.filter((c) => c.post_id === activeVideo.id).length}
                 </button>
@@ -10820,8 +10915,8 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   onClick={() => handleToggleSave(activeVideo.id)}
                   className={`px-3 py-1.5 rounded-full border ${
                     vSaved
-                      ? 'bg-[#FE7253]/25 border-[#FE7253] text-[#FE7253]'
-                      : 'bg-[#260607]/80 border-[#94635E] text-[#FFFFFF]'
+                      ? 'bg-[rgb(var(--bn-jade)/0.25)] border-[rgb(var(--bn-jade))] text-[rgb(var(--bn-jade))]'
+                      : 'bg-[rgb(var(--bn-bg)/0.8)] border-[rgb(var(--bn-line))] text-[rgb(var(--bn-text))]'
                   }`}
                 >
                   {vSaved ? 'Saved' : 'Save'}
@@ -10829,7 +10924,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 <button
                   type="button"
                   onClick={() => setShareModalPost(activeVideo)}
-                  className="px-3 py-1.5 rounded-full bg-[#260607]/80 border border-[#94635E] text-[#FFFFFF]"
+                  className="px-3 py-1.5 rounded-full bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] text-[rgb(var(--bn-text))]"
                 >
                   Share
                 </button>
@@ -10837,7 +10932,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   type="button"
                   disabled={downloadingPostId === activeVideo.id}
                   onClick={() => handleDownloadMedia(activeVideo)}
-                  className="px-3 py-1.5 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] font-extrabold disabled:opacity-50"
+                  className="px-3 py-1.5 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] font-extrabold disabled:opacity-50"
                 >
                   {downloadingPostId === activeVideo.id ? 'Saving...' : 'Download'}
                 </button>
@@ -10857,13 +10952,13 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
           shareModalPost.title || shareModalPost.body || 'Check this out on BLIPNUVIA';
         return (
           <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <div className="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-[#67100C] border border-[#94635E] p-5 space-y-3.5 text-xs">
+            <div className="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] p-5 space-y-3.5 text-xs">
               <div className="flex items-center justify-between">
-                <h3 className="text-base font-extrabold text-[#FFFFFF]">Share Content</h3>
+                <h3 className="text-base font-extrabold text-[rgb(var(--bn-text))]">Share Content</h3>
                 <button
                   type="button"
                   onClick={() => setShareModalPost(null)}
-                  className="h-8 w-8 rounded-full bg-white/10 text-[#FFFFFF] flex items-center justify-center"
+                  className="h-8 w-8 rounded-full bg-[rgb(var(--bn-text)/0.1)] text-[rgb(var(--bn-text))] flex items-center justify-center"
                 >
                   <X size={16} />
                 </button>
@@ -10876,7 +10971,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     showToast('Direct post link copied!');
                     setShareModalPost(null);
                   }}
-                  className="p-3 rounded-2xl bg-[#260607]/80 border border-[#94635E] hover:border-[#FFA82A] font-bold text-[#FFFFFF] text-left"
+                  className="p-3 rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] hover:border-[rgb(var(--bn-jade))] font-bold text-[rgb(var(--bn-text))] text-left"
                 >
                   🔗 Copy Link
                 </button>
@@ -10885,7 +10980,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setShareModalPost(null)}
-                  className="p-3 rounded-2xl bg-[#260607]/80 border border-[#94635E] hover:border-[#FFA82A] font-bold text-[#FFFFFF] text-left block"
+                  className="p-3 rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] hover:border-[rgb(var(--bn-jade))] font-bold text-[rgb(var(--bn-text))] text-left block"
                 >
                   💬 Share to WhatsApp
                 </a>
@@ -10896,7 +10991,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     setShareModalPost(null);
                     setScreen('inbox');
                   }}
-                  className="p-3 rounded-2xl bg-[#260607]/80 border border-[#94635E] hover:border-[#FFA82A] font-bold text-[#FFFFFF] text-left"
+                  className="p-3 rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] hover:border-[rgb(var(--bn-jade))] font-bold text-[rgb(var(--bn-text))] text-left"
                 >
                   ✉️ Send in BlipNuvia DM
                 </button>
@@ -10906,7 +11001,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     await handleSharePost(shareModalPost);
                     setShareModalPost(null);
                   }}
-                  className="p-3 rounded-2xl bg-[#260607]/80 border border-[#94635E] hover:border-[#FFA82A] font-bold text-[#FFFFFF] text-left"
+                  className="p-3 rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] hover:border-[rgb(var(--bn-jade))] font-bold text-[rgb(var(--bn-text))] text-left"
                 >
                   📲 Device Share Sheet
                 </button>
@@ -10918,45 +11013,45 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
       {/* MODAL: BLIPNUVIA QR & SHARE IDENTITY */}
       {showQrModal && (
-        <div className="fixed inset-0 z-[97] flex h-[100dvh] min-h-[100svh] w-full flex-col overflow-y-auto overscroll-contain bg-[#260607] px-5 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1rem)]" role="dialog" aria-modal="true" aria-label="BLIPNUVIA QR Identity">
-          <header className="mx-auto flex w-full max-w-2xl items-center justify-between border-b border-[#94635E] py-4">
-            <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#FE7253]">BLIPNUVIA IDENTITY</p><h2 className="mt-1 text-xl font-extrabold text-white">Your QR code</h2></div>
-            <button type="button" onClick={() => { setShowQrModal(false); setShowQrScanner(false); }} aria-label="Close QR identity" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#94635E] text-white"><X size={18}/></button>
+        <div className="fixed inset-0 z-[97] flex h-[100dvh] min-h-[100svh] w-full flex-col overflow-y-auto overscroll-contain bg-[rgb(var(--bn-bg))] px-5 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1rem)]" role="dialog" aria-modal="true" aria-label="BLIPNUVIA QR Identity">
+          <header className="mx-auto flex w-full max-w-2xl items-center justify-between border-b border-[rgb(var(--bn-line))] py-4">
+            <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[rgb(var(--bn-jade))]">BLIPNUVIA IDENTITY</p><h2 className="mt-1 text-xl font-extrabold text-[rgb(var(--bn-text))]">Your QR code</h2></div>
+            <button type="button" onClick={() => { setShowQrModal(false); setShowQrScanner(false); }} aria-label="Close QR identity" className="flex h-10 w-10 items-center justify-center rounded-full border border-[rgb(var(--bn-line))] text-[rgb(var(--bn-text))]"><X size={18}/></button>
           </header>
           <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-5 py-6 text-center">
-            <div className="flex w-full rounded-full border border-[#94635E] bg-[#67100C] p-1">
-              <button type="button" onClick={() => setShowQrScanner(false)} className={`flex-1 rounded-full px-4 py-3 text-sm font-bold ${!showQrScanner ? 'bg-[#FE7253] text-[#260607]' : 'text-[#E8CFCB]'}`}>My QR code</button>
-              <button type="button" onClick={() => { setQrScanResult(''); setShowQrScanner(true); }} className={`flex-1 rounded-full px-4 py-3 text-sm font-bold ${showQrScanner ? 'bg-[#FE7253] text-[#260607]' : 'text-[#E8CFCB]'}`}>Scan QR code</button>
+            <div className="flex w-full rounded-full border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-card))] p-1">
+              <button type="button" onClick={() => setShowQrScanner(false)} className={`flex-1 rounded-full px-4 py-3 text-sm font-bold ${!showQrScanner ? 'bg-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))]' : 'text-[rgb(var(--bn-text))]'}`}>My QR code</button>
+              <button type="button" onClick={() => { setQrScanResult(''); setShowQrScanner(true); }} className={`flex-1 rounded-full px-4 py-3 text-sm font-bold ${showQrScanner ? 'bg-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))]' : 'text-[rgb(var(--bn-text))]'}`}>Scan QR code</button>
             </div>
             {!showQrScanner ? (
               <>
-                <div className="w-full rounded-[2rem] border border-[#94635E] bg-[#67100C] p-6">
-                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#C9A09B]">PERSONAL BLIPNUVIA ID</p>
-                  <h3 className="mt-2 text-2xl font-black text-white">{currentUserProfile?.full_name || currentUserProfile?.handle || 'BLIPNUVIA Member'}</h3>
-                  <p className="mt-1 text-sm text-[#FFA82A]">@{currentUserProfile?.handle || 'member'}</p>
+                <div className="w-full rounded-[2rem] border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-card))] p-6">
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-[rgb(var(--bn-muted))]">PERSONAL BLIPNUVIA ID</p>
+                  <h3 className="mt-2 text-2xl font-black text-[rgb(var(--bn-text))]">{currentUserProfile?.full_name || currentUserProfile?.handle || 'BLIPNUVIA Member'}</h3>
+                  <p className="mt-1 text-sm text-[rgb(var(--bn-jade))]">@{currentUserProfile?.handle || 'member'}</p>
                   <div className="mx-auto mt-5 flex h-64 w-64 max-w-full items-center justify-center rounded-2xl bg-white p-3">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={`https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=12&color=${qrAccent}&bgcolor=FFFFFF&data=${encodeURIComponent(typeof window !== 'undefined' && userId ? `${window.location.origin}/?profile=${userId}` : '')}`} alt={`${currentUserProfile?.handle || 'Member'} BLIPNUVIA QR code`} className="h-full w-full object-contain"/>
                   </div>
-                  <p className="mt-3 text-xs text-[#E8CFCB]">{currentUserProfile?.handle ? `${currentUserProfile.handle} QR Code` : 'Your BLIPNUVIA QR Code'}</p>
+                  <p className="mt-3 text-xs text-[rgb(var(--bn-text))]">{currentUserProfile?.handle ? `${currentUserProfile.handle} QR Code` : 'Your BLIPNUVIA QR Code'}</p>
                   <div className="mt-4 flex items-center justify-center gap-3">
-                    {(['00E5FF','8B5CF6','F59E0B'] as const).map((color) => <button key={color} type="button" aria-label={`Set QR colour ${color}`} onClick={() => setQrAccent(color)} className={`h-8 w-8 rounded-full border-2 ${qrAccent === color ? 'border-white ring-2 ring-[#FFA82A]/50' : 'border-transparent'}`} style={{backgroundColor:`#${color}`}}/>)}
+                    {(['00E5FF','8B5CF6','F59E0B'] as const).map((color) => <button key={color} type="button" aria-label={`Set QR colour ${color}`} onClick={() => setQrAccent(color)} className={`h-8 w-8 rounded-full border-2 ${qrAccent === color ? 'border-[rgb(var(--bn-text))] ring-2 ring-[rgb(var(--bn-jade)/0.5)]' : 'border-transparent'}`} style={{backgroundColor:`#${color}`}}/>)}
                   </div>
                 </div>
                 <div className="grid w-full grid-cols-2 gap-3">
-                  <button type="button" onClick={async () => { if (typeof window !== 'undefined' && userId) { const link = `${window.location.origin}/?profile=${userId}`; await navigator.clipboard?.writeText(link); showToast('Profile link copied!'); } }} className="rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] py-3 text-sm font-extrabold text-[#260607]">Copy profile link</button>
-                  <button type="button" onClick={async () => { if (typeof window !== 'undefined' && userId) { const link = `${window.location.origin}/?profile=${userId}`; if (navigator.share) { try { await navigator.share({ title: `${currentUserProfile?.handle || 'My'} BLIPNUVIA QR identity`, url: link }); } catch { /* Share cancelled. */ } } else { await navigator.clipboard?.writeText(link); showToast('Profile link copied!'); } } }} className="rounded-full border border-[#FFA82A]/40 py-3 text-sm font-bold text-[#FFA82A]">Share identity</button>
+                  <button type="button" onClick={async () => { if (typeof window !== 'undefined' && userId) { const link = `${window.location.origin}/?profile=${userId}`; await navigator.clipboard?.writeText(link); showToast('Profile link copied!'); } }} className="rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] py-3 text-sm font-extrabold text-[rgb(var(--bn-on-jade))]">Copy profile link</button>
+                  <button type="button" onClick={async () => { if (typeof window !== 'undefined' && userId) { const link = `${window.location.origin}/?profile=${userId}`; if (navigator.share) { try { await navigator.share({ title: `${currentUserProfile?.handle || 'My'} BLIPNUVIA QR identity`, url: link }); } catch { /* Share cancelled. */ } } else { await navigator.clipboard?.writeText(link); showToast('Profile link copied!'); } } }} className="rounded-full border border-[rgb(var(--bn-jade)/0.4)] py-3 text-sm font-bold text-[rgb(var(--bn-jade))]">Share identity</button>
                 </div>
               </>
             ) : (
-              <div className="w-full rounded-[2rem] border border-[#94635E] bg-[#67100C] p-4">
-                <h3 className="mb-3 text-left text-base font-extrabold text-white">Scan a member QR code</h3>
+              <div className="w-full rounded-[2rem] border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-card))] p-4">
+                <h3 className="mb-3 text-left text-base font-extrabold text-[rgb(var(--bn-text))]">Scan a member QR code</h3>
                 <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-black">
                   <video ref={qrVideoRef} muted playsInline className="h-full w-full object-cover"/>
-                  <div className="pointer-events-none absolute inset-8 rounded-2xl border-2 border-[#FFA82A] shadow-[0_0_24px_rgba(255,168,42,.25)]"/>
+                  <div className="pointer-events-none absolute inset-8 rounded-2xl border-2 border-[rgb(var(--bn-jade))] shadow-[0_0_24px_rgb(var(--bn-jade)/0.25)]"/>
                 </div>
-                <p className="mt-3 text-left text-xs text-[#E8CFCB]">{qrScanResult || 'Allow camera access and point the camera at a BLIPNUVIA QR code.'}</p>
-                <button type="button" onClick={() => { setShowQrScanner(false); setQrScanResult(''); }} className="mt-4 w-full rounded-full border border-[#FFA82A]/40 py-3 text-sm font-bold text-[#FFA82A]">Stop scanning</button>
+                <p className="mt-3 text-left text-xs text-[rgb(var(--bn-text))]">{qrScanResult || 'Allow camera access and point the camera at a BLIPNUVIA QR code.'}</p>
+                <button type="button" onClick={() => { setShowQrScanner(false); setQrScanResult(''); }} className="mt-4 w-full rounded-full border border-[rgb(var(--bn-jade)/0.4)] py-3 text-sm font-bold text-[rgb(var(--bn-jade))]">Stop scanning</button>
               </div>
             )}
           </div>
@@ -10968,14 +11063,14 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
           <form
             onSubmit={handleSubmitReport}
-            className="w-full max-w-sm rounded-3xl bg-[#67100C] border border-[#94635E] p-5 space-y-3 text-xs"
+            className="w-full max-w-sm rounded-3xl bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] p-5 space-y-3 text-xs"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-extrabold text-[#FFFFFF]">Report {reportTarget.label}</h3>
+              <h3 className="text-sm font-extrabold text-[rgb(var(--bn-text))]">Report {reportTarget.label}</h3>
               <button
                 type="button"
                 onClick={() => setReportTarget(null)}
-                className="text-[#C9A09B] hover:text-[#FFFFFF]"
+                className="text-[rgb(var(--bn-muted))] hover:text-[rgb(var(--bn-text))]"
               >
                 <X size={16} />
               </button>
@@ -10986,12 +11081,12 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
               value={reportReason}
               onChange={(e) => setReportReason(e.target.value)}
               placeholder="Describe the issue (spam, impersonation, copyright, harassment)..."
-              className="w-full rounded-2xl bg-[#260607]/80 border border-[#94635E] p-3 text-[#FFFFFF]"
+              className="w-full rounded-2xl bg-[rgb(var(--bn-bg)/0.8)] border border-[rgb(var(--bn-line))] p-3 text-[rgb(var(--bn-text))]"
             />
             <button
               type="submit"
               disabled={submittingReport}
-              className="w-full py-2.5 rounded-full bg-[#FE7253] text-[#260607] font-extrabold disabled:opacity-50"
+              className="w-full py-2.5 rounded-full bg-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] font-extrabold disabled:opacity-50"
             >
               {submittingReport ? 'Submitting...' : 'Submit Report'}
             </button>
@@ -11001,11 +11096,11 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
 
       {deleteAccountOpen && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/85 p-4">
-          <div className="w-full max-w-md space-y-4 rounded-3xl border border-red-500/40 bg-[#67100C] p-5">
-            <h3 className="text-base font-extrabold text-white">Permanently Delete Account</h3>
-            <p className="text-xs text-[#E8CFCB]">This action removes your account and associated content from active systems after confirmation. Limited encrypted backups or security/legal records may be retained where required. This cannot be undone.</p>
-            <label className="block text-xs text-[#E8CFCB]">Type DELETE to confirm<input value={deleteAccountText} onChange={(event) => setDeleteAccountText(event.target.value)} className="mt-2 w-full rounded-xl border border-[#94635E] bg-black px-3 py-2 text-white" /></label>
-            <div className="flex justify-end gap-2"><button type="button" onClick={() => { setDeleteAccountOpen(false); setDeleteAccountText(''); }} className="rounded-full border border-[#94635E] px-4 py-2 text-xs text-white">Cancel</button><button type="button" disabled={deleteAccountText !== 'DELETE' || deleteAccountBusy} onClick={handleDeleteAccount} className="rounded-full bg-red-600 px-4 py-2 text-xs font-bold text-white disabled:opacity-40">{deleteAccountBusy ? 'Deleting...' : 'Confirm Permanent Deletion'}</button></div>
+          <div className="w-full max-w-md space-y-4 rounded-3xl border border-red-500/40 bg-[rgb(var(--bn-card))] p-5">
+            <h3 className="text-base font-extrabold text-[rgb(var(--bn-text))]">Permanently Delete Account</h3>
+            <p className="text-xs text-[rgb(var(--bn-text))]">This action removes your account and associated content from active systems after confirmation. Limited encrypted backups or security/legal records may be retained where required. This cannot be undone.</p>
+            <label className="block text-xs text-[rgb(var(--bn-text))]">Type DELETE to confirm<input value={deleteAccountText} onChange={(event) => setDeleteAccountText(event.target.value)} className="mt-2 w-full rounded-xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg))] px-3 py-2 text-[rgb(var(--bn-text))]" /></label>
+            <div className="flex justify-end gap-2"><button type="button" onClick={() => { setDeleteAccountOpen(false); setDeleteAccountText(''); }} className="rounded-full border border-[rgb(var(--bn-line))] px-4 py-2 text-xs text-[rgb(var(--bn-text))]">Cancel</button><button type="button" disabled={deleteAccountText !== 'DELETE' || deleteAccountBusy} onClick={handleDeleteAccount} className="rounded-full bg-red-600 px-4 py-2 text-xs font-bold text-white disabled:opacity-40">{deleteAccountBusy ? 'Deleting...' : 'Confirm Permanent Deletion'}</button></div>
           </div>
         </div>
       )}
@@ -11013,23 +11108,23 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
       {/* MODAL 10: SWITCH ACCOUNT MODAL */}
       {showSwitchAccountModal && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-sm rounded-3xl bg-[#67100C] border border-[#94635E] p-5 space-y-3 text-xs">
+          <div className="w-full max-w-sm rounded-3xl bg-[rgb(var(--bn-card))] border border-[rgb(var(--bn-line))] p-5 space-y-3 text-xs">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-extrabold text-[#FFFFFF]">Switch Account</h3>
+              <h3 className="text-sm font-extrabold text-[rgb(var(--bn-text))]">Switch Account</h3>
               <button
                 type="button"
                 onClick={() => setShowSwitchAccountModal(false)}
-                className="text-[#C9A09B] hover:text-[#FFFFFF]"
+                className="text-[rgb(var(--bn-muted))] hover:text-[rgb(var(--bn-text))]"
               >
                 <X size={16} />
               </button>
             </div>
-            <p className="text-[#E8CFCB]">
+            <p className="text-[rgb(var(--bn-text))]">
               Currently signed in as <strong>{userEmail || 'Guest'}</strong>.
             </p>
             {savedAccounts.length > 0 && (
               <div className="space-y-2">
-                <p className="font-bold text-[#FFA82A]">Saved accounts on this device</p>
+                <p className="font-bold text-[rgb(var(--bn-jade))]">Saved accounts on this device</p>
                 {savedAccounts.map((account) => (
                   <button key={account.email} type="button" onClick={async () => {
                     setShowSwitchAccountModal(false);
@@ -11038,15 +11133,15 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                     setAuthPassword('');
                     setAuthMode('signin');
                     setShowAuthModal(true);
-                  }} className="w-full rounded-xl border border-[#94635E] bg-black px-3 py-2 text-left text-xs text-white">
+                  }} className="w-full rounded-xl border border-[rgb(var(--bn-line))] bg-[rgb(var(--bn-bg))] px-3 py-2 text-left text-xs text-[rgb(var(--bn-text))]">
                     <span className="block font-bold">{account.displayName}</span>
-                    <span className="text-[#C9A09B]">{account.email} · @{account.handle}</span>
+                    <span className="text-[rgb(var(--bn-muted))]">{account.email} · @{account.handle}</span>
                   </button>
                 ))}
               </div>
             )}
             <button type="button" onClick={() => { setShowSwitchAccountModal(false); setAuthMode('signin'); setAuthEmail(''); setAuthPassword(''); setShowAuthModal(true); }}
-              className="w-full rounded-full border border-[#FFA82A]/40 px-3 py-2 text-xs font-bold text-[#FFA82A]">Add Another Account</button>
+              className="w-full rounded-full border border-[rgb(var(--bn-jade)/0.4)] px-3 py-2 text-xs font-bold text-[rgb(var(--bn-jade))]">Add Another Account</button>
             <button
               type="button"
               onClick={async () => {
@@ -11055,7 +11150,7 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
                 setAuthMode('signin');
                 setShowAuthModal(true);
               }}
-              className="w-full py-2.5 rounded-full bg-gradient-to-r from-[#FFA82A] to-[#FE7253] text-[#260607] font-bold"
+              className="w-full py-2.5 rounded-full bg-gradient-to-r from-[rgb(var(--bn-jade))] to-[rgb(var(--bn-jade))] text-[rgb(var(--bn-on-jade))] font-bold"
             >
               Sign In With Another Account
             </button>
@@ -11066,52 +11161,52 @@ const lastTapTimeRef = useRef<Record<number, number>>({});
     {quickActionProfile && (
       <div className="fixed inset-0 z-[90] flex flex-col items-center justify-center bg-black/70 px-5 backdrop-blur-sm" onClick={() => setQuickActionProfile(null)}>
         <div className="mb-5 text-center" onClick={(event) => event.stopPropagation()}>
-          <h2 className="text-xl font-extrabold text-white">{quickActionProfile.full_name || 'BLIPNUVIA user'}</h2>
-          <p className="mt-1 text-sm text-[#FFA82A]">@{quickActionProfile.handle || 'username'}</p>
+          <h2 className="text-xl font-extrabold text-[rgb(var(--bn-text))]">{quickActionProfile.full_name || 'BLIPNUVIA user'}</h2>
+          <p className="mt-1 text-sm text-[rgb(var(--bn-jade))]">@{quickActionProfile.handle || 'username'}</p>
         </div>
-        <div className="h-52 w-52 overflow-hidden rounded-full border-2 border-[#FFA82A]/70 bg-[#67100C] shadow-lg shadow-[#FFA82A]/20">
-          {quickActionProfile.avatar_url ? <img src={quickActionProfile.avatar_url} alt={quickActionProfile.full_name || 'Avatar'} className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center text-5xl font-black text-white">{getInitials(quickActionProfile.full_name, quickActionProfile.handle)}</div>}
+        <div className="h-52 w-52 overflow-hidden rounded-full border-2 border-[rgb(var(--bn-jade)/0.7)] bg-[rgb(var(--bn-card))] shadow-lg shadow-[rgb(var(--bn-jade)/0.2)]">
+          {quickActionProfile.avatar_url ? <img src={quickActionProfile.avatar_url} alt={quickActionProfile.full_name || 'Avatar'} className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center text-5xl font-black text-[rgb(var(--bn-text))]">{getInitials(quickActionProfile.full_name, quickActionProfile.handle)}</div>}
         </div>
         <div className="mt-6 flex items-center justify-center gap-3" onClick={(event) => event.stopPropagation()}>
-          <button type="button" aria-label="Message" title="Message" onClick={() => openQuickMessage(quickActionProfile)} className="flex h-14 w-14 items-center justify-center rounded-full border border-[#FFA82A]/40 bg-[#67100C] text-[#FFA82A]"><MessageCircle size={22}/></button>
-          <button type="button" aria-label="Voice Call" title="Voice Call" onClick={() => openQuickCall(quickActionProfile, 'audio')} className="flex h-14 w-14 items-center justify-center rounded-full border border-[#FFA82A]/40 bg-[#67100C] text-[#FFA82A]"><Phone size={22}/></button>
-          <button type="button" aria-label="Video Call" title="Video Call" onClick={() => openQuickCall(quickActionProfile, 'video')} className="flex h-14 w-14 items-center justify-center rounded-full border border-[#FFA82A]/40 bg-[#67100C] text-[#FFA82A]"><Video size={22}/></button>
-          <button type="button" aria-label="Contact Info" title="Contact Info" onClick={() => { setContactInfoProfile(quickActionProfile); setQuickActionProfile(null); }} className="flex h-14 w-14 items-center justify-center rounded-full border border-[#FFA82A]/40 bg-[#67100C] text-[#FFA82A]"><span className="text-xl font-black">i</span></button>
+          <button type="button" aria-label="Message" title="Message" onClick={() => openQuickMessage(quickActionProfile)} className="flex h-14 w-14 items-center justify-center rounded-full border border-[rgb(var(--bn-jade)/0.4)] bg-[rgb(var(--bn-card))] text-[rgb(var(--bn-jade))]"><MessageCircle size={22}/></button>
+          <button type="button" aria-label="Voice Call" title="Voice Call" onClick={() => openQuickCall(quickActionProfile, 'audio')} className="flex h-14 w-14 items-center justify-center rounded-full border border-[rgb(var(--bn-jade)/0.4)] bg-[rgb(var(--bn-card))] text-[rgb(var(--bn-jade))]"><Phone size={22}/></button>
+          <button type="button" aria-label="Video Call" title="Video Call" onClick={() => openQuickCall(quickActionProfile, 'video')} className="flex h-14 w-14 items-center justify-center rounded-full border border-[rgb(var(--bn-jade)/0.4)] bg-[rgb(var(--bn-card))] text-[rgb(var(--bn-jade))]"><Video size={22}/></button>
+          <button type="button" aria-label="Contact Info" title="Contact Info" onClick={() => { setContactInfoProfile(quickActionProfile); setQuickActionProfile(null); }} className="flex h-14 w-14 items-center justify-center rounded-full border border-[rgb(var(--bn-jade)/0.4)] bg-[rgb(var(--bn-card))] text-[rgb(var(--bn-jade))]"><span className="text-xl font-black">i</span></button>
         </div>
-        <button type="button" onClick={() => setQuickActionProfile(null)} className="mt-6 text-xs font-semibold text-[#E8CFCB]">Close</button>
+        <button type="button" onClick={() => setQuickActionProfile(null)} className="mt-6 text-xs font-semibold text-[rgb(var(--bn-text))]">Close</button>
       </div>
     )}
 
     {contactInfoProfile && (
-      <div className="fixed inset-0 z-[91] h-[100dvh] w-full overflow-y-auto bg-[#260607] px-4 pb-10 pt-[max(env(safe-area-inset-top),0.75rem)] text-white">
-        <header className="flex items-center justify-between border-b border-[#FFA82A]/20 pb-4">
-          <button type="button" onClick={() => { setContactInfoProfile(null); setQuickActionProfile(contactInfoProfile); }} aria-label="Back" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#FFA82A]/20 text-xl text-[#FFA82A]">←</button>
+      <div className="fixed inset-0 z-[91] h-[100dvh] w-full overflow-y-auto bg-[rgb(var(--bn-bg))] px-4 pb-10 pt-[max(env(safe-area-inset-top),0.75rem)] text-[rgb(var(--bn-text))]">
+        <header className="flex items-center justify-between border-b border-[rgb(var(--bn-jade)/0.2)] pb-4">
+          <button type="button" onClick={() => { setContactInfoProfile(null); setQuickActionProfile(contactInfoProfile); }} aria-label="Back" className="flex h-10 w-10 items-center justify-center rounded-full border border-[rgb(var(--bn-jade)/0.2)] text-xl text-[rgb(var(--bn-jade))]">←</button>
           <h2 className="text-sm font-extrabold tracking-wide">CONTACT INFO</h2>
-          <button type="button" aria-label="More options" onClick={() => setContactMenuOpen((value) => !value)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#FFA82A]/20 text-xl text-[#FFA82A]">⋮</button>
+          <button type="button" aria-label="More options" onClick={() => setContactMenuOpen((value) => !value)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[rgb(var(--bn-jade)/0.2)] text-xl text-[rgb(var(--bn-jade))]">⋮</button>
         </header>
-        {contactMenuOpen && <div className="mt-2 flex justify-end"><button type="button" onClick={() => { setContactMenuOpen(false); setContactInfoProfile(null); }} className="rounded-xl border border-[#FFA82A]/20 bg-[#67100C] px-4 py-2 text-xs">Close contact info</button></div>}
+        {contactMenuOpen && <div className="mt-2 flex justify-end"><button type="button" onClick={() => { setContactMenuOpen(false); setContactInfoProfile(null); }} className="rounded-xl border border-[rgb(var(--bn-jade)/0.2)] bg-[rgb(var(--bn-card))] px-4 py-2 text-xs">Close contact info</button></div>}
         <section className="flex flex-col items-center py-8 text-center">
-          <div className="h-32 w-32 overflow-hidden rounded-full border-2 border-[#FFA82A]/70 bg-[#67100C] shadow-lg shadow-[#FFA82A]/20">
+          <div className="h-32 w-32 overflow-hidden rounded-full border-2 border-[rgb(var(--bn-jade)/0.7)] bg-[rgb(var(--bn-card))] shadow-lg shadow-[rgb(var(--bn-jade)/0.2)]">
             {contactInfoProfile.avatar_url ? <img src={contactInfoProfile.avatar_url} alt="" className="h-full w-full object-cover"/> : <div className="flex h-full w-full items-center justify-center text-4xl font-black">{getInitials(contactInfoProfile.full_name, contactInfoProfile.handle)}</div>}
           </div>
           <h3 className="mt-4 text-xl font-extrabold">{contactInfoProfile.full_name || 'BLIPNUVIA user'}</h3>
-          <p className="mt-1 text-sm text-[#FFA82A]">@{contactInfoProfile.handle || 'username'}</p>
-          <p className="mt-1 text-xs text-[#C9A09B]">{contactInfoProfile.is_online ? 'Active now' : 'BLIPNUVIA contact'}</p>
+          <p className="mt-1 text-sm text-[rgb(var(--bn-jade))]">@{contactInfoProfile.handle || 'username'}</p>
+          <p className="mt-1 text-xs text-[rgb(var(--bn-muted))]">{contactInfoProfile.is_online ? 'Active now' : 'BLIPNUVIA contact'}</p>
         </section>
         <div className="space-y-3">
-          <div className="rounded-2xl border border-[#FFA82A]/20 bg-[#67100C]/80 p-4">
-            <div className="flex items-center justify-between"><h4 className="text-sm font-bold">Media, Links & Docs</h4><span className="text-xs text-[#FFA82A]">{messages.filter((message) => message.sender_id === contactInfoProfile.id || (message.sender_id === userId && message.recipient_handle.toLowerCase() === (contactInfoProfile.handle || '').toLowerCase())).length} items</span></div>
-            <div className="mt-3 flex gap-2"><span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#67100C] text-[#FFA82A]"><ImageIcon/></span><span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#67100C] text-[#FFA82A]"><Film/></span><span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#67100C] text-[#FFA82A]"><FileText/></span></div>
+          <div className="rounded-2xl border border-[rgb(var(--bn-jade)/0.2)] bg-[rgb(var(--bn-card)/0.8)] p-4">
+            <div className="flex items-center justify-between"><h4 className="text-sm font-bold">Media, Links & Docs</h4><span className="text-xs text-[rgb(var(--bn-jade))]">{messages.filter((message) => message.sender_id === contactInfoProfile.id || (message.sender_id === userId && message.recipient_handle.toLowerCase() === (contactInfoProfile.handle || '').toLowerCase())).length} items</span></div>
+            <div className="mt-3 flex gap-2"><span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[rgb(var(--bn-card))] text-[rgb(var(--bn-jade))]"><ImageIcon/></span><span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[rgb(var(--bn-card))] text-[rgb(var(--bn-jade))]"><Film/></span><span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[rgb(var(--bn-card))] text-[rgb(var(--bn-jade))]"><FileText/></span></div>
           </div>
           {[
             ['Manage Storage', 'Review shared media and files for this conversation.'],
             ['Media Visibility', 'Control how shared media appears in this chat.'],
             ['Disappearing Messages', 'Choose a message-retention duration.'],
-          ].map(([heading, description]) => <button key={heading} type="button" onClick={() => showToast(`${heading} settings are coming soon.`)} className="w-full rounded-2xl border border-[#FFA82A]/20 bg-[#67100C]/80 p-4 text-left"><span className="block text-sm font-bold">{heading}</span><span className="mt-1 block text-xs text-[#C9A09B]">{description}</span></button>)}
-          <div className="flex items-center justify-between rounded-2xl border border-[#FFA82A]/20 bg-[#67100C]/80 p-4"><div><p className="text-sm font-bold">Chat Lock</p><p className="mt-1 text-xs text-[#C9A09B]">Lock this conversation on this device.</p></div><button type="button" role="switch" aria-checked={Boolean(contactChatLocked[contactInfoProfile.id])} onClick={() => setContactChatLocked((state) => ({ ...state, [contactInfoProfile.id]: !state[contactInfoProfile.id] }))} className={`relative h-7 w-12 rounded-full transition ${contactChatLocked[contactInfoProfile.id] ? 'bg-[#FFA82A]' : 'bg-[#94635E]'}`}><span className={`absolute top-1 h-5 w-5 rounded-full bg-white transition ${contactChatLocked[contactInfoProfile.id] ? 'left-6' : 'left-1'}`}/></button></div>
-          <button type="button" onClick={() => setContactChatRestricted((state) => ({ ...state, [contactInfoProfile.id]: !state[contactInfoProfile.id] }))} className="w-full rounded-2xl border border-[#FFA82A]/20 bg-[#67100C]/80 p-4 text-left"><span className="text-sm font-bold">Restricted Chat</span><span className="mt-1 block text-xs text-[#C9A09B]">{contactChatRestricted[contactInfoProfile.id] ? 'Restricted on this device' : 'Limit this conversation on this device'}</span></button>
-          <button type="button" onClick={() => { const handle = (contactInfoProfile.handle || '').toLowerCase(); setFavouriteChats((current) => current.includes(handle) ? current.filter((item) => item !== handle) : [...current, handle]); }} className="w-full rounded-2xl border border-[#FFA82A]/20 bg-[#67100C]/80 p-4 text-left text-sm font-bold">{favouriteChats.includes((contactInfoProfile.handle || '').toLowerCase()) ? 'Remove from Favourites' : 'Add to Favourites'}</button>
-          <button type="button" onClick={async () => { const handle = (contactInfoProfile.handle || '').toLowerCase(); if (supabase && userId) { const { error } = await supabase.from('messages').delete().or(`and(sender_id.eq.${userId},recipient_handle.eq.${handle}),and(sender_id.eq.${contactInfoProfile.id},recipient_handle.eq.${(currentUserProfile?.handle || '').toLowerCase()})`); if (error) { showToast(error.message); return; } } setMessages((current) => current.filter((message) => !(message.sender_id === contactInfoProfile.id || (message.sender_id === userId && message.recipient_handle.toLowerCase() === handle)))); setContactInfoProfile(null); showToast('Chat cleared.'); }} className="w-full rounded-2xl border border-rose-400/20 bg-rose-950/30 p-4 text-left text-sm font-bold text-rose-300">Clear Chat</button>
+          ].map(([heading, description]) => <button key={heading} type="button" onClick={() => showToast(`${heading} settings are coming soon.`)} className="w-full rounded-2xl border border-[rgb(var(--bn-jade)/0.2)] bg-[rgb(var(--bn-card)/0.8)] p-4 text-left"><span className="block text-sm font-bold">{heading}</span><span className="mt-1 block text-xs text-[rgb(var(--bn-muted))]">{description}</span></button>)}
+          <div className="flex items-center justify-between rounded-2xl border border-[rgb(var(--bn-jade)/0.2)] bg-[rgb(var(--bn-card)/0.8)] p-4"><div><p className="text-sm font-bold">Chat Lock</p><p className="mt-1 text-xs text-[rgb(var(--bn-muted))]">Lock this conversation on this device.</p></div><button type="button" role="switch" aria-checked={Boolean(contactChatLocked[contactInfoProfile.id])} onClick={() => setContactChatLocked((state) => ({ ...state, [contactInfoProfile.id]: !state[contactInfoProfile.id] }))} className={`relative h-7 w-12 rounded-full transition ${contactChatLocked[contactInfoProfile.id] ? 'bg-[rgb(var(--bn-jade))]' : 'bg-[rgb(var(--bn-line))]'}`}><span className={`absolute top-1 h-5 w-5 rounded-full bg-white transition ${contactChatLocked[contactInfoProfile.id] ? 'left-6' : 'left-1'}`}/></button></div>
+          <button type="button" onClick={() => setContactChatRestricted((state) => ({ ...state, [contactInfoProfile.id]: !state[contactInfoProfile.id] }))} className="w-full rounded-2xl border border-[rgb(var(--bn-jade)/0.2)] bg-[rgb(var(--bn-card)/0.8)] p-4 text-left"><span className="text-sm font-bold">Restricted Chat</span><span className="mt-1 block text-xs text-[rgb(var(--bn-muted))]">{contactChatRestricted[contactInfoProfile.id] ? 'Restricted on this device' : 'Limit this conversation on this device'}</span></button>
+          <button type="button" onClick={() => { const handle = (contactInfoProfile.handle || '').toLowerCase(); setFavouriteChats((current) => current.includes(handle) ? current.filter((item) => item !== handle) : [...current, handle]); }} className="w-full rounded-2xl border border-[rgb(var(--bn-jade)/0.2)] bg-[rgb(var(--bn-card)/0.8)] p-4 text-left text-sm font-bold">{favouriteChats.includes((contactInfoProfile.handle || '').toLowerCase()) ? 'Remove from Favourites' : 'Add to Favourites'}</button>
+          <button type="button" onClick={async () => { const handle = (contactInfoProfile.handle || '').toLowerCase(); if (supabase && userId) { const { error } = await supabase.from('messages').delete().or(`and(sender_id.eq.${userId},recipient_handle.eq.${handle}),and(sender_id.eq.${contactInfoProfile.id},recipient_handle.eq.${(currentUserProfile?.handle || '').toLowerCase()})`); if (error) { showToast(error.message); return; } } setMessages((current) => current.filter((message) => !(message.sender_id === contactInfoProfile.id || (message.sender_id === userId && message.recipient_handle.toLowerCase() === handle)))); setContactInfoProfile(null); showToast('Chat cleared.'); }} className="w-full rounded-2xl border border-red-500/20 bg-red-500/10 p-4 text-left text-sm font-bold text-[rgb(var(--bn-danger))]">Clear Chat</button>
         </div>
       </div>
     )}
