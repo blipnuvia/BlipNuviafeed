@@ -1,34 +1,44 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 
-const CATEGORIES = ['all', 'sports', 'world', 'business'];
+// The key stays on the server. Use the same variable name you already set on Vercel.
+const KEY = process.env.CURRENTS_API_KEY;
+const PAGE_SIZE = 20;
+const MAX_PAGE = 180; // the provider's limit
 
-export async function GET(request: Request) {
-  const key = process.env.CURRENTS_API_KEY;
-  if (!key) {
-    return NextResponse.json({ error: 'News is not set up yet.' }, { status: 503 });
-  }
+export const dynamic = 'force-dynamic';
 
-  const asked = new URL(request.url).searchParams.get('category') || 'all';
-  const category = CATEGORIES.includes(asked) ? asked : 'all';
+export async function GET(req: NextRequest) {
+  const query = req.nextUrl.searchParams;
+  const category = query.get('category') || 'all';
+  const q = (query.get('q') || '').slice(0, 100);
+  const page = Math.min(MAX_PAGE, Math.max(1, Number(query.get('page')) || 1));
+  const fresh = query.has('fresh');
+  const fail = (error: string) => NextResponse.json({ news: [], hasMore: false, error });
 
-  const url = `https://api.currentsapi.services/v1/latest-news?language=en${
-    category === 'all' ? '' : `&category=${category}`
-  }`;
+  if (!KEY) return fail('News is not available right now.');
+
+  const url = new URL(
+    q || category !== 'all' || page > 1
+      ? 'https://api.currentsapi.services/v1/search'
+      : 'https://api.currentsapi.services/v1/latest-news',
+  );
+  url.searchParams.set('language', 'en');
+  url.searchParams.set('page_size', String(PAGE_SIZE));
+  url.searchParams.set('page_number', String(page));
+  if (category !== 'all') url.searchParams.set('category', category);
+  if (q) url.searchParams.set('keywords', q);
 
   try {
     const res = await fetch(url, {
-      headers: { Authorization: key },
-      next: { revalidate: 1800 },
+      headers: { Authorization: `Bearer ${KEY}` },
+      // Share results for a minute to save your daily quota. Refresh skips this.
+      ...(fresh ? { cache: 'no-store' as const } : { next: { revalidate: 60 } }),
     });
-
-    if (!res.ok) throw new Error(String(res.status));
-
     const data = await res.json();
-    return NextResponse.json({ news: data.news || [] });
+    if (!res.ok || data.status !== 'ok') return fail('News is busy right now. Try again shortly.');
+    const news = data.news || [];
+    return NextResponse.json({ news, hasMore: news.length === PAGE_SIZE && page < MAX_PAGE });
   } catch {
-    return NextResponse.json(
-      { error: 'News could not load. Try again later.' },
-      { status: 502 }
-    );
+    return fail('News could not load. Try again shortly.');
   }
 }
